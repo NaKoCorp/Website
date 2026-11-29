@@ -1,0 +1,69 @@
+{#- Cover of article 10, drawn with the theme's colours. Decorative: the title
+    sits next to it. Three byte strips, the first bytes of the same binary:
+    copy a and copy b from the CI, and "you", the rebuild on your own
+    machine (dashed until it is built). Each strip shows the real start of
+    a static aarch64 ELF file. A scan line sweeps the three strips and
+    turns every matching byte to the accent. On the right, the three
+    strips meet in one checksum, the real SHA-256 of
+    barking-node-0.9.0-aarch64-unknown-linux-musl, and the verify line
+    closes with a drawn check. The resting state is the end of the story:
+    three identical strips, one checksum, checked. Motion, once, only
+    without reduced motion: your strip fills in byte by byte, the scan
+    line sweeps, the paths meet, the check draws. No loop. Text: hex,
+    a version and a command, so it needs no translation. -#}
+{%- set bytes = ["7f", "45", "4c", "46", "02", "01", "01", "00"] -%}
+{%- set rows = [
+  { y: 76, label: "a" },
+  { y: 148, label: "b" },
+  { y: 220, label: "you" }
+] -%}
+<svg class="cover-art cover-verify" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
+<defs>
+<clipPath id="verify-sweep{{ coverUid }}"><rect class="verify-sweep-rect" x="72" y="56" width="316" height="224"/></clipPath>
+</defs>
+<rect width="640" height="360" fill="var(--cover-bg)"/>
+<g fill="none" stroke="var(--cover-grid)" stroke-width="1" opacity=".6">
+<path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640"/>
+<path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+</g>
+<text x="40" y="36" font-size="12" fill="var(--cover-line)">v0.9.0 · aarch64-unknown-linux-musl</text>
+<g fill="none" stroke-width="1.5" stroke-linecap="round">
+{%- for r in rows %}
+<path class="verify-path verify-path-{{ loop.index }}" d="M392 {{ r.y + 18 }}C440 {{ r.y + 18 }} 440 180 476 180" stroke="var(--cover-line)" pathLength="1"/>
+{%- endfor %}
+</g>
+{%- for r in rows %}
+{%- set mine = r.label == "you" %}
+<text x="{{ 64 }}" y="{{ r.y + 23 }}" text-anchor="end" font-size="12" fill="{{ 'var(--accent)' if mine else 'var(--cover-line)' }}">{{ r.label }}</text>
+<g class="{{ 'verify-mine' if mine else '' }}">
+{%- for b in bytes %}
+{%- set x = 76 + 40 * loop.index0 %}
+<rect x="{{ x }}" y="{{ r.y }}" width="32" height="36" rx="6" fill="var(--cover-node)" stroke="var(--cover-chip)" stroke-width="1.5"/>
+<text x="{{ x + 16 }}" y="{{ r.y + 23 }}" text-anchor="middle" font-size="12" fill="var(--cover-line)">{{ b }}</text>
+{%- endfor %}
+</g>
+{%- if mine %}
+<rect class="verify-slot" x="72" y="{{ r.y - 4 }}" width="316" height="44" rx="9" fill="none" stroke="var(--cover-line)" stroke-width="1.5" stroke-dasharray="4 5"/>
+{%- endif %}
+{%- endfor %}
+<g class="verify-match" clip-path="url(#verify-sweep{{ coverUid }})">
+{%- for r in rows %}
+{%- for b in bytes %}
+{%- set x = 76 + 40 * loop.index0 %}
+<rect x="{{ x }}" y="{{ r.y }}" width="32" height="36" rx="6" fill="var(--cover-node)" stroke="var(--accent)" stroke-width="2"/>
+<text x="{{ x + 16 }}" y="{{ r.y + 23 }}" text-anchor="middle" font-size="12" fill="var(--accent)">{{ b }}</text>
+{%- endfor %}
+{%- endfor %}
+</g>
+<path class="verify-scan" d="M392 60V276" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+<g class="verify-sum">
+<rect x="476" y="132" width="132" height="96" rx="14" fill="var(--cover-node)" stroke="var(--accent)" stroke-width="2"/>
+<text x="492" y="158" font-size="11" fill="var(--cover-line)">sha256</text>
+<text x="492" y="184" font-size="12" fill="var(--accent)">cf475a7d…</text>
+<text x="492" y="206" font-size="12" fill="var(--accent)">…b9453bb8</text>
+</g>
+<rect x="40" y="300" width="560" height="36" rx="10" fill="var(--cover-node)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<text x="56" y="323" font-size="12" fill="var(--cover-line)">$ verify-release.sh 0.9.0 --rebuild</text>
+<text class="verify-ok" x="520" y="323" text-anchor="end" font-size="12" fill="var(--accent)">verified</text>
+<path class="verify-check" d="M532 318L538 324L550 311" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>
+</svg>
