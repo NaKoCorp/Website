@@ -4,7 +4,7 @@ import { IdAttributePlugin } from "@11ty/eleventy";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { checkTranslations } from "./lib/translations.js";
-import { formatDate, formatDateTime, readingTime, labels } from "./lib/i18n.js";
+import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 
 const DEFAULT_INPUT = "src";
@@ -41,6 +41,8 @@ export default function (eleventyConfig) {
   // two equal ids fail the build.
   eleventyConfig.addPlugin(IdAttributePlugin, { selector: "[id],h2,h3" });
 
+  // Newest first, to the second: `date` may carry a time, so two articles
+  // published the same day keep their order.
   const byDateDesc = (a, b) => b.date - a.date;
   const isArticle = (item) => item.data.layout === "layouts/article.njk";
   const articles = (api) => api.getAll().filter(isArticle);
@@ -48,7 +50,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addCollection("posts", (api) => {
     const all = articles(api).sort(byDateDesc);
     // An update can't predate the article: that is a typo in the frontmatter.
-    const backdated = all.filter((item) => item.data.updated && new Date(item.data.updated) < item.date);
+    // Compared by day, since an update dated without a time is midnight.
+    const backdated = all.filter(
+      (item) => item.data.updated && isoDay(new Date(item.data.updated)) < isoDay(item.date),
+    );
     if (backdated.length)
       throw new Error(
         backdated.map((item) => `${item.inputPath}: updated is before date`).join("\n"),
@@ -87,8 +92,12 @@ export default function (eleventyConfig) {
   // Feeds and the sitemap list published articles only, even with BLOG_DRAFTS=1.
   // A feed entry is dated by its last update when it has one.
   const published = (item) => !item.data.draft;
-  const feedEntry = (item) =>
-    item.data.updated ? Object.create(item, { date: { value: new Date(item.data.updated) } }) : item;
+  // An update without a time can fall before a same-day publication time:
+  // the entry then keeps the later of the two.
+  const feedEntry = (item) => {
+    const updated = item.data.updated && new Date(item.data.updated);
+    return updated && updated > item.date ? Object.create(item, { date: { value: updated } }) : item;
+  };
   eleventyConfig.addCollection("published_posts", (api) =>
     articles(api).filter(published).sort(byDateDesc),
   );
@@ -132,8 +141,11 @@ export default function (eleventyConfig) {
   );
 
   eleventyConfig.addFilter("formatDate", (date, lang) => formatDate(new Date(date), lang));
-  // YYYY-MM-DD, for <time datetime> and the article meta tags.
-  eleventyConfig.addFilter("isoDate", (date) => new Date(date).toISOString().slice(0, 10));
+  // YYYY-MM-DD (the day in Paris), for <time datetime> and the sitemap: what
+  // the reader sees. The full timestamp, for ordering and the article meta
+  // tags, never shown.
+  eleventyConfig.addFilter("isoDate", (date) => isoDay(new Date(date)));
+  eleventyConfig.addFilter("isoTimestamp", (date) => new Date(date).toISOString());
   eleventyConfig.addFilter("readingTime", readingTime);
   // Network page: a census time (Unix seconds), an uptime, a country name.
   eleventyConfig.addFilter("censusTime", (secs, lang) => formatDateTime(new Date(secs * 1000), lang));

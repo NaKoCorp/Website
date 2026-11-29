@@ -1,7 +1,7 @@
 ---
 title: Post-quantique dès le premier jour
 description: "Chaque session Barking commence par une poignée de main hybride X25519 + ML-KEM-768. Son fonctionnement, et la liste complète de ce qui reste classique."
-date: 2026-11-24
+date: 2026-11-24T00:23:12+01:00
 translationKey: post-quantum
 tags: [barking, cryptography, post-quantum]
 barking: true

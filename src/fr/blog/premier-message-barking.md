@@ -1,7 +1,7 @@
 ---
 title: Envoyez votre premier message Barking en 5 minutes
 description: Compilez le CLI de Barking, créez deux identités, vérifiez un code de sécurité, puis échangez un message chiffré et son accusé dans de simples fichiers.
-date: 2026-11-20
+date: 2026-11-20T00:23:17+01:00
 updated: 2026-11-27
 translationKey: first-message
 tags: [barking, tutorial, rust]

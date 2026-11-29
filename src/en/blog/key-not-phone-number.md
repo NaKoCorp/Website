@@ -1,7 +1,7 @@
 ---
 title: You are a key, not a phone number
 description: "In Barking your identity is an Ed25519 root key saved as 24 words. It signs your list of up to 8 devices: no phone number, no account server."
-date: 2026-11-23
+date: 2026-11-23T00:35:30+01:00
 translationKey: key-not-phone-number
 tags: [barking, identity, security, multi-device]
 barking: true

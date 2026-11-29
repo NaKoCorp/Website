@@ -1,7 +1,7 @@
 ---
 title: Vous êtes une clé, pas un numéro de téléphone
 description: "Dans Barking, votre identité est une clé racine sauvegardée en 24 mots. Elle signe la liste de vos 8 appareils au plus : ni numéro, ni serveur de comptes."
-date: 2026-11-23
+date: 2026-11-23T00:35:30+01:00
 translationKey: key-not-phone-number
 tags: [barking, identity, security, multi-device]
 barking: true

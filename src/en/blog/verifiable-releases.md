@@ -1,7 +1,7 @@
 ---
 title: Releases you can verify, without a signing key
 description: "No maintainer key signs a Barking release: two identical builds, GitHub provenance attestations, and a rebuild you can run yourself."
-date: 2026-11-29
+date: 2026-11-29T21:02:49+01:00
 translationKey: verifiable-releases
 tags: [barking, security, devsecops, supply-chain]
 barking: true

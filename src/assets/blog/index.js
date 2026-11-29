@@ -59,6 +59,7 @@
     });
 
     var sorted = items.slice().sort(function (a, b) {
+      // data-date is a full UTC timestamp: same-day articles keep their order.
       var d = a.getAttribute("data-date").localeCompare(b.getAttribute("data-date"));
       return state.order === "oldest" ? d : -d;
     });

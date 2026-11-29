@@ -1,7 +1,7 @@
 ---
 title: Des releases vérifiables, sans clé de signature
 description: "Aucune clé de mainteneur ne signe une release Barking : deux builds identiques, des attestations GitHub et une reconstruction à votre portée."
-date: 2026-11-29
+date: 2026-11-29T21:02:49+01:00
 translationKey: verifiable-releases
 tags: [barking, security, devsecops, supply-chain]
 barking: true

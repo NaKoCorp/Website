@@ -51,9 +51,9 @@
 <meta property="og:locale:alternate" content="{{ 'en_US' if lang == 'fr' else 'fr_FR' }}">
 <meta property="og:image" content="{{ ogImage }}">
 {%- if translationKey %}
-<meta property="article:published_time" content="{{ page.date | isoDate }}">
+<meta property="article:published_time" content="{{ page.date | isoTimestamp }}">
 {%- if updated %}
-<meta property="article:modified_time" content="{{ updated | isoDate }}">
+<meta property="article:modified_time" content="{{ updated | isoTimestamp }}">
 {%- endif %}
 {%- endif %}
 <meta property="og:image:width" content="1200">

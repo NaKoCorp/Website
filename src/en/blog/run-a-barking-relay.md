@@ -1,7 +1,7 @@
 ---
 title: Run a Barking relay
 description: "One static binary, one SQLite file, UDP port 4433: run a Barking relay with systemd, Docker or Compose, and see what it stores and what it never writes."
-date: 2026-11-27
+date: 2026-11-27T22:43:23+01:00
 translationKey: run-a-relay
 tags: [barking, self-hosting, tutorial]
 barking: true

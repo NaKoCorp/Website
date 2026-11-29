@@ -1,7 +1,7 @@
 ---
 title: Send your first Barking message in 5 minutes
 description: Build the Barking CLI, create two identities, check a safety code, then exchange an encrypted message and its receipt as plain files.
-date: 2026-11-20
+date: 2026-11-20T00:23:17+01:00
 updated: 2026-11-27
 translationKey: first-message
 tags: [barking, tutorial, rust]

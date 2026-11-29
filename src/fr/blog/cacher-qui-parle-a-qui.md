@@ -1,7 +1,7 @@
 ---
 title: Cacher qui parle à qui
 description: "Un relais Barking ne voit ni l’expéditeur ni le destinataire, seulement une boîte qui change chaque jour. Il voit encore votre adresse IP. Inventaire complet."
-date: 2026-11-25
+date: 2026-11-25T00:47:35+01:00
 translationKey: hiding-metadata
 tags: [barking, privacy, metadata]
 barking: true
