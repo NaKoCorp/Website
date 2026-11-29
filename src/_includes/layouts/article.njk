@@ -7,7 +7,7 @@ layout: layouts/base.njk
 {%- set older = posts | getNextCollectionItem(page) -%}
 {%- set newer = posts | getPreviousCollectionItem(page) -%}
 <div class="reading-progress" aria-hidden="true"><span data-progress></span></div>
-<article data-article>
+<article data-article data-key="{{ translationKey }}">
   <header class="article-hero">
     <div class="blog-wrap article-hero-grid">
       <div class="article-head">

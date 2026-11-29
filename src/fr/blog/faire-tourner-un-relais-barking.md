@@ -1,7 +1,7 @@
 ---
 title: Faire tourner un relais Barking
 description: "Un binaire statique, une base SQLite, le port UDP 4433 : lancez un relais Barking avec systemd, Docker ou Compose, et voyez ce qu’il garde."
-date: 2026-11-27
+date: 2026-11-27T22:43:23+01:00
 translationKey: run-a-relay
 tags: [barking, self-hosting, tutorial]
 barking: true

@@ -1,0 +1,84 @@
+{#- Article 10: the release path, in two rows. Top: the pull request, main,
+    the release pull request, the tag with its draft release. Bottom: what
+    release.yml does with the tag, from the tag check to the images. The
+    byte comparison is the gate (accent); under it, the branch that stops
+    everything (danger colour). No transport colours: this is not a
+    message's trip. ids are prefixed with the diagram name. No blank line
+    (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The path of a Barking release",
+    desc: "A pull request with a Conventional Commits title is squash-merged into main. release-please keeps a release pull request up to date with the version, Cargo.lock and the changelog. Merging it creates the tag vX.Y.Z and a draft release. The tag starts release.yml: tag check, double build, byte comparison, then attestations and publication, then images on ghcr.io. Any difference between the two builds stops the release.",
+    wf: "release.yml",
+    stop: "Any difference: stop",
+    top: [
+      { h: "Pull request", s: ["Conventional", "Commits title"] },
+      { h: "main", s: ["squash merge"] },
+      { h: "Release PR", s: ["version, Cargo.lock,", "CHANGELOG"] },
+      { h: "Tag vX.Y.Z", s: ["+ draft release"] }
+    ],
+    bottom: [
+      { h: "Tag check", s: ["on main, version"] },
+      { h: "Double build", s: ["2 copies", "per target"] },
+      { h: "Comparison", s: ["byte by byte"] },
+      { h: "Attestations", s: ["+ publication"] },
+      { h: "Images", s: ["on ghcr.io"] }
+    ]
+  },
+  fr: {
+    title: "Le chemin d’une release Barking",
+    desc: "Une pull request au titre Conventional Commits est fusionnée dans main par squash. release-please tient à jour une PR de release avec la version, Cargo.lock et le changelog. La fusionner crée le tag vX.Y.Z et une release en brouillon. Le tag lance release.yml : vérification du tag, double build, comparaison octet par octet, attestations et publication, puis images sur ghcr.io. Une différence entre les deux builds arrête la release.",
+    wf: "release.yml",
+    stop: "Une différence : arrêt",
+    top: [
+      { h: "Pull request", s: ["titre Conventional", "Commits"] },
+      { h: "main", s: ["squash merge"] },
+      { h: "PR de release", s: ["version, Cargo.lock,", "CHANGELOG"] },
+      { h: "Tag vX.Y.Z", s: ["+ release", "en brouillon"] }
+    ],
+    bottom: [
+      { h: "Vérif. du tag", s: ["sur main, version"] },
+      { h: "Double build", s: ["2 copies", "par cible"] },
+      { h: "Comparaison", s: ["octet par octet"] },
+      { h: "Attestations", s: ["+ publication"] },
+      { h: "Images", s: ["sur ghcr.io"] }
+    ]
+  }
+}[lang] -%}
+<svg class="diagram" viewBox="0 0 720 332" role="img" aria-labelledby="release-pipeline-title release-pipeline-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="release-pipeline-title">{{ t.title }}</title>
+<desc id="release-pipeline-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="release-pipeline-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="release-pipeline-stop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--danger)"/></marker>
+</defs>
+{%- for b in t.top %}
+{%- set x = 16 + 176 * loop.index0 %}
+<rect x="{{ x }}" y="16" width="156" height="76" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="{{ x + 78 }}" y="44" text-anchor="middle" font-weight="600" fill="currentColor">{{ b.h }}</text>
+{%- for s in b.s %}
+<text x="{{ x + 78 }}" y="{{ 62 + 15 * loop.index0 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s }}</text>
+{%- endfor %}
+{%- if not loop.last %}
+<path d="M{{ x + 158 }} 54H{{ x + 174 }}" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#release-pipeline-arrow)"/>
+{%- endif %}
+{%- endfor %}
+<path d="M622 92V116H78V144" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#release-pipeline-arrow)"/>
+<rect x="584" y="106" width="104" height="20" rx="6" fill="var(--surface)" stroke="var(--border)"/>
+<text x="636" y="120" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.wf }}</text>
+{%- for b in t.bottom %}
+{%- set x = 16 + 142 * loop.index0 %}
+{%- set gate = loop.index0 == 2 %}
+<rect x="{{ x }}" y="148" width="124" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if gate else 'var(--border-strong)' }}" stroke-width="{{ 2 if gate else 1.2 }}"/>
+<text x="{{ x + 62 }}" y="176" text-anchor="middle" font-weight="600" fill="{{ 'var(--accent)' if gate else 'currentColor' }}">{{ b.h }}</text>
+{%- for s in b.s %}
+<text x="{{ x + 62 }}" y="{{ 194 + 15 * loop.index0 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s }}</text>
+{%- endfor %}
+{%- if not loop.last %}
+<path d="M{{ x + 126 }} 186H{{ x + 140 }}" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#release-pipeline-arrow)"/>
+{%- endif %}
+{%- endfor %}
+<path d="M362 224V272" stroke="var(--danger)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#release-pipeline-stop)"/>
+<rect x="262" y="276" width="200" height="40" rx="10" fill="var(--surface)" stroke="var(--danger)" stroke-width="1.5"/>
+<text x="362" y="301" text-anchor="middle" font-weight="600" fill="var(--danger)">{{ t.stop }}</text>
+</svg>

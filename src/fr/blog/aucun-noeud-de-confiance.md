@@ -1,7 +1,7 @@
 ---
 title: Ne faites confiance à aucun nœud. Pas même aux nôtres.
 description: Barking suppose chaque relais hostile, ceux de NakoCorp compris. Ce qu’un relais voit, ce qu’il peut faire et ce qu’il ne peut pas faire, mécanisme à l’appui.
-date: 2026-11-22
+date: 2026-11-22T00:41:36+01:00
 translationKey: trust-no-node
 tags: [barking, security, threat-model]
 barking: true

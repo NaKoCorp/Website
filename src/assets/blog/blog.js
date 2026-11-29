@@ -15,6 +15,21 @@
     var total = r.height - window.innerHeight * 0.6;
     var done = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
     bar.style.transform = "scaleX(" + done.toFixed(4) + ")";
+    if (done > 0.6) markRead();
+  }
+
+  // Once most of the article has been scrolled past, remember it in this
+  // browser: the blog list then marks it "Read". Nothing leaves the browser.
+  var key = article.getAttribute("data-key");
+  var marked = false;
+  function markRead() {
+    if (marked || !key) return;
+    marked = true;
+    try {
+      var read = JSON.parse(localStorage.getItem("nakocorp-read") || "[]");
+      if (!Array.isArray(read)) read = [];
+      if (read.indexOf(key) === -1) { read.push(key); localStorage.setItem("nakocorp-read", JSON.stringify(read)); }
+    } catch (e) {}
   }
 
   // Table of contents: built from the h2 ids the build adds.

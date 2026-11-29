@@ -1,7 +1,7 @@
 ---
 title: A messenger without a central server
 description: How Barking places each mailbox on the five closest relays, replicates packets between them and drops the relays that lose messages, with no directory.
-date: 2026-11-21
+date: 2026-11-21T00:14:09+01:00
 updated: 2026-11-27
 translationKey: no-central-server
 tags: [barking, networking, rust, p2p]

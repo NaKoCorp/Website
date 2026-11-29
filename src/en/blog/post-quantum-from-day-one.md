@@ -1,7 +1,7 @@
 ---
 title: Post-quantum from day one
 description: "Every Barking session starts with a hybrid X25519 + ML-KEM-768 handshake. How it works, and the full list of what is still classical."
-date: 2026-11-24
+date: 2026-11-24T00:23:12+01:00
 translationKey: post-quantum
 tags: [barking, cryptography, post-quantum]
 barking: true

@@ -18,7 +18,7 @@
 ] -%}
 <svg class="cover-art cover-relay" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
 <defs>
-<pattern id="relay-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<pattern id="relay-hatch{{ coverUid }}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
 <path d="M0 0V6" stroke="var(--cover-line)" stroke-width="1.5" opacity=".45"/>
 </pattern>
 </defs>
@@ -60,7 +60,7 @@
 {%- set x = 160 + 40 * i %}
 <rect x="{{ x }}" y="272" width="32" height="28" rx="6" fill="none" stroke="var(--cover-chip)" stroke-width="1.5" stroke-dasharray="3 4"/>
 <g class="relay-pkt relay-pkt-{{ i + 1 }}">
-<rect x="{{ x }}" y="272" width="32" height="28" rx="6" fill="url(#relay-hatch)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<rect x="{{ x }}" y="272" width="32" height="28" rx="6" fill="url(#relay-hatch{{ coverUid }})" stroke="var(--cover-line)" stroke-width="1.5"/>
 <rect x="{{ x + 10 }}" y="285" width="12" height="9" rx="2" fill="var(--accent)"/>
 <path d="M{{ x + 12 }} 285V282a4 4 0 0 1 8 0V285" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
 </g>

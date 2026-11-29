@@ -1,7 +1,7 @@
 ---
 title: Trust no node. Not even ours.
 description: Barking assumes every relay is hostile, ours included. What a relay sees, what it can do and what it cannot do, each with its mechanism.
-date: 2026-11-22
+date: 2026-11-22T00:41:36+01:00
 translationKey: trust-no-node
 tags: [barking, security, threat-model]
 barking: true

@@ -1,0 +1,54 @@
+{#- Article 10: the double build. One row per target: copy a and copy b,
+    built on two fresh runners, meet at the "identical?" check (accent).
+    The runner label sits at the end of each row, the same for both
+    copies, and the note below says what that means: same provider. No
+    transport colours. ids are prefixed with the diagram name. No blank
+    line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Two copies per target",
+    desc: "Each of the three targets, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl and aarch64-apple-darwin, is built twice, as copy a and copy b, on two fresh runners with the same label: ubuntu-26.04, ubuntu-26.04-arm and macos-26. The two copies must be identical, byte for byte. Same provider, fresh runners.",
+    copy: "copy",
+    same: "identical?",
+    runner: "runner",
+    note: "same provider, fresh runners"
+  },
+  fr: {
+    title: "Deux copies par cible",
+    desc: "Chacune des trois cibles, x86_64-unknown-linux-musl, aarch64-unknown-linux-musl et aarch64-apple-darwin, est construite deux fois, en copie a et copie b, sur deux runners neufs de même étiquette : ubuntu-26.04, ubuntu-26.04-arm et macos-26. Les deux copies doivent être identiques, octet par octet. Même fournisseur, runners neufs.",
+    copy: "copie",
+    same: "identiques ?",
+    runner: "runner",
+    note: "même fournisseur, runners neufs"
+  }
+}[lang] -%}
+{%- set rows = [
+  { target: "x86_64-unknown-linux-musl", runner: "ubuntu-26.04" },
+  { target: "aarch64-unknown-linux-musl", runner: "ubuntu-26.04-arm" },
+  { target: "aarch64-apple-darwin", runner: "macos-26" }
+] -%}
+<svg class="diagram" viewBox="0 0 720 312" role="img" aria-labelledby="two-copies-title two-copies-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="two-copies-title">{{ t.title }}</title>
+<desc id="two-copies-desc">{{ t.desc }}</desc>
+<text x="604" y="16" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.runner }}</text>
+{%- for r in rows %}
+{%- set y = 28 + 88 * loop.index0 %}
+<text x="16" y="{{ y + 40 }}" font-weight="600" fill="currentColor">{{ r.target }}</text>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5">
+<path d="M352 {{ y + 16 }}C384 {{ y + 16 }} 384 {{ y + 36 }} 408 {{ y + 36 }}"/>
+<path d="M352 {{ y + 56 }}C384 {{ y + 56 }} 384 {{ y + 36 }} 408 {{ y + 36 }}"/>
+<path d="M512 {{ y + 36 }}H540" stroke="var(--border-strong)" stroke-dasharray="3 4"/>
+</g>
+{%- for c in ["a", "b"] %}
+{%- set cy = y + (0 if c == "a" else 40) %}
+<rect x="232" y="{{ cy }}" width="120" height="32" rx="8" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="292" y="{{ cy + 21 }}" text-anchor="middle" fill="currentColor">{{ t.copy }} {{ c }}</text>
+{%- endfor %}
+<rect x="408" y="{{ y + 20 }}" width="104" height="32" rx="16" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="460" y="{{ y + 41 }}" text-anchor="middle" font-weight="600" fill="var(--accent)">{{ t.same }}</text>
+<rect x="540" y="{{ y + 22 }}" width="128" height="28" rx="6" fill="var(--surface-alt)" stroke="var(--border)"/>
+<text x="604" y="{{ y + 40 }}" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ r.runner }}</text>
+{%- endfor %}
+<path d="M16 288H704" stroke="var(--border)" stroke-width="1"/>
+<text x="360" y="306" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.note }}</text>
+</svg>

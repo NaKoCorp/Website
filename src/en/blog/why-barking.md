@@ -1,7 +1,7 @@
 ---
 title: Why we're building Barking
 description: An end-to-end encrypted messenger with relays anyone can run, no central server, no phone number. What works today, and what does not exist yet.
-date: 2026-11-19
+date: 2026-11-19T11:23:37+01:00
 updated: 2026-11-27
 translationKey: why-barking
 tags: [barking, manifesto]

@@ -1,7 +1,7 @@
 ---
 title: Hiding who talks to whom
 description: "A Barking relay sees neither sender nor recipient, only a mailbox ID that changes daily. It still sees your IP address. A field-by-field inventory."
-date: 2026-11-25
+date: 2026-11-25T00:47:35+01:00
 translationKey: hiding-metadata
 tags: [barking, privacy, metadata]
 barking: true

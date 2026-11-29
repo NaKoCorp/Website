@@ -29,7 +29,7 @@ eleventyExcludeFromCollections: true
 {%- set modified = post.data.updated or post.date %}
   <url>
     <loc>{{ site.url }}{{ post.url }}</loc>
-    <lastmod>{{ modified.toISOString().slice(0, 10) }}</lastmod>
+    <lastmod>{{ modified | isoDate }}</lastmod>
     <xhtml:link rel="alternate" hreflang="{{ post.data.lang }}" href="{{ site.url }}{{ post.url }}"/>
 {%- if translation %}
     <xhtml:link rel="alternate" hreflang="{{ translation.data.lang }}" href="{{ site.url }}{{ translation.url }}"/>
