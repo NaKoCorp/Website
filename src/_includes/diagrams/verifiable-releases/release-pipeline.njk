@@ -27,9 +27,9 @@
   },
   fr: {
     title: "Le chemin d’une release Barking",
-    desc: "Une pull request au titre Conventional Commits est fusionnée dans main par squash. release-please tient à jour une PR de release avec la version, Cargo.lock et le changelog. La fusionner crée le tag vX.Y.Z et une release en brouillon. Le tag lance release.yml : vérification du tag, double build, comparaison octet par octet, attestations et publication, puis images sur ghcr.io. Une différence entre les deux builds arrête la release.",
+    desc: "Une pull request au titre Conventional Commits est fusionnée dans main par squash. release-please tient à jour une PR de release avec la version, Cargo.lock et le changelog. La fusionner crée le tag vX.Y.Z et une release en brouillon. Le tag lance release.yml : vérification du tag, double build, comparaison octet par octet, attestations et publication, puis images sur ghcr.io. Une différence entre les deux builds arrête la release.",
     wf: "release.yml",
-    stop: "Une différence : arrêt",
+    stop: "Une différence : arrêt",
     top: [
       { h: "Pull request", s: ["titre Conventional", "Commits"] },
       { h: "main", s: ["squash merge"] },

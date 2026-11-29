@@ -32,7 +32,7 @@ Personne ne construit une release sur son ordinateur portable. Chaque étape, du
 5. **Vérifier, construire deux fois, comparer, attester, publier.** Le workflow vérifie que le tag est sur `main` et correspond à la version du workspace, construit chaque cible deux fois, compare les copies, atteste chaque binaire, attache les neuf fichiers et `SHA256SUMS` au brouillon, et seulement alors le publie. Une release n’est jamais visible sans ses fichiers.
 6. **Les images en dernier.** Une fois la release publiée, les mêmes fichiers entrent dans deux images de conteneur sur ghcr.io, attestées elles aussi.
 
-Pour la v0.9.0, la vérification du tag a commencé à 13:11:45 UTC et la release a été publiée à 13:22:17. Les images ont suivi une minute plus tard. L’essentiel de ces dix minutes, c’est le double build.
+Pour la v0.9.0, la vérification du tag a commencé à 13:11:45 UTC et la release a été publiée à 13:22:15. Les images ont suivi une minute plus tard. L’essentiel de ces dix minutes, c’est le double build.
 
 Chaque action tierce des workflows est épinglée par SHA de commit, et les permissions qui permettent de signer (`id-token: write`, `attestations: write`) n’existent que dans les jobs de publication et d’images. Seuls les jobs d’images ont `packages: write`.
 
@@ -108,7 +108,7 @@ La version s’écrit sans son `v` :
 Version 0.9.0 verified ✓
 ```
 
-Sur un MacBook Air (Apple M4) avec une connexion domestique, il a fallu 42 secondes, surtout pour les neuf allers-retours vers l’API des attestations. Au moindre écart, le script affiche `FAILURE at step « … »` et sort avec le code 1. N’utilisez pas le binaire dans ce cas.
+Sur un Mac Apple M4 (`Mac16,1`), il a fallu 42 secondes. Au moindre écart, le script affiche `FAILURE at step « … »` et sort avec le code 1. N’utilisez pas le binaire dans ce cas.
 
 Passons à la partie qui ne repose pas sur GitHub :
 
@@ -129,7 +129,7 @@ rebuilding aarch64-unknown-linux-musl (build environment of tag v0.9.0)…
 Version 0.9.0 verified ✓
 ```
 
-Le `…` remplace la sortie de Docker et de Cargo pendant le build. Sur le même MacBook Air, avec un cache Docker vide, l’ensemble a pris 5 minutes 35 secondes, presque entièrement de compilation. Seule `aarch64-unknown-linux-musl` a été reconstruite et comparée ici : la cible `x86_64` demande une machine Linux x86-64, et la cible macOS l’Xcode exact.
+Le `…` remplace la sortie de Docker et de Cargo pendant le build. Sur le même Mac, l’ensemble a pris 5 minutes 35 secondes, presque entièrement en téléchargement des crates et en compilation. Seule `aarch64-unknown-linux-musl` a été reconstruite et comparée ici : la cible `x86_64` demande une machine Linux x86-64, et la cible macOS l’Xcode exact.
 
 Un piège si vous reconstruisez à la main. Le binaire embarque l’horodatage du commit via `SOURCE_DATE_EPOCH`. Un commit recréé ou modifié avec le même contenu a un autre horodatage, et donne un autre binaire. Si vos sommes diffèrent, vérifiez d’abord que `git rev-parse v0.9.0^{commit}` donne `c41eddfb592ce5d7b99c6299727439d3ef48de57`.
 
@@ -159,7 +159,7 @@ La vérification montre qu’un binaire correspond à son source. Elle ne dit ri
 | Attestations de provenance | l’OIDC de GitHub et la signature Sigstore | un binaire construit ailleurs, par un autre workflow, depuis un autre tag ou commit, ou sur un runner auto-hébergé | une compromission de GitHub, de ses runners ou de `release.yml` ; un compte de mainteneur détourné |
 | Double build en CI | les runners GitHub | le non-déterminisme du build | la même compromission sur les deux copies |
 | Votre reconstruction | votre machine, Docker, l’image et les APK épinglés | un binaire qui ne vient pas du source tagué | les cibles que votre machine ne peut pas reconstruire ; les failles du source lui-même |
-| Reconstructions indépendantes | les machines et les clés d’autres personnes | la même chose, pour qui ne peut pas reconstruire | rien encore : personne n’en publie pour l’instant |
+| Reconstructions indépendantes | les machines et les clés d’autres personnes | la même chose, pour qui ne peut pas reconstruire | tout, pour l’instant : aucune reconstruction indépendante n’est encore publiée |
 
 Les limites connues, à la v0.9.0 :
 

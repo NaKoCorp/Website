@@ -452,7 +452,7 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   color: var(--fg-soft);
   transition: border-color .15s ease;
 }
-.index-search:focus-within { border-color: var(--accent); }
+.index-search:focus-within { border-color: var(--accent); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .index-search-icon { position: absolute; left: 14px; pointer-events: none; }
 .index-search input {
   width: 100%;
@@ -485,7 +485,12 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 }
 .index-search:focus-within .index-key { opacity: 0; }
 /* No keyboard shortcut to show on a touch screen. */
-@media (hover: none) { .index-key { display: none; } .index-search input { padding-right: 16px; } }
+@media (hover: none) {
+  .index-key { display: none; }
+  .index-search input { padding-right: 16px; }
+  /* Finger-sized targets. */
+  .topic, .index-clear, .index-order button { min-height: 44px; }
+}
 .index-order {
   display: inline-flex;
   padding: 4px;

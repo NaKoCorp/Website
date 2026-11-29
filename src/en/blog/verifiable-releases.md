@@ -32,7 +32,7 @@ Nobody builds a release on a laptop. Every step, from a pull request title to th
 5. **Check, build twice, compare, attest, publish.** The workflow checks that the tag sits on `main` and matches the workspace version, builds every target twice, compares the copies, attests each binary, attaches the nine files and `SHA256SUMS` to the draft, and only then publishes it. A release is never visible without its files.
 6. **Images last.** Once the release is out, the same files go into two container images on ghcr.io, which are attested too.
 
-For v0.9.0, the tag check started at 13:11:45 UTC and the release was published at 13:22:17. The images were pushed a minute later. Most of those ten minutes are the double build.
+For v0.9.0, the tag check started at 13:11:45 UTC and the release was published at 13:22:15. The images were pushed a minute later. Most of those ten minutes are the double build.
 
 Every third-party action in the workflows is pinned by commit SHA, and the permissions that can sign (`id-token: write`, `attestations: write`) exist only in the publication and image jobs. Only the image jobs get `packages: write`.
 
@@ -108,7 +108,7 @@ The version goes without its `v`:
 Version 0.9.0 verified ✓
 ```
 
-On a MacBook Air (Apple M4) on a home connection, this took 42 seconds, most of it nine round trips to the attestation API. If anything is off, the script prints `FAILURE at step « … »` and exits with code 1. Do not use the binary in that case.
+On an Apple M4 Mac (`Mac16,1`), this took 42 seconds. If anything is off, the script prints `FAILURE at step « … »` and exits with code 1. Do not use the binary in that case.
 
 Now the part that does not rest on GitHub:
 
@@ -129,7 +129,7 @@ rebuilding aarch64-unknown-linux-musl (build environment of tag v0.9.0)…
 Version 0.9.0 verified ✓
 ```
 
-The `…` stands for the Docker and Cargo output of the build. On the same MacBook Air, with an empty Docker cache, the whole run took 5 minutes 35 seconds, almost all of it compiling. Only `aarch64-unknown-linux-musl` was rebuilt and compared here; the `x86_64` target needs an x86-64 Linux machine, and the macOS one the exact Xcode.
+The `…` stands for the Docker and Cargo output of the build. On the same Mac, the whole run took 5 minutes 35 seconds, almost all of it downloading crates and compiling. Only `aarch64-unknown-linux-musl` was rebuilt and compared here; the `x86_64` target needs an x86-64 Linux machine, and the macOS one the exact Xcode.
 
 One trap if you rebuild by hand. The binary embeds the commit timestamp through `SOURCE_DATE_EPOCH`. A recreated or amended commit with the same content has another timestamp, so it produces another binary. If your checksums differ, first check that `git rev-parse v0.9.0^{commit}` gives `c41eddfb592ce5d7b99c6299727439d3ef48de57`.
 
@@ -159,7 +159,7 @@ The verification shows that a binary matches its source. It says nothing about w
 | Provenance attestations | GitHub's OIDC and Sigstore signing | a binary built elsewhere, by another workflow, from another tag or commit, or on a self-hosted runner | a compromise of GitHub, its runners or `release.yml`; a hijacked maintainer account |
 | Double build in CI | GitHub runners | non-determinism in the build | the same compromise on both copies |
 | Your rebuild | your machine, Docker, the pinned image and APKs | a binary that does not come from the tagged source | targets your machine cannot rebuild; flaws in the source itself |
-| Independent rebuilds | other people's machines and keys | the same, for people who cannot rebuild | nothing yet: nobody publishes them so far |
+| Independent rebuilds | other people's machines and keys | the same, for people who cannot rebuild | everything, for now: no independent rebuild is published yet |
 
 The known limits, as of v0.9.0:
 
