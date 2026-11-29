@@ -148,6 +148,22 @@ export default function (eleventyConfig) {
     ),
   );
 
+  // Topics of the blog list: the tags shared by at least `min` articles, but
+  // not the ones every article or no public article carries, with how many
+  // articles carry each, most used first, then A to Z. A rarer tag is still
+  // found by the list's search.
+  const notTopics = new Set(["barking", "meta"]);
+  eleventyConfig.addFilter("topicCounts", (posts, min = 1) => {
+    const counts = new Map();
+    for (const post of posts || [])
+      for (const tag of post.data.tags || [])
+        if (!notTopics.has(tag)) counts.set(tag, (counts.get(tag) || 0) + 1);
+    return [...counts]
+      .filter(([, count]) => count >= min)
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+  });
+
   // {% diagram "name" %} renders _includes/diagrams/<translationKey>/<name>.njk
   // with the current page's data.
   eleventyConfig.addAsyncShortcode("diagram", async function (name) {

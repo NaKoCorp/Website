@@ -1,0 +1,128 @@
+// Blog list tools: search, topic, order, and a "Read" mark on the articles
+// this browser has read. The state lives in the URL (?q=, ?topic=,
+// ?order=oldest), so a filtered list can be shared. Everything here is an
+// enhancement: without JS the page is the plain list, newest first.
+(function () {
+  var root = document.querySelector("[data-index]");
+  var tools = root && root.querySelector("[data-index-tools]");
+  if (!tools) return;
+
+  var input = tools.querySelector("[data-index-search]");
+  var topicButtons = Array.prototype.slice.call(tools.querySelectorAll("[data-topic]"));
+  var orderButtons = Array.prototype.slice.call(tools.querySelectorAll("[data-order]"));
+  var list = root.querySelector("[data-index-list]");
+  var items = Array.prototype.slice.call(list.querySelectorAll(".post-item"));
+  var feature = root.querySelector("[data-index-feature]");
+  var title = root.querySelector("[data-index-title]");
+  var count = root.querySelector("[data-index-count]");
+  var empty = root.querySelector("[data-index-empty]");
+
+  // Accents and case do not count: "securite" finds "sécurité".
+  function fold(s) {
+    return (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  }
+  items.forEach(function (li) { li._text = fold(li.getAttribute("data-search")); });
+
+  var params = new URLSearchParams(location.search);
+  var state = {
+    q: params.get("q") || "",
+    topic: params.get("topic") || "",
+    order: params.get("order") === "oldest" ? "oldest" : "newest"
+  };
+  // A shared link may name a tag that has no button yet: it still filters.
+  if (state.topic && !items.some(function (li) { return (" " + li.getAttribute("data-tags") + " ").indexOf(" " + state.topic + " ") !== -1; })) state.topic = "";
+  input.value = state.q;
+
+  function writeUrl() {
+    var p = new URLSearchParams();
+    if (state.q.trim()) p.set("q", state.q.trim());
+    if (state.topic) p.set("topic", state.topic);
+    if (state.order === "oldest") p.set("order", "oldest");
+    var qs = p.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }
+
+  function apply() {
+    var words = fold(state.q).split(/\s+/).filter(Boolean);
+    var filtered = words.length > 0 || state.topic !== "" || state.order === "oldest";
+    root.classList.toggle("is-filtered", filtered);
+    if (feature) feature.hidden = filtered;
+    if (title) title.hidden = filtered;
+
+    var shown = 0;
+    items.forEach(function (li) {
+      var tags = (li.getAttribute("data-tags") || "").split(" ");
+      var ok = (!state.topic || tags.indexOf(state.topic) !== -1) &&
+        words.every(function (w) { return li._text.indexOf(w) !== -1; });
+      li.hidden = !ok;
+      if (ok) shown++;
+    });
+
+    var sorted = items.slice().sort(function (a, b) {
+      var d = a.getAttribute("data-date").localeCompare(b.getAttribute("data-date"));
+      return state.order === "oldest" ? d : -d;
+    });
+    sorted.forEach(function (li) { list.appendChild(li); });
+
+    topicButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-topic") === state.topic)); });
+    orderButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-order") === state.order)); });
+
+    if (filtered && shown > 0) {
+      count.textContent = shown === 1 ? tools.getAttribute("data-result-one")
+        : tools.getAttribute("data-result-many").replace("{n}", shown);
+    } else {
+      count.textContent = "";
+    }
+    empty.hidden = shown !== 0;
+    writeUrl();
+  }
+
+  var typing;
+  input.addEventListener("input", function () {
+    clearTimeout(typing);
+    typing = setTimeout(function () { state.q = input.value; apply(); }, 120);
+  });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && input.value) { e.preventDefault(); input.value = ""; state.q = ""; apply(); }
+  });
+  topicButtons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = b.getAttribute("data-topic");
+      state.topic = state.topic === t ? "" : t;
+      apply();
+    });
+  });
+  orderButtons.forEach(function (b) {
+    b.addEventListener("click", function () { state.order = b.getAttribute("data-order"); apply(); });
+  });
+  root.querySelector("[data-index-clear]").addEventListener("click", function () {
+    state = { q: "", topic: "", order: "newest" };
+    input.value = "";
+    apply();
+    input.focus();
+  });
+
+  // "/" focuses the search, as in most developer tools, unless the reader is
+  // already typing somewhere.
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var el = document.activeElement;
+    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
+
+  // Articles read in this browser (blog.js records them on the article page).
+  try {
+    var read = JSON.parse(localStorage.getItem("nakocorp-read") || "[]");
+    if (Array.isArray(read) && read.length) {
+      Array.prototype.forEach.call(root.querySelectorAll("[data-read-key]"), function (el) {
+        if (read.indexOf(el.getAttribute("data-read-key")) !== -1) el.hidden = false;
+      });
+    }
+  } catch (e) {}
+
+  tools.hidden = false;
+  apply();
+})();
