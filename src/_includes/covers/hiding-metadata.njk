@@ -11,7 +11,7 @@
 {%- set dayWord = 'jour' if lang == 'fr' else 'day' -%}
 <svg class="cover-art cover-meta" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
 <defs>
-<pattern id="meta-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+<pattern id="meta-hatch{{ coverUid }}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
 <path d="M0 0V8" stroke="var(--cover-line)" stroke-width="1.5" opacity=".45"/>
 </pattern>
 </defs>
@@ -42,7 +42,7 @@
 <text class="meta-v meta-v2" x="257" y="167">0e9b…</text>
 <text class="meta-v meta-v3" x="257" y="167">a2f7…</text>
 </g>
-<rect x="356" y="132" width="244" height="60" rx="6" fill="url(#meta-hatch)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<rect x="356" y="132" width="244" height="60" rx="6" fill="url(#meta-hatch{{ coverUid }})" stroke="var(--cover-line)" stroke-width="1.5"/>
 <rect x="460" y="146" width="36" height="32" rx="8" fill="var(--cover-node)"/>
 <path d="M470 162V157a8 8 0 0 1 16 0V162" fill="none" stroke="var(--cover-line)" stroke-width="2.5" stroke-linecap="round"/>
 <rect x="465" y="160" width="26" height="14" rx="3" fill="var(--accent)"/>

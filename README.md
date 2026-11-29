@@ -51,7 +51,7 @@ An article is two files, one per language, in `src/en/blog/` and `src/fr/blog/`.
 ---
 title: Why Barking
 description: One sentence, 160 characters at most.
-date: 2026-11-18
+date: 2026-11-18T10:30:00+01:00   # the time only orders same-day articles; pages show the day (in Paris)
 updated: 2026-12-01        # optional: set it when you edit a published article; shown as "Updated <date>" / « Mis à jour le <date> », must not be before date
 translationKey: why-barking
 tags: [barking]

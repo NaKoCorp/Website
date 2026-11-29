@@ -188,7 +188,30 @@ test("articles carry the reading aids and a cover; the list features the latest 
   assert.match(en, /<nav class="toc" aria-label="On this page" data-toc[^>]* hidden/);
   assert.match(en, /<script src="\/assets\/blog\/blog.js" defer[^>]*><\/script>/);
   assert.match(en, /<div class="article-cover">\s*<svg class="cover-art"/);
-  assert.match(enIndex, /<a class="feature-card" href="\/en\/blog\/[^"]+\/">/);
+  assert.match(enIndex, /<a class="feature-card" href="\/en\/blog\/[^"]+\/"[^>]*>/);
+});
+
+test("the list carries its tools hidden until index.js shows them, and every article once in the list", async () => {
+  const { enIndex, frIndex } = await pages();
+  assert.match(enIndex, /<div class="index-tools" role="search" aria-label="Filter articles" data-index-tools[^>]* hidden/);
+  assert.match(enIndex, /<script src="\/assets\/blog\/index.js" defer[^>]*><\/script>/);
+  assert.match(frIndex, /placeholder="Rechercher"/);
+  // Topics: shared tags only, never the tag every article carries.
+  assert.match(enIndex, /data-topic="security"/);
+  assert.doesNotMatch(enIndex, /data-topic="barking"/);
+  // The latest article is the feature card and the first, hidden, row.
+  const feature = enIndex.match(/<a class="feature-card" href="([^"]+)"/)[1];
+  const rows = [...enIndex.matchAll(/<li class="post-item"( data-lead)?[^>]*>\s*<a class="post-thumb" href="([^"]+)"/g)];
+  assert.equal(rows[0][1], " data-lead");
+  assert.equal(rows[0][2], feature);
+  assert.equal(new Set(rows.map((r) => r[2])).size, rows.length);
+  assert.equal(rows.filter((r) => r[1]).length, 1);
+});
+
+test("a cover drawn twice on the list gets its own ids each time", async () => {
+  const { enIndex } = await pages();
+  const ids = [...enIndex.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("every page announces both feeds of its language", async () => {

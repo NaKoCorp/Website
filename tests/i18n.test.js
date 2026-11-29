@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { labels, formatDate, readingTime } from "../lib/i18n.js";
 
-test("formatDate formats English and French dates in UTC", () => {
+test("formatDate formats English and French dates, as the day in Paris", () => {
   assert.equal(formatDate(new Date("2026-12-02"), "en"), "December 2, 2026");
   assert.equal(formatDate(new Date("2026-12-02"), "fr"), "2 décembre 2026");
+  // 23:30 UTC on 2 December is already 3 December in Paris.
+  assert.equal(formatDate(new Date("2026-12-02T23:30:00Z"), "fr"), "3 décembre 2026");
 });
 
 test("readingTime rounds up at 230 words per minute, minimum 1", () => {

@@ -1,7 +1,7 @@
 ---
 title: Pourquoi nous construisons Barking
 description: Une messagerie chiffrée de bout en bout, des relais que chacun peut lancer, sans serveur central ni numéro. Ce qui marche aujourd’hui, ce qui manque encore.
-date: 2026-11-19
+date: 2026-11-19T11:23:37+01:00
 updated: 2026-11-27
 translationKey: why-barking
 tags: [barking, manifesto]

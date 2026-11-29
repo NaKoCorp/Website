@@ -3,6 +3,7 @@ layout: layouts/base.njk
 ---
 {%- set l = site.labels[lang] -%}
 {%- set posts = collections["posts_" + lang] -%}
+{%- set topics = posts | topicCounts(2) -%}
 <header class="index-hero">
   <div class="blog-wrap">
     <p class="eyebrow">// blog</p>
@@ -14,35 +15,76 @@ layout: layouts/base.njk
     </p>
   </div>
 </header>
-<div class="blog-wrap blog-index">
+<div class="blog-wrap blog-index" data-index>
   {%- if posts.length %}
+  {#- The tools only work with JavaScript, so they stay hidden until index.js
+      shows them: without it, the page is the plain list below. -#}
+  <div class="index-tools" role="search" aria-label="{{ l.filterTools }}" data-index-tools hidden
+    data-result-one="{{ l.resultOne }}" data-result-many="{{ l.resultMany }}">
+    <div class="index-tools-row">
+      <label class="index-search">
+        <span class="visually-hidden">{{ l.searchLabel }}</span>
+        <svg class="index-search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" name="q" placeholder="{{ l.searchPlaceholder }}" autocomplete="off" spellcheck="false" aria-describedby="index-search-key" data-index-search>
+        <kbd class="index-key" id="index-search-key" title="{{ l.searchKey }}"><span aria-hidden="true">/</span><span class="visually-hidden">{{ l.searchKey }}</span></kbd>
+      </label>
+      <div class="index-order" role="group" aria-label="{{ l.order }}">
+        <button type="button" aria-pressed="true" data-order="newest">{{ l.newest }}</button>
+        <button type="button" aria-pressed="false" data-order="oldest">{{ l.oldest }}</button>
+      </div>
+    </div>
+    {%- if topics.length %}
+    <div class="index-topics" role="group" aria-label="{{ l.topics }}">
+      <button type="button" class="topic" aria-pressed="true" data-topic="">{{ l.allTopics }} <span class="topic-count">{{ posts.length }}</span></button>
+      {%- for t in topics %}
+      <button type="button" class="topic" aria-pressed="false" data-topic="{{ t.tag }}">#{{ t.tag }} <span class="topic-count">{{ t.count }}</span></button>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+  </div>
+  <p class="index-count" aria-live="polite" data-index-count></p>
   {%- set lead = posts[0] %}
-  <a class="feature-card" href="{{ lead.url }}">
+  {%- set coverUid = "" %}
+  <a class="feature-card" href="{{ lead.url }}" data-index-feature>
     <span class="feature-cover">{% include (lead.data.translationKey | coverInclude) %}</span>
     <span class="feature-body">
       <span class="pill">{{ l.latest }}</span>
       <h2>{{ lead.data.title }}</h2>
       <span class="feature-desc">{{ lead.data.description }}</span>
-      <span class="article-meta">{% set postDate = lead.date %}{% set postUpdated = lead.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span></span>
+      <span class="article-meta">{% set postDate = lead.date %}{% set postUpdated = lead.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span><span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></span>
       <span class="feature-cta">{{ l.readArticle }} <span aria-hidden="true">→</span></span>
     </span>
   </a>
   {%- if posts.length > 1 %}
-  <h2 class="list-title">{{ l.moreArticles }}</h2>
-  <ul class="post-list">
-    {%- for post in posts.slice(1) %}
-    <li class="post-item">
+  <h2 class="list-title" data-index-title>{{ l.moreArticles }}</h2>
+  {%- endif %}
+  {#- Every article is in the list, the latest one too: it only shows when the
+      reader filters or reorders, since the feature card hides then. -#}
+  <ul class="post-list" data-index-list>
+    {%- for post in posts %}
+    {%- set coverUid = "-" + loop.index %}
+    {%- set postTags = post.data.tags | reject("equalto", "barking") | list %}
+    <li class="post-item"{% if loop.first %} data-lead{% endif %} data-date="{{ post.date | isoTimestamp }}" data-tags="{{ postTags | join(' ') }}" data-search="{{ post.data.title }} {{ post.data.description }} {{ postTags | join(' ') }}">
       <a class="post-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{% include (post.data.translationKey | coverInclude) %}</a>
       <div>
         <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
-        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = post.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span></p>
+        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = post.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span><span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
         <p>{{ post.data.description }}</p>
+        {%- if postTags.length %}
+        <p class="post-tags">{% for tag in postTags %}<span class="tag">#{{ tag }}</span>{% endfor %}</p>
+        {%- endif %}
       </div>
     </li>
     {%- endfor %}
   </ul>
-  {%- endif %}
+  <div class="index-empty-state" data-index-empty hidden>
+    <p>{{ l.noMatch }}</p>
+    <button type="button" class="index-clear" data-index-clear>{{ l.clearFilters }}</button>
+  </div>
   {%- else %}
   <p class="index-empty">{{ l.noPosts }}</p>
   {%- endif %}
 </div>
+{%- if posts.length %}
+<script src="/assets/blog/index.js" defer></script>
+{%- endif %}
