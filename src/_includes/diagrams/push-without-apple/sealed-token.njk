@@ -1,0 +1,91 @@
+{#- Article 11: the layout of a sealed wake token, from the header of
+    crates/barking-proto/src/push.rs at v0.9.0: version (2), key id,
+    ephemeral X25519 public key (32 bytes), then the ChaCha20-Poly1305
+    ciphertext of the WakeToken with its 16-byte tag. Widths are not to
+    scale. Below the sealed part, what it holds, in a dashed box: readable
+    by the relay only. Steps (--i) play in order when the figure scrolls
+    into view: the clear header, then the token's fields, then the seal.
+    No transport colours. ids are prefixed with the diagram name. No blank
+    line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Layout of a sealed wake token",
+    desc: "A sealed token starts with one version byte (2), one key id byte and a 32-byte ephemeral X25519 public key: 34 bytes the node can read, which say nothing about the iPhone. Then comes the WakeToken, encrypted with ChaCha20-Poly1305 and followed by its 16-byte tag. Only the relay can open it. Inside: the APNs token (at most 128 bytes), the APNs environment, a 16-byte label for the mailbox, the expiry day and the reason. A sealed token takes at most 256 bytes, 203 with the largest APNs token.",
+    clear: "34 bytes the node can read",
+    sealed: "only the relay can open",
+    version: "version",
+    keyId: "key id",
+    eph: "ephemeral X25519 key",
+    cipher: "WakeToken, encrypted",
+    tag: "tag",
+    unit: "B",
+    inside: "inside, readable by the relay only",
+    f1: "APNs token ≤ 128 B",
+    f2: "environment",
+    f3: "16-byte label",
+    f4: "expiry day",
+    f5: "reason",
+    size: "≤ 256 bytes in all, 203 with a 128-byte APNs token"
+  },
+  fr: {
+    title: "Structure d’un jeton de réveil scellé",
+    desc: "Un jeton scellé commence par un octet de version (2), un octet d’identifiant de clé et une clé publique X25519 éphémère de 32 octets : 34 octets que le nœud peut lire et qui ne disent rien de l’iPhone. Vient ensuite le WakeToken, chiffré avec ChaCha20-Poly1305 et suivi de son tag de 16 octets. Seul le relais peut l’ouvrir. Dedans : le jeton APNs (128 octets au plus), l’environnement APNs, une étiquette de 16 octets propre à la boîte, le jour d’expiration et la raison. Un jeton scellé fait au plus 256 octets, 203 avec le plus grand jeton APNs.",
+    clear: "34 octets lisibles par le nœud",
+    sealed: "seul le relais peut l’ouvrir",
+    version: "version",
+    keyId: "id de clé",
+    eph: "clé X25519 éphémère",
+    cipher: "WakeToken, chiffré",
+    tag: "tag",
+    unit: "o",
+    inside: "dedans, lisible par le relais seul",
+    f1: "jeton APNs ≤ 128 o",
+    f2: "environnement",
+    f3: "étiquette 16 o",
+    f4: "jour d’expiration",
+    f5: "raison",
+    size: "≤ 256 octets en tout, 203 avec un jeton APNs de 128 octets"
+  }
+}[lang] -%}
+{%- set segs = [
+  { x: 16, w: 72, label: t.version, bytes: "1", sealed: false },
+  { x: 88, w: 80, label: t.keyId, bytes: "1", sealed: false },
+  { x: 168, w: 184, label: t.eph, bytes: "32", sealed: false },
+  { x: 352, w: 272, label: t.cipher, bytes: "…", sealed: true },
+  { x: 624, w: 80, label: t.tag, bytes: "16", sealed: true }
+] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 268" role="img" aria-labelledby="sealed-token-title sealed-token-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="sealed-token-title">{{ t.title }}</title>
+<desc id="sealed-token-desc">{{ t.desc }}</desc>
+<g class="step" style="--i:0">
+<path d="M16 36V28H352V36" fill="none" stroke="var(--fg-soft)" stroke-width="1.2"/>
+<text x="184" y="20" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.clear }}</text>
+{%- for s in segs %}{% if not s.sealed %}
+<rect x="{{ s.x }}" y="44" width="{{ s.w }}" height="56" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="{{ s.x + s.w / 2 }}" y="68" text-anchor="middle" fill="currentColor">{{ s.label }}</text>
+<text x="{{ s.x + s.w / 2 }}" y="88" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s.bytes }} {{ t.unit }}</text>
+{%- endif %}{% endfor %}
+</g>
+<g class="step" style="--i:1">
+<rect x="352" y="140" width="352" height="96" rx="12" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 5"/>
+<text x="368" y="162" font-size="11" fill="var(--fg-soft)">{{ t.inside }}</text>
+<g font-size="11" fill="currentColor">
+<text x="368" y="190">{{ t.f1 }}</text>
+<text x="544" y="190">{{ t.f2 }}</text>
+<text x="368" y="216">{{ t.f3 }}</text>
+<text x="512" y="216">{{ t.f4 }}</text>
+<text x="640" y="216">{{ t.f5 }}</text>
+</g>
+<path d="M488 136V108" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="3 4"/>
+</g>
+<g class="step" style="--i:2">
+<path d="M352 36V28H704V36" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="528" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">{{ t.sealed }}</text>
+{%- for s in segs %}{% if s.sealed %}
+<rect x="{{ s.x }}" y="44" width="{{ s.w }}" height="56" fill="color-mix(in srgb, var(--accent) 12%, var(--surface-card))" stroke="var(--accent)" stroke-width="2"/>
+<text x="{{ s.x + s.w / 2 }}" y="68" text-anchor="middle" font-weight="600" fill="var(--accent)">{{ s.label }}</text>
+<text x="{{ s.x + s.w / 2 }}" y="88" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s.bytes }}{% if s.bytes != "…" %} {{ t.unit }}{% endif %}</text>
+{%- endif %}{% endfor %}
+</g>
+<text x="16" y="260" font-size="11" fill="var(--fg-soft)">{{ t.size }}</text>
+</svg>

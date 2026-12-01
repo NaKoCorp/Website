@@ -763,6 +763,61 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 @keyframes verify-ok { 0%, 76% { opacity: 0; } 82%, 100% { opacity: 1; } }
 @keyframes verify-check { 0%, 80% { stroke-dashoffset: 1; } 88%, 100% { stroke-dashoffset: 0; } }
 
+/* Article 11: the sealed token leaves the node and docks at the relay, the
+   relay's lock opens, a push with no content reaches the iPhone, an empty
+   notification slides in, then the fetch line draws and the notification's
+   text fills in. Plays once and rests on its end state, which is also the
+   still image. */
+.cover-wake .wake-token { offset-path: path("M104 196C104 252 160 256 216 256"); offset-rotate: 0deg; offset-distance: 100%; }
+.cover-wake .wake-push { offset-path: path("M376 256C416 256 432 236 456 220"); offset-rotate: 0deg; offset-distance: 100%; opacity: 0; }
+.cover-wake .wake-relay { stroke: var(--accent); }
+.cover-wake .wake-shackle { transform-box: fill-box; transform-origin: 100% 100%; transform: translateY(-3px) rotate(28deg); }
+.cover-wake .wake-fetch { stroke-dasharray: 1; }
+.cover-wake .wake-text rect { transform-box: fill-box; transform-origin: left center; }
+.cover-wake :is(.wake-token, .wake-push, .wake-relay, .wake-shackle, .wake-note, .wake-fetch, .wake-text rect) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
+.cover-wake .wake-token { animation-name: wake-token; }
+.cover-wake .wake-relay { animation-name: wake-relay; }
+.cover-wake .wake-shackle { animation-name: wake-shackle; }
+.cover-wake .wake-push { animation-name: wake-push; }
+.cover-wake .wake-note { animation-name: wake-note; }
+.cover-wake .wake-fetch { animation-name: wake-fetch; }
+.cover-wake .wake-text rect { animation-name: wake-text; }
+.cover-wake .wake-text rect + rect { animation-name: wake-text-2; }
+@keyframes wake-token {
+  0%, 4% { opacity: 0; offset-distance: 0%; }
+  10% { opacity: 1; offset-distance: 0%; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  32%, 100% { opacity: 1; offset-distance: 100%; }
+}
+@keyframes wake-relay { 0%, 30% { stroke: var(--cover-line); } 36%, 100% { stroke: var(--accent); } }
+@keyframes wake-shackle { 0%, 36% { transform: none; } 44%, 100% { transform: translateY(-3px) rotate(28deg); } }
+@keyframes wake-push {
+  0%, 44% { opacity: 0; offset-distance: 0%; }
+  48% { opacity: 1; offset-distance: 0%; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  60% { opacity: 1; offset-distance: 100%; }
+  64%, 100% { opacity: 0; offset-distance: 100%; }
+}
+@keyframes wake-note { 0%, 60% { opacity: 0; transform: translateY(-12px); } 68%, 100% { opacity: 1; transform: none; } }
+@keyframes wake-fetch { 0%, 70% { stroke-dashoffset: 1; } 82%, 100% { stroke-dashoffset: 0; } }
+@keyframes wake-text { 0%, 80% { transform: scaleX(0); } 88%, 100% { transform: none; } }
+@keyframes wake-text-2 { 0%, 84% { transform: scaleX(0); } 92%, 100% { transform: none; } }
+
+/* Diagrams told in steps (article 11 on): each .step carries --i, its
+   order. A figure that scrolls into view plays its steps one after the
+   other; any other figure (already on screen, no JS, reduced motion) shows
+   them all at once. A .grow bar grows from its left edge. */
+.prose figure.will-reveal .diagram-steps .step { opacity: 0; }
+.prose figure.will-reveal.in .diagram-steps .step {
+  animation: step-in .5s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(.35s + var(--i, 0) * .55s);
+}
+.prose .diagram-steps .grow { transform-box: fill-box; transform-origin: left center; }
+.prose figure.will-reveal.in .diagram-steps .grow {
+  animation: step-grow .9s cubic-bezier(.2, .7, .2, 1) both;
+  animation-delay: calc(.35s + var(--i, 0) * .55s);
+}
+@keyframes step-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes step-grow { from { transform: scaleX(0); } to { transform: none; } }
+
 /* Figures below the fold settle in once (blog.js adds the classes). */
 .prose .will-reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
 .prose .will-reveal.in { opacity: 1; transform: none; }
@@ -777,6 +832,8 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   .cover-relay .relay-link, .cover-relay .relay-peer, .cover-relay .relay-pkt { animation: none; }
   .cover-verify :is(.verify-mine, .verify-slot, .verify-sweep-rect, .verify-scan, .verify-path, .verify-sum, .verify-ok, .verify-check) { animation: none; }
   .cover-verify .verify-slot { opacity: 0; }
+  .cover-wake :is(.wake-token, .wake-push, .wake-relay, .wake-shackle, .wake-note, .wake-fetch, .wake-text rect) { animation: none; }
+  .prose .diagram-steps .step, .prose .diagram-steps .grow { animation: none !important; opacity: 1 !important; }
   .feature-card, .toc a, .index-search, .index-order button, .topic, .index-clear { transition: none; }
   .feature-card:hover { transform: none; }
 }

@@ -1,0 +1,69 @@
+{#- Article 11: the time budget of the Notification Service Extension, from
+    apple/BarkingKit/Budget.swift at v0.9.0, on a 0 to 25 s axis (25.6 px
+    per second, from x = 48). Work ends 17 s after the start, the 2 s lock
+    waits included; closing takes 1 s more; the rest up to iOS's 25 s is
+    margin. Below the axis, the measured run of issue #12: 259 ms median,
+    1.3 s max, on an iPhone 13 Pro with a node on the local network. Steps
+    (--i) play in order when the figure scrolls into view; the work bar
+    grows from the left. No transport colours. ids are prefixed with the
+    diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Time budget of the notification extension",
+    desc: "On a 0 to 25 second axis: the extension waits at most 2 seconds for the database lock, all its work ends 17 seconds after it starts, closing takes 1 more second, and the rest up to the 25 seconds iOS grants is margin. The measured run on an iPhone 13 Pro, with a node on the local network, took 259 milliseconds in median and 1.3 seconds at most.",
+    lock: "lock ≤ 2 s",
+    work: "work, lock waits included",
+    close: "close",
+    margin: "margin",
+    limit: "iOS limit",
+    measured: "measured: 259 ms median, 1.3 s max",
+    context: "iPhone 13 Pro, node on the local network, 12 wake-ups"
+  },
+  fr: {
+    title: "Budget de temps de l’extension de notification",
+    desc: "Sur un axe de 0 à 25 secondes : l’extension attend au plus 2 secondes le verrou de la base, tout son travail se termine 17 secondes après son départ, la fermeture prend 1 seconde de plus, et le reste jusqu’aux 25 secondes accordées par iOS est une marge. La mesure sur un iPhone 13 Pro, avec un nœud sur le réseau local, a pris 259 millisecondes en médiane et 1,3 seconde au plus.",
+    lock: "verrou ≤ 2 s",
+    work: "travail, attentes du verrou comprises",
+    close: "fermeture",
+    margin: "marge",
+    limit: "limite iOS",
+    measured: "mesuré : 259 ms en médiane, 1,3 s au plus",
+    context: "iPhone 13 Pro, nœud sur le réseau local, 12 réveils"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 236" role="img" aria-labelledby="extension-budget-title extension-budget-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="extension-budget-title">{{ t.title }}</title>
+<desc id="extension-budget-desc">{{ t.desc }}</desc>
+<g font-size="11" fill="var(--fg-soft)" text-anchor="middle">
+{%- for s in [0, 5, 10, 15, 20, 25] %}
+{%- set x = 48 + 25.6 * s %}
+<path d="M{{ x }} 128V134" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="{{ x }}" y="150">{{ s }} s</text>
+{%- endfor %}
+</g>
+<path d="M48 128H688" stroke="var(--border-strong)" stroke-width="1"/>
+<g class="step" style="--i:0">
+<rect class="grow" x="48" y="68" width="435.2" height="44" rx="8" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="120" y="95" fill="currentColor">{{ t.work }}</text>
+</g>
+<g class="step" style="--i:1">
+<rect x="48" y="68" width="51.2" height="44" rx="8" fill="var(--fg-soft)" opacity=".22"/>
+<path d="M73.6 64V40" stroke="var(--fg-soft)" stroke-width="1"/>
+<text x="48" y="32" font-size="11" fill="var(--fg-muted)">{{ t.lock }}</text>
+<rect x="483.2" y="68" width="25.6" height="44" rx="4" fill="var(--border-strong)"/>
+<path d="M496 64V40" stroke="var(--fg-soft)" stroke-width="1"/>
+<text x="496" y="32" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.close }} 1 s</text>
+<rect x="512.8" y="68" width="171.2" height="44" rx="8" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 5"/>
+<text x="598.4" y="95" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.margin }}</text>
+</g>
+<g class="step" style="--i:2">
+<path d="M688 20V120" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
+<text x="680" y="32" text-anchor="end" font-size="11" font-weight="600" fill="var(--danger)">{{ t.limit }}, 25 s</text>
+</g>
+<g class="step" style="--i:3">
+<rect x="54.6" y="172" width="26.7" height="8" rx="4" fill="var(--status-ok)" opacity=".35"/>
+<path d="M54.6 166V186" stroke="var(--status-ok)" stroke-width="2.5" stroke-linecap="round"/>
+<text x="96" y="182" font-size="11" fill="currentColor">{{ t.measured }}</text>
+<text x="96" y="202" font-size="11" fill="var(--fg-soft)">{{ t.context }}</text>
+</g>
+</svg>
