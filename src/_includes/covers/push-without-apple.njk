@@ -1,0 +1,56 @@
+{#- Cover of article 11, drawn with the theme's colours. Decorative: the title
+    sits next to it. Left, the node that keeps mailbox M, with its sealed
+    packets. Bottom, barking-push, the relay. Right, an iPhone. The story:
+    a sealed token (closed lock) leaves the node along the dashed wake-up
+    path and reaches the relay; the relay's lock opens; a push with no
+    content travels to the iPhone; a notification slides in with no text;
+    then the fetch line (the only solid, transport-coloured line: it
+    carries the message) draws from the node to the iPhone and the
+    notification's text lines fill in, decrypted on the phone. The line at
+    the bottom is the APNs payload the relay sends, shortened. The resting
+    state is the end of the story. Motion, once, only without reduced
+    motion. No loop. Text: names and JSON, so it needs no translation. -#}
+<svg class="cover-art cover-wake" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
+<rect width="640" height="360" fill="var(--cover-bg)"/>
+<g fill="none" stroke="var(--cover-grid)" stroke-width="1" opacity=".6">
+<path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640"/>
+<path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+</g>
+<g fill="none" stroke="var(--cover-line)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round">
+<path d="M104 196C104 252 160 256 216 256"/>
+<path d="M376 256C416 256 432 236 456 220"/>
+</g>
+<path class="wake-fetch" d="M168 120C256 40 368 40 448 108" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" pathLength="1"/>
+<rect x="40" y="88" width="128" height="108" rx="14" fill="var(--cover-node)" stroke="var(--accent)" stroke-width="2"/>
+<text x="60" y="128" font-size="28" font-weight="600" fill="var(--accent)">M</text>
+<g fill="var(--cover-chip)">
+<rect x="60" y="148" width="88" height="10" rx="5"/>
+<rect x="60" y="166" width="64" height="10" rx="5"/>
+</g>
+<rect class="wake-relay" x="216" y="224" width="160" height="64" rx="14" fill="var(--cover-node)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<text x="288" y="262" text-anchor="middle" font-size="13" fill="var(--cover-line)">barking-push</text>
+<g transform="translate(348 244)">
+<rect x="0" y="8" width="14" height="11" rx="2.5" fill="var(--accent)"/>
+<path class="wake-shackle" d="M3 8V5a4 4 0 0 1 8 0v3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+</g>
+<g class="wake-token">
+<rect x="-18" y="-12" width="36" height="24" rx="6" fill="var(--cover-node)" stroke="var(--accent)" stroke-width="1.5"/>
+<rect x="-5" y="-1" width="10" height="8" rx="2" fill="var(--accent)"/>
+<path d="M-3 -1V-3a3 3 0 0 1 6 0v2" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+</g>
+<circle class="wake-push" r="6" fill="var(--cover-line)"/>
+<rect x="456" y="28" width="152" height="292" rx="28" fill="var(--cover-node)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<path d="M508 44H556" stroke="var(--cover-chip)" stroke-width="5" stroke-linecap="round"/>
+<text x="532" y="92" text-anchor="middle" font-size="26" fill="var(--cover-line)">10:00</text>
+<g class="wake-note">
+<rect x="468" y="124" width="128" height="64" rx="12" fill="var(--cover-bg)" stroke="var(--cover-chip)" stroke-width="1.5"/>
+<rect x="480" y="136" width="14" height="14" rx="4" fill="var(--accent)"/>
+<rect x="502" y="139" width="48" height="8" rx="4" fill="var(--cover-chip)"/>
+<g class="wake-text" fill="var(--cover-line)">
+<rect x="480" y="160" width="96" height="7" rx="3.5"/>
+<rect x="480" y="172" width="64" height="7" rx="3.5"/>
+</g>
+</g>
+<rect x="40" y="316" width="400" height="28" rx="8" fill="var(--cover-node)" stroke="var(--cover-chip)" stroke-width="1.2"/>
+<text x="52" y="334" font-size="10.5" fill="var(--cover-line)">{"aps":{"alert":{"loc-key":"NEW_MESSAGE"}}}</text>
+</svg>
