@@ -4,3 +4,6 @@ _site/
 
 # Census of the Barking network, written by the Pages workflow.
 /network/
+
+# Cached Barking documentation, fetched per release.
+/.docs-cache/
