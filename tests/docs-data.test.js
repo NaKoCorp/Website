@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { loadDocs } from "../lib/docs.js";
@@ -114,5 +114,19 @@ test("a page without a title is an error", () => {
       writeFileSync(f, readFileSync(f, "utf8").replace(/^title: .*\n/m, ""));
     },
     (load) => assert.throws(load, /docs 0\.11: en\/cli\/sync\.md: missing title/),
+  );
+});
+
+test("a release directory without release.json is an error", () => {
+  run(
+    (dir) => rmSync(join(dir, "0.11/release.json")),
+    (load) => assert.throws(load, new Error("docs 0.11: missing release.json")),
+  );
+});
+
+test("directories that are not versions are ignored", () => {
+  run(
+    (dir) => mkdirSync(join(dir, "scratch")),
+    (load) => assert.equal(load().versions.length, 2),
   );
 });
