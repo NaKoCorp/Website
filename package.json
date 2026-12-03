@@ -8,6 +8,7 @@
   "scripts": {
     "build": "eleventy",
     "serve": "eleventy --serve",
+    "docs:fetch": "node scripts/fetch-docs.js",
     "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {

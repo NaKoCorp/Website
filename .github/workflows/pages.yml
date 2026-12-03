@@ -24,6 +24,14 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # The documentation: the docs/ of each Barking release in
+      # barking-docs.json (Renovate bumps its "latest"), cached per version of
+      # that file.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .docs-cache
+          key: docs-${{ hashFiles('barking-docs.json') }}
+      - run: node scripts/fetch-docs.js
       # The network map: a fresh census with the released Barking CLI, checked
       # against the release's SHA256SUMS. Seeds (<id>@<ip:port>) live in the
       # BARKING_SEEDS secret and the CLI version in the BARKING_CLI_VERSION
