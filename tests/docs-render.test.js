@@ -137,3 +137,13 @@ test("headings get GitHub-style ids that match anchors", () => {
   assert.match(html, /<h3 id="barking-sync-1">/);
   assert.match(html, /<h2 id="café--thé">/);
 });
+
+test("a figure comment inside a code block stays code", () => {
+  const html = render("```text\n<!-- figure: concepts-map -->\n```", {}, {
+    figure: () => {
+      throw new Error("figure must not be called");
+    },
+  });
+  assert.doesNotMatch(html, /docs-figure/);
+  assert.match(html, /&lt;!-- figure/);
+});

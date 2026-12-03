@@ -187,7 +187,7 @@ export default function (eleventyConfig) {
   let docs;
   const docsEnv = new nunjucks.Environment(
     new nunjucks.FileSystemLoader(join(input, "_includes")),
-    { autoescape: true },
+    { autoescape: true, noCache: true },
   );
   const docsCtx = {
     md: docsMd,
