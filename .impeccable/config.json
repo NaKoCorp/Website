@@ -1,0 +1,116 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/network/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.800Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/fr/reseau/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.828Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.849Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/fr/blog/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.872Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/verifiable-releases/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.898Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/run-a-barking-relay/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.918Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/hiding-who-talks-to-whom/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.934Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/delivered-once-deleted-everywhere/index.html"
+        ],
+        "createdAt": "2026-11-29T20:16:59.949Z",
+        "reason": "agent triage: flagged element is an SVG illustration (article cover or network map canvas) whose text sits inside the drawing by design, not a padded UI container"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/fr/blog/push-sans-apple/index.html"
+        ],
+        "createdAt": "2026-12-01T13:06:19.969Z",
+        "reason": "Claude: the flagged element is the decorative cover SVG (.article-cover), whose labels are drawn in its own viewBox; the same line flags on every FR article cover from before this session"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/push-without-apple/index.html"
+        ],
+        "createdAt": "2026-12-01T13:19:20.806Z",
+        "reason": "Claude: flagged element is the decorative cover SVG (.article-cover), labels drawn inside its own viewBox; same false positive as the FR page"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/fr/blog/voir-ou-est-passe-votre-message/index.html"
+        ],
+        "createdAt": "2026-12-03T22:25:35.654Z",
+        "reason": "agent decided: line 114 is .article-cover wrapping a full-bleed SVG cover; its text is SVG artwork inside a framed illustration, same frame as every article cover"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/en/blog/see-where-it-went/index.html"
+        ],
+        "createdAt": "2026-12-03T22:34:49.238Z",
+        "reason": "agent decided: line 114 is .article-cover wrapping a full-bleed SVG cover; its text is SVG artwork inside a framed illustration, same frame as every article cover"
+      }
+    ]
+  }
+}
