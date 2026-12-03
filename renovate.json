@@ -4,7 +4,7 @@
     {
       "customType": "regex",
       "description": "The Barking release the documentation follows",
-      "fileMatch": ["^barking-docs\\.json$"],
+      "managerFilePatterns": ["/^barking-docs\\.json$/"],
       "matchStrings": ["\"latest\":\\s*\"(?<currentValue>[^\"]+)\""],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "NaKoCorp/Barking",

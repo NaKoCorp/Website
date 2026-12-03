@@ -50,11 +50,11 @@ function install(id, release, fill) {
   }
 }
 
-/** Removes every cached minor outside `keep`. */
+/** Removes the cached minors outside `keep`, and leftover temp dirs; nothing else. */
 function prune(keep) {
   if (!existsSync(dir)) return;
   for (const e of readdirSync(dir)) {
-    if (!keep.includes(e)) rmSync(join(dir, e), { recursive: true, force: true });
+    if (/^\d+\.\d+$|^\.tmp-/.test(e) && !keep.includes(e)) rmSync(join(dir, e), { recursive: true, force: true });
   }
 }
 
