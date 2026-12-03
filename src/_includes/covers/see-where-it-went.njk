@@ -1,0 +1,52 @@
+{#- Cover of article 12, drawn with the theme's colours. Decorative: the title
+    sits next to it. Left, a traceroute-like card: one numbered row per
+    stop of a message (this iPhone, relay K7QX2M4A, Sam's iPhone), each
+    with a time. Right, the same three stops as discs on a dashed path,
+    like the app's message sheet. The story: the path draws from the top,
+    each disc lights up as its row fills in, then a "could see" card opens
+    beside the relay: a closed lock, a packet size, a mailbox that turns
+    with the day, an IP. The resting state is the end of the story. Motion
+    once, only without reduced motion. No loop. Text: names, numbers and
+    times only, so it needs no translation. -#}
+<svg class="cover-art cover-route" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
+<rect width="640" height="360" fill="var(--cover-bg)"/>
+<g fill="none" stroke="var(--cover-grid)" stroke-width="1" opacity=".6">
+<path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640"/>
+<path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+</g>
+<rect x="32" y="64" width="312" height="232" rx="14" fill="var(--cover-node)" stroke="var(--cover-chip)" stroke-width="1.5"/>
+<g fill="var(--cover-chip)"><circle cx="54" cy="86" r="4"/><circle cx="68" cy="86" r="4"/><circle cx="82" cy="86" r="4"/></g>
+<text x="52" y="124" font-size="13" fill="var(--cover-line)">$ traceroute msg</text>
+<g class="route-row" style="--r:0">
+<text x="52" y="164" font-size="13" fill="var(--accent)">1</text>
+<text x="76" y="164" font-size="13" fill="var(--cover-line)">iPhone</text>
+<text x="324" y="164" font-size="12" text-anchor="end" fill="var(--cover-line)">18:01</text>
+</g>
+<g class="route-row" style="--r:1">
+<text x="52" y="204" font-size="13" fill="var(--accent)">2</text>
+<text x="76" y="204" font-size="13" fill="var(--transport-net)">K7QX2M4A</text>
+<text x="324" y="204" font-size="12" text-anchor="end" fill="var(--cover-line)">18:01</text>
+</g>
+<g class="route-row" style="--r:2">
+<text x="52" y="244" font-size="13" fill="var(--accent)">3</text>
+<text x="76" y="244" font-size="13" fill="var(--cover-line)">iPhone · Sam</text>
+<text x="324" y="244" font-size="12" text-anchor="end" fill="var(--cover-line)">18:02</text>
+</g>
+<rect class="route-caret" x="52" y="262" width="9" height="16" rx="1.5" fill="var(--accent)"/>
+<path class="route-path" d="M424 92V268" fill="none" stroke="var(--cover-line)" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+<g class="route-stop" style="--r:0"><circle cx="424" cy="92" r="20" fill="var(--accent)"/><path d="M416 92l5 5 9-10" fill="none" stroke="var(--cover-bg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="route-stop" style="--r:1"><circle cx="424" cy="180" r="20" fill="var(--transport-net)"/><path d="M414 176q5-5 10 0t10 0M414 184q5-5 10 0t10 0" fill="none" stroke="var(--cover-bg)" stroke-width="2" stroke-linecap="round"/></g>
+<g class="route-stop" style="--r:2"><circle cx="424" cy="268" r="20" fill="var(--yes)"/><path d="M416 268l5 5 9-10" fill="none" stroke="var(--cover-bg)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g class="route-saw">
+<path d="M448 180H468" stroke="var(--transport-net)" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="468" y="132" width="148" height="96" rx="12" fill="var(--cover-node)" stroke="var(--transport-net)" stroke-width="1.5"/>
+<rect x="484" y="155" width="14" height="11" rx="2.5" fill="var(--accent)"/>
+<path d="M487 155v-3a4 4 0 0 1 8 0v3" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+<text x="508" y="165" font-size="12" fill="var(--cover-line)">1 KB</text>
+<circle cx="491" cy="186" r="6" fill="none" stroke="var(--cover-line)" stroke-width="1.5"/>
+<path d="M491 182v4l3 2" fill="none" stroke="var(--cover-line)" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="508" y="182" width="72" height="8" rx="4" fill="var(--cover-chip)"/>
+<text x="484" y="214" font-size="12" fill="var(--cover-line)">IP</text>
+<rect x="508" y="206" width="52" height="8" rx="4" fill="var(--cover-chip)"/>
+</g>
+</svg>
