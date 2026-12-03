@@ -836,16 +836,15 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 @keyframes route-caret { 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70% { opacity: 1; } 5%, 15%, 25%, 35%, 45%, 55%, 65% { opacity: 0; } 75%, 100% { opacity: 1; } }
 @keyframes route-saw { 0%, 62% { opacity: 0; transform: translateX(-8px); } 74%, 100% { opacity: 1; transform: none; } }
 
-/* Screenshots of the app (article 12 on): one image per theme, shown with
-   the site's theme rather than the system's. On a wide column the phone
-   sits on the right and the text runs beside it; a section heading clears
-   it. On a narrow one it stands alone, at phone size. */
+/* Screenshots of the app (article 12 on): one <picture> per screenshot,
+   whose dark <source> follows the site's theme (theme-script.njk). On a
+   wide column the phone sits on the right and the text runs beside it; a
+   section heading clears it. On a narrow one it stands alone, at phone
+   size. */
 .prose figure.shot { float: right; width: 248px; margin: 6px 0 24px 32px; }
+.prose figure.shot picture { display: block; }
 .prose figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 24px; background: var(--surface-alt); }
 .prose h2 { clear: both; }
-.prose .shot-dark { display: none !important; }
-[data-theme="dark"] .prose .shot-light { display: none !important; }
-[data-theme="dark"] .prose .shot-dark { display: block !important; }
 @media (max-width: 640px) {
   .prose figure.shot { float: none; width: auto; max-width: 280px; margin: 0; }
 }

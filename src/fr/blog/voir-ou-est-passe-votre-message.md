@@ -40,8 +40,10 @@ Les étapes sont effacées au bout de [30 jours](https://github.com/NaKoCorp/Bar
 ## Ce que voit l’expéditeur
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/sent-sheet-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="La feuille Détails d’un message envoyé à Sam, à l’état Reçu. Sous Acheminement : Scellé et enregistré sur cet iPhone, 2 appareils, 16 Ko ; Déposé sur le relais K7QX2M4A, avec sa ligne A pu voir ; Reçu sur 1 de ses 2 appareils ; Reçu sur tous ses appareils, pas encore. En dessous, les appareils de Sam : l’iPhone l’a reçu, l’iPad est sur le réseau, puis le bloc qui dit que personne d’autre que Sam et toi ne peut le lire.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/sent-sheet-fr-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="La même feuille Détails d’un message envoyé à Sam, en thème sombre.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/sent-sheet-fr-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/sent-sheet-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="La feuille Détails d’un message envoyé à Sam, à l’état Reçu. Sous Acheminement : Scellé et enregistré sur cet iPhone, 2 appareils, 16 Ko ; Déposé sur le relais K7QX2M4A, avec sa ligne A pu voir ; Reçu sur 1 de ses 2 appareils ; Reçu sur tous ses appareils, pas encore. En dessous, les appareils de Sam : l’iPhone l’a reçu, l’iPad est sur le réseau, puis le bloc qui dit que personne d’autre que Sam et toi ne peut le lire.">
+</picture>
 <figcaption>La feuille d’un message envoyé. Un point plein est une étape passée ; un anneau, une étape à venir.</figcaption>
 </figure>
 
@@ -63,8 +65,10 @@ Un message qui finit **Non distribué** dit pourquoi. Soit « Expiré avant qu�
 ## Ce que voit le destinataire
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/received-sheet-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="La feuille Détails d’un message reçu de Sam. Sous Acheminement, trois arrêts sur une ligne pointillée : Téléphone de Sam, écrit et chiffré, a pu tout voir car c’est l’expéditeur ; Relais internet K7QX2M4A, relevé, a pu voir un paquet scellé pour une boîte aux lettres qui change chaque jour ; iPhone, déchiffré, accusé en attente, a pu tout voir car c’est le destinataire. En dessous, le bloc qui dit que personne d’autre que Sam et toi ne peut le lire.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/received-sheet-fr-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="La même feuille Détails d’un message reçu de Sam, en thème sombre.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/received-sheet-fr-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/received-sheet-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="La feuille Détails d’un message reçu de Sam. Sous Acheminement, trois arrêts sur une ligne pointillée : Téléphone de Sam, écrit et chiffré, a pu tout voir car c’est l’expéditeur ; Relais internet K7QX2M4A, relevé, a pu voir un paquet scellé pour une boîte aux lettres qui change chaque jour ; iPhone, déchiffré, accusé en attente, a pu tout voir car c’est le destinataire. En dessous, le bloc qui dit que personne d’autre que Sam et toi ne peut le lire.">
+</picture>
 <figcaption>La feuille d’un message reçu : son trajet, tel que cet iPhone l’a noté. Le texte et le trajet sont les données de test des tests d’interface de l’app.</figcaption>
 </figure>
 
@@ -124,8 +128,10 @@ Et le registre ne prouve pas ce qu’un relais a fait. C’est ce que ce télép
 ## La vue Transparence
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/transparency-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="Réglages, Transparence. La section Où sont mes données liste la base chiffrée sur cet iPhone, la protection de sa clé, rien en clair sur les nœuds où les paquets restent au plus 7 jours, et le journal et les trajets, gardés 30 jours sur cet iPhone et jamais envoyés. En dessous, la section Réveils.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/transparency-fr-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="Le même écran Transparence en thème sombre.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/transparency-fr-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/transparency-fr-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="Réglages, Transparence. La section Où sont mes données liste la base chiffrée sur cet iPhone, la protection de sa clé, rien en clair sur les nœuds où les paquets restent au plus 7 jours, et le journal et les trajets, gardés 30 jours sur cet iPhone et jamais envoyés. En dessous, la section Réveils.">
+</picture>
 <figcaption>Réglages › Transparence. Réveils indique Désactivé : cette version de test n’a pas de relais de réveil.</figcaption>
 </figure>
 
