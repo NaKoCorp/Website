@@ -6,6 +6,22 @@
   if (!article) return;
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Screenshots with a dark version (<picture> with <source data-theme-dark>):
+  // without JS the picture follows the system setting; here it follows the
+  // site's theme, and the theme toggle, so only the matching image shows.
+  var root = document.documentElement;
+  var darkSources = article.querySelectorAll("source[data-theme-dark]");
+  function syncShots() {
+    var media = root.dataset.theme === "dark" ? "all" : "not all";
+    for (var i = 0; i < darkSources.length; i++) darkSources[i].media = media;
+  }
+  if (darkSources.length) {
+    syncShots();
+    if (window.MutationObserver) {
+      new MutationObserver(syncShots).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+  }
+
   // Progress: share of the article body scrolled past the top of the viewport.
   var bar = document.querySelector("[data-progress]");
   var body = article.querySelector(".prose");

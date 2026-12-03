@@ -40,8 +40,10 @@ The steps are deleted after [30 days](https://github.com/NaKoCorp/Barking/blob/v
 ## What the sender sees
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/sent-sheet-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="The Details sheet of a message sent to Sam, read as Received. Under Delivery: Sealed and saved on this iPhone, 2 devices, 16 KB; Deposited on relay K7QX2M4A, with its Could see line; Received on 1 of 2 devices; Received on all their devices, not yet. Below, Sam's devices: iPhone received, iPad on the network, then the block that says only you and Sam can read it.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/sent-sheet-en-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="The same Details sheet of a message sent to Sam, in the dark theme.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/sent-sheet-en-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/sent-sheet-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="The Details sheet of a message sent to Sam, read as Received. Under Delivery: Sealed and saved on this iPhone, 2 devices, 16 KB; Deposited on relay K7QX2M4A, with its Could see line; Received on 1 of 2 devices; Received on all their devices, not yet. Below, Sam's devices: iPhone received, iPad on the network, then the block that says only you and Sam can read it.">
+</picture>
 <figcaption>The sheet of a sent message. A filled dot is a step that happened; a ring is a step still ahead.</figcaption>
 </figure>
 
@@ -63,8 +65,10 @@ A message that ends **Not delivered** says why. Either "Expired before a relay a
 ## What the recipient sees
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/received-sheet-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="The Details sheet of a message received from Sam. Under Delivery, three stops on a dashed line: Sam's phone, wrote and encrypted, could see everything because it is the sender; Internet relay K7QX2M4A, fetched, could see a sealed packet for a mailbox that changes every day; iPhone, decrypted, receipt queued, could see everything because it is the recipient. Below, the block that says only you and Sam can read it.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/received-sheet-en-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="The same Details sheet of a message received from Sam, in the dark theme.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/received-sheet-en-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/received-sheet-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="The Details sheet of a message received from Sam. Under Delivery, three stops on a dashed line: Sam's phone, wrote and encrypted, could see everything because it is the sender; Internet relay K7QX2M4A, fetched, could see a sealed packet for a mailbox that changes every day; iPhone, decrypted, receipt queued, could see everything because it is the recipient. Below, the block that says only you and Sam can read it.">
+</picture>
 <figcaption>The sheet of a received message: its path, as this iPhone recorded it. The text and the route are the test fixtures of the app's UI tests.</figcaption>
 </figure>
 
@@ -124,8 +128,10 @@ And the log is not proof of what a relay did. It is what this phone observed.
 ## The transparency view
 
 <figure class="shot">
-<img class="shot-light" src="/assets/blog/see-where-it-went/transparency-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="Settings, Transparency. The Where my data is section lists the encrypted database on this iPhone, how its key is protected, nothing in clear on the nodes where packets stay at most 7 days, and the journal and paths, kept 30 days on this iPhone and never sent. Below, the Wake-ups section.">
-<img class="shot-dark" src="/assets/blog/see-where-it-went/transparency-en-dark.png" width="720" height="1565" loading="lazy" decoding="async" alt="The same Transparency screen in the dark theme.">
+<picture>
+<source srcset="/assets/blog/see-where-it-went/transparency-en-dark.png" media="(prefers-color-scheme: dark)" data-theme-dark>
+<img src="/assets/blog/see-where-it-went/transparency-en-light.png" width="720" height="1565" loading="lazy" decoding="async" alt="Settings, Transparency. The Where my data is section lists the encrypted database on this iPhone, how its key is protected, nothing in clear on the nodes where packets stay at most 7 days, and the journal and paths, kept 30 days on this iPhone and never sent. Below, the Wake-ups section.">
+</picture>
 <figcaption>Settings › Transparency. Wake-ups reads Off: this test build has no wake-up relay.</figcaption>
 </figure>
 
