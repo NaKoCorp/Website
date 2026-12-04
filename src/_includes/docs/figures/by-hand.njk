@@ -1,0 +1,128 @@
+{#- cli/by-hand: a round trip of packet files, with no relay. Top lane, the
+    messages: `send --out usb/to-bob` writes .pkt files, someone carries
+    them, the recipient's `receive --out usb/to-alice` reads them and writes
+    the receipts. Bottom lane, the receipts come back the same way, and
+    `receive` prints `delivered ✓`. Files carried by hand, not the network:
+    neutral arrows, no transport colour. Still. ids are prefixed with the
+    figure name (-n- in the portrait drawing, .diagram-narrow, which
+    docs.css shows instead under 560px). No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Packets carried by hand",
+    desc: "1. The sender writes the packets as .pkt files with barking send --out usb/to-bob. 2. The files are carried by hand: a USB key, an email attachment, a file share. 3. The recipient reads them with barking receive --out usb/to-alice, which writes the receipts. 4. The receipts come back the same way; barking receive reads them and the message shows as delivered. Anyone who handles the files sees the 40-byte cleartext header, as a relay would. A packet expires 7 days after it is sealed.",
+    sender: "sender",
+    sender2: "writes .pkt files",
+    recipient: "recipient",
+    recipient2: "reads, writes",
+    recipient3: "the receipts",
+    hand: "by hand",
+    hand1: "USB key",
+    hand2: "email",
+    hand3: "file share",
+    s2: "carry",
+    delivered: "delivered ✓",
+    note1: "anyone handling the files sees the 40-byte header",
+    note2: "a packet expires 7 days after it is sealed"
+  },
+  fr: {
+    title: "Des paquets transportés à la main",
+    desc: "1. L’expéditeur écrit les paquets en fichiers .pkt avec barking send --out usb/to-bob. 2. Les fichiers sont transportés à la main : une clé USB, une pièce jointe, un partage de fichiers. 3. Le destinataire les lit avec barking receive --out usb/to-alice, qui écrit les accusés de réception. 4. Les accusés reviennent par le même chemin ; barking receive les lit et le message s’affiche comme distribué. Quiconque manipule les fichiers voit l’en-tête en clair de 40 octets, comme un relais. Un paquet expire 7 jours après avoir été scellé.",
+    sender: "expéditeur",
+    sender2: "écrit des .pkt",
+    recipient: "destinataire",
+    recipient2: "lit, écrit",
+    recipient3: "les accusés",
+    hand: "à la main",
+    hand1: "clé USB",
+    hand2: "e-mail",
+    hand3: "partage",
+    s2: "transport",
+    delivered: "delivered ✓",
+    note1: "qui manipule les fichiers voit l’en-tête de 40 octets",
+    note2: "un paquet expire 7 jours après avoir été scellé"
+  }
+}[lang] -%}
+<svg class="diagram diagram-wide" viewBox="0 0 720 300" role="img" aria-labelledby="by-hand-title by-hand-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="by-hand-title">{{ t.title }}</title>
+<desc id="by-hand-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="by-hand-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="66" font-weight="600" fill="currentColor">{{ t.sender }}</text>
+<text x="32" y="84" font-size="11" fill="var(--fg-soft)">{{ t.sender2 }}</text>
+<rect x="28" y="176" width="128" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="92" y="194" text-anchor="middle" font-size="11" fill="var(--status-ok)">{{ t.delivered }}</text>
+<rect x="552" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="568" y="66" font-weight="600" fill="currentColor">{{ t.recipient }}</text>
+<text x="568" y="84" font-size="11" fill="var(--fg-soft)">{{ t.recipient2 }}</text>
+<text x="568" y="100" font-size="11" fill="var(--fg-soft)">{{ t.recipient3 }}</text>
+<rect x="288" y="64" width="144" height="128" rx="14" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="360" y="92" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.hand }}</text>
+<rect x="340" y="106" width="40" height="18" rx="4" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="380" y="110" width="8" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="360" y="146" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand1 }}</text>
+<text x="360" y="162" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand2 }}</text>
+<text x="360" y="178" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand3 }}</text>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-arrow)">
+<path d="M168 104H282"/>
+<path d="M432 104H546"/>
+<path d="M552 160H438"/>
+<path d="M288 160H174"/>
+</g>
+<g font-size="11" fill="var(--fg-muted)" text-anchor="middle">
+<text x="228" y="94"><tspan fill="var(--accent)" font-weight="600">1</tspan> send --out</text>
+<text x="492" y="94"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.s2 }}</text>
+<text x="492" y="150"><tspan fill="var(--accent)" font-weight="600">3</tspan> receive --out</text>
+<text x="228" y="150"><tspan fill="var(--accent)" font-weight="600">4</tspan> receive</text>
+</g>
+<g font-size="11" fill="var(--fg-soft)" text-anchor="middle">
+<text x="492" y="122">usb/to-bob</text>
+<text x="492" y="178">usb/to-alice</text>
+</g>
+<g font-size="11" fill="var(--fg-soft)" text-anchor="middle">
+<text x="360" y="256">{{ t.note1 }}</text>
+<text x="360" y="276">{{ t.note2 }}</text>
+</g>
+</svg>
+<svg class="diagram diagram-narrow" viewBox="0 0 360 432" role="img" aria-labelledby="by-hand-n-title by-hand-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="by-hand-n-title">{{ t.title }}</title>
+<desc id="by-hand-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="by-hand-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="16" width="328" height="64" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="42" font-weight="600" fill="currentColor">{{ t.sender }}</text>
+<text x="32" y="60" font-size="11" fill="var(--fg-soft)">{{ t.sender2 }}</text>
+<rect x="216" y="32" width="112" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="272" y="50" text-anchor="middle" font-size="11" fill="var(--status-ok)">{{ t.delivered }}</text>
+<rect x="112" y="148" width="136" height="104" rx="14" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="180" y="172" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.hand }}</text>
+<rect x="160" y="184" width="32" height="16" rx="4" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="192" y="188" width="7" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/>
+<text x="180" y="224" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand1 }} · {{ t.hand2 }}</text>
+<text x="180" y="240" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand3 }}</text>
+<rect x="16" y="324" width="328" height="56" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="348" font-weight="600" fill="currentColor">{{ t.recipient }}</text>
+<text x="32" y="366" font-size="11" fill="var(--fg-soft)">{{ t.recipient2 }} {{ t.recipient3 }}</text>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-n-arrow)">
+<path d="M150 80V142"/>
+<path d="M150 252V318"/>
+<path d="M210 324V258"/>
+<path d="M210 148V86"/>
+</g>
+<g font-size="11" fill="var(--fg-muted)">
+<text x="140" y="118" text-anchor="end"><tspan fill="var(--accent)" font-weight="600">1</tspan> send --out</text>
+<text x="140" y="284" text-anchor="end"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.s2 }}</text>
+<text x="220" y="284"><tspan fill="var(--accent)" font-weight="600">3</tspan> receive --out</text>
+<text x="220" y="118"><tspan fill="var(--accent)" font-weight="600">4</tspan> receive</text>
+</g>
+<g font-size="11" fill="var(--fg-soft)">
+<text x="140" y="300" text-anchor="end">usb/to-bob</text>
+<text x="220" y="300">usb/to-alice</text>
+</g>
+<g font-size="11" fill="var(--fg-soft)" text-anchor="middle">
+<text x="180" y="404">{{ t.note1 }}</text>
+<text x="180" y="420">{{ t.note2 }}</text>
+</g>
+</svg>

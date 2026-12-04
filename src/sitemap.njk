@@ -24,6 +24,17 @@ eleventyExcludeFromCollections: true
     <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ p.url if p.data.lang == 'en' else p.data.altUrl }}"/>
   </url>
 {%- endfor %}
+{#- Docs: the homes and pages of the latest release at their unversioned
+    URLs. Versioned copies are canonical to these; older releases are noindex. -#}
+{%- for d in docs.homes.concat(docs.renders) %}{% if d.latest and not d.versioned %}
+  <url>
+    <loc>{{ site.url }}{{ d.url }}</loc>
+{%- for alt in d.alternates %}
+    <xhtml:link rel="alternate" hreflang="{{ alt.lang }}" href="{{ site.url }}{{ alt.url }}"/>
+{%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ d.alternates[0].url }}"/>
+  </url>
+{%- endif %}{% endfor %}
 {%- for post in collections.published_posts %}
 {%- set translation = post | translationOf(collections.published_posts) %}
 {%- set modified = post.data.updated or post.date %}

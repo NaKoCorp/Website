@@ -1,0 +1,7 @@
+sections:
+  - id: start
+    pages: [index]
+  - id: cli
+    pages: [index, sync]
+  - id: app
+    pages: [index, help]

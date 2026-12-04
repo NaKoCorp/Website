@@ -1,3 +1,22 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The Barking release the documentation follows",
+      "managerFilePatterns": ["/^barking-docs\\.json$/"],
+      "matchStrings": ["\"latest\":\\s*\"(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "NaKoCorp/Barking",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["custom.regex"],
+      "matchDepNames": ["NaKoCorp/Barking"],
+      "commitMessageTopic": "Barking documentation",
+      "automerge": false
+    }
+  ]
 }

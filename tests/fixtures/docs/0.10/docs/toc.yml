@@ -1,0 +1,5 @@
+sections:
+  - id: start
+    pages: [index]
+  - id: cli
+    pages: [index]

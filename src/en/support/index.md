@@ -5,6 +5,8 @@ lang: en
 altUrl: /fr/support/
 eyebrow: support
 layout: layouts/page.njk
+eleventyComputed:
+  layout: "{{ 'layouts/redirect.njk' if docs.versions.length else 'layouts/page.njk' }}"
 permalink: /en/support/
 updated: 2026-11-19
 ---

@@ -1,11 +1,14 @@
 import { join, relative } from "node:path";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { IdAttributePlugin } from "@11ty/eleventy";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { checkTranslations } from "./lib/translations.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
+import nunjucks from "nunjucks";
+import { leadPages, loadDocs, urlFor } from "./lib/docs.js";
+import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
 
 const DEFAULT_INPUT = "src";
 
@@ -175,6 +178,55 @@ export default function (eleventyConfig) {
       .map(([tag, count]) => ({ tag, count }))
       .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
   });
+
+  // The body of a documentation page, from Markdown to HTML (lib/docs-render.js).
+  // Never a template: Barking pages hold Go templates in their code blocks.
+  const docsDir = process.env.BARKING_DOCS_DIR || ".docs-cache";
+  const docsRepo = JSON.parse(readFileSync("barking-docs.json", "utf8")).repo;
+  const docsMd = createDocsMarkdown();
+  let docs;
+  // Screenshots and other files a release's pages point at: its docs/assets,
+  // served at /docs-assets/<id>/ (the `assetBase` of docsBody below).
+  for (const v of (docs ??= loadDocs(docsDir)).versions) {
+    const assets = join(docsDir, v.id, "docs", "assets");
+    if (existsSync(assets)) {
+      eleventyConfig.addPassthroughCopy({ [relative(process.cwd(), assets)]: `docs-assets/${v.id}` });
+    }
+  }
+  const docsEnv = new nunjucks.Environment(
+    new nunjucks.FileSystemLoader(join(input, "_includes")),
+    { autoescape: true, noCache: true },
+  );
+  const docsCtx = {
+    md: docsMd,
+    repo: docsRepo,
+    urlFor,
+    pageExists: (version, lang, path) =>
+      (docs ??= loadDocs(docsDir)).pages.some(
+        (p) => p.version === version && p.lang === lang && p.path === path,
+      ),
+    fileExists: (version, repoPath) => existsSync(join(docsDir, version, repoPath)),
+    // Figures: _includes/docs/figures/<name>.njk, null when there is none.
+    figure: (name, lang) => {
+      const rel = `docs/figures/${name}.njk`;
+      return /^[\w-]+$/.test(name) && existsSync(join(input, "_includes", rel))
+        ? docsEnv.render(rel, { lang })
+        : null;
+    },
+  };
+  eleventyConfig.addFilter("docsBody", (page) =>
+    renderDocBody(page, { ...docsCtx, assetBase: `/docs-assets/${page.version}` }),
+  );
+  // "On this page": the h2 of a rendered body.
+  eleventyConfig.addFilter("docsHeadings", pageHeadings);
+  // Address of `path` in the version and language of a docs page or home.
+  eleventyConfig.addFilter("docsUrl", (item, path = "") =>
+    urlFor({ id: item.version, latest: item.latest }, item.lang, path),
+  );
+  // The first `n` pages of a toc section after its index (the home's task cards).
+  eleventyConfig.addFilter("docsLeadPages", (toc, id, n, fill) => leadPages(toc, id, n, fill));
+  // "Edit on GitHub" links into this repository.
+  eleventyConfig.addGlobalData("docsRepo", docsRepo);
 
   // {% diagram "name" %} renders _includes/diagrams/<translationKey>/<name>.njk
   // with the current page's data.

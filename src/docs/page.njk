@@ -1,0 +1,63 @@
+---
+pagination:
+  data: docs.renders
+  size: 1
+  alias: doc
+permalink: "{{ doc.url }}"
+---
+{#- One documentation page, in one version and language, at one URL
+    (lib/docs.js `renders`). The body is Markdown rendered by `docsBody`,
+    never a template. -#}
+{%- set l = site.labels[lang] -%}
+{%- set body = doc | docsBody -%}
+{%- set headings = body | docsHeadings -%}
+{%- set sectionTitle = "" -%}
+{%- for s in docs.toc[doc.version] %}{% if s.id == doc.section %}{% set sectionTitle = s.titles[lang] %}{% endif %}{% endfor -%}
+{%- set onPage %}
+<ol>
+  {%- for h in headings %}
+  <li><a href="#{{ h.id }}">{{ h.text | safe }}</a></li>
+  {%- endfor %}
+</ol>
+{%- endset -%}
+<div class="blog-wrap docs-grid">
+  <nav class="docs-sidebar" aria-label="{{ l.docsNav }}">
+    {% include "partials/docs-sidebar.njk" %}
+  </nav>
+  <article class="docs-main" id="docs-content" tabindex="-1" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}">
+    <details class="docs-sections-top">
+      <summary>{{ l.sections }}</summary>
+      {% include "partials/docs-sidebar.njk" %}
+    </details>
+    <header class="docs-head">
+      <p class="eyebrow">// {{ sectionTitle }}</p>
+      <h1>{{ doc.title }}</h1>
+      <p class="article-lead">{{ doc.description }}</p>
+      <p class="docs-meta">
+        <span>Barking {{ doc.release }}</span><span aria-hidden="true">·</span>
+        <a href="https://github.com/{{ docsRepo }}/blob/{{ 'main' if doc.latest else 'v' + doc.release }}/{{ doc.sourcePath }}">{{ l.editOnGitHub }} <span aria-hidden="true">↗</span></a>
+      </p>
+    </header>
+    {%- if headings.length %}
+    <details class="docs-onpage-top">
+      <summary>{{ l.onThisPage }}</summary>
+      {{ onPage | safe }}
+    </details>
+    {%- endif %}
+    <div class="prose">
+{{ body | safe }}
+    </div>
+    {%- if doc.prev or doc.next %}
+    <nav class="post-nav docs-pager" aria-label="{{ l.previous }} / {{ l.next }}">
+      {%- if doc.prev %}<a class="post-nav-prev" href="{{ doc | docsUrl(doc.prev.path) }}" rel="prev"><span>← {{ l.previous }}</span>{{ doc.prev.title }}</a>{% endif %}
+      {%- if doc.next %}<a class="post-nav-next" href="{{ doc | docsUrl(doc.next.path) }}" rel="next"><span>{{ l.next }} →</span>{{ doc.next.title }}</a>{% endif %}
+    </nav>
+    {%- endif %}
+  </article>
+  {%- if headings.length %}
+  <nav class="docs-onpage" aria-label="{{ l.onThisPage }}">
+    <p class="toc-title">{{ l.onThisPage }}</p>
+    {{ onPage | safe }}
+  </nav>
+  {%- endif %}
+</div>

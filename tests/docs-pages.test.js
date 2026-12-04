@@ -1,0 +1,292 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { withSite } from "./helpers/site.js";
+
+const SITE = "https://www.nakocorp.com";
+
+/** Builds src/ with BARKING_DOCS_DIR set to `dir`, then calls `fn(out)`. */
+async function buildWithDocs(dir, fn) {
+  const previous = process.env.BARKING_DOCS_DIR;
+  process.env.BARKING_DOCS_DIR = dir;
+  try {
+    await withSite({}, fn);
+  } finally {
+    if (previous === undefined) delete process.env.BARKING_DOCS_DIR;
+    else process.env.BARKING_DOCS_DIR = previous;
+  }
+}
+
+// One build with the fixture, shared by the tests below.
+let built;
+function site() {
+  built ??= new Promise((resolve, reject) => {
+    buildWithDocs("tests/fixtures/docs", async (out) => {
+      const files = {};
+      const read = async (p) => (files[p] ??= await readFile(join(out, p, "index.html"), "utf8"));
+      const exists = (p) => existsSync(join(out, p, "index.html"));
+      for (const p of [
+        "en/docs/cli/sync", "en/docs/0.11/cli/sync", "fr/docs/cli/sync", "fr/docs/cli",
+        "en/docs/0.10/cli", "en/docs", "en/docs/0.10", "fr/docs", "en/blog",
+      ]) {
+        if (exists(p)) await read(p);
+      }
+      files.sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
+      files.missing = ["en/docs/0.10/cli/sync"].filter(exists);
+      files.assets = ["docs-assets/0.11/screens/x-light.png", "docs-assets/0.11/screens/x-dark.png"].filter((p) =>
+        existsSync(join(out, p)),
+      );
+      resolve(files);
+    }).catch(reject);
+  });
+  return built;
+}
+
+const head = (html) => html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+const versionMenu = (html) => /<details class="docs-version"[\s\S]*?<\/details>/.exec(html)?.[0] ?? "";
+
+test("pages are written for the latest release, each version, both languages, and homes", async () => {
+  const f = await site();
+  for (const p of ["en/docs/cli/sync", "en/docs/0.11/cli/sync", "fr/docs/cli", "en/docs/0.10/cli", "en/docs", "en/docs/0.10"]) {
+    assert.ok(f[p], `missing ${p}/index.html`);
+  }
+  assert.deepEqual(f.missing, [], "0.10 has no sync page");
+});
+
+test("the versioned copy of a latest page is canonical to the unversioned URL", async () => {
+  const f = await site();
+  assert.match(head(f["en/docs/0.11/cli/sync"]), new RegExp(`<link rel="canonical" href="${SITE}/en/docs/cli/sync/">`));
+  assert.match(head(f["en/docs/cli/sync"]), new RegExp(`<link rel="canonical" href="${SITE}/en/docs/cli/sync/">`));
+  assert.doesNotMatch(head(f["en/docs/cli/sync"]), /noindex/);
+});
+
+test("an old version is noindex with a banner linking the latest page", async () => {
+  const f = await site();
+  const html = f["en/docs/0.10/cli"];
+  assert.match(head(html), /<meta name="robots" content="noindex">/);
+  assert.match(html, /class="docs-old"[\s\S]*?You are reading the documentation of Barking 0\.10\.4\. The current version is 0\.11\.2\.[\s\S]*?href="\/en\/docs\/cli\/"/);
+  assert.doesNotMatch(f["en/docs/cli/sync"], /class="docs-old"/);
+});
+
+test("the version menu links the same page, or the home of a version without it", async () => {
+  const f = await site();
+  const menu = versionMenu(f["en/docs/cli/sync"]);
+  assert.match(menu, /<summary>/);
+  assert.match(menu, /href="\/en\/docs\/0\.10\/"/);
+  assert.match(menu, /href="\/en\/docs\/cli\/sync\/" aria-current="page"/);
+  assert.match(menu, /latest/);
+  assert.match(versionMenu(f["en/docs/0.10/cli"]), /href="\/en\/docs\/cli\/"/);
+});
+
+test("a French page declares its language and its English twin", async () => {
+  const f = await site();
+  const html = f["fr/docs/cli/sync"];
+  assert.match(html, /<html lang="fr"/);
+  assert.match(head(html), new RegExp(`<link rel="alternate" hreflang="en" href="${SITE}/en/docs/cli/sync/">`));
+  assert.match(head(html), new RegExp(`<link rel="alternate" hreflang="fr" href="${SITE}/fr/docs/cli/sync/">`));
+  assert.match(html, /class="lang-switch"[\s\S]*?href="\/en\/docs\/cli\/sync\/"/);
+  // One language switch, the site nav's: none in the docs bar.
+  assert.equal((html.match(/class="lang-switch"/g) || []).length, 1);
+  const start = html.indexOf('<div class="docs-bar">');
+  assert.ok(start > 0, "docs bar");
+  const bar = html.slice(start, html.indexOf("\n</div>", start));
+  assert.match(bar, /class="docs-crumbs"/);
+  assert.doesNotMatch(bar, /lang-switch/);
+  assert.match(html, /Synchronisation/);
+});
+
+test("a page has its sidebar, body, on-this-page list, meta line and prev link", async () => {
+  const f = await site();
+  const html = f["en/docs/cli/sync"];
+  assert.match(html, /class="docs-sidebar"[\s\S]*?href="\/en\/docs\/cli\/sync\/" aria-current="page"/);
+  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<\/summary>/);
+  assert.match(html, /The sync command pulls new messages\./);
+  assert.match(html, /class="docs-onpage"[\s\S]*?href="#syncing"/);
+  assert.match(html, /Barking 0\.11\.2/);
+  assert.match(html, /href="https:\/\/github\.com\/NaKoCorp\/Barking\/blob\/main\/docs\/en\/cli\/sync\.md"/);
+  assert.match(f["en/docs/0.10/cli"], /href="https:\/\/github\.com\/NaKoCorp\/Barking\/blob\/v0\.10\.4\/docs\/en\/cli\/index\.md"/);
+  assert.match(html, /rel="prev" href="\/en\/docs\/cli\/"|href="\/en\/docs\/cli\/" rel="prev"/);
+  assert.match(head(html), /<link rel="stylesheet" href="\/assets\/docs\/docs\.css">/);
+  assert.match(head(html), /<script src="\/assets\/docs\/docs\.js" defer/);
+});
+
+test("the docs home shows the release in the docs bar only, task cards and the start row", async () => {
+  const f = await site();
+  const html = f["en/docs"];
+  assert.match(html, /\/\/ docs/);
+  assert.match(html, /<h1[^>]*>Barking documentation<\/h1>/);
+  assert.match(versionMenu(html), /0\.11/);
+  // No second release label under the H1.
+  assert.doesNotMatch(html, /docs-release/);
+  const header = /<header class="docs-head">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+  assert.ok(header);
+  assert.doesNotMatch(header, /0\.11/);
+  assert.match(html, /class="docs-card"[\s\S]*?href="\/en\/docs\/cli\/sync\/"/);
+  assert.match(html, /class="docs-more"[\s\S]*?href="\/en\/docs\/start\/"/);
+  assert.match(f["en/docs/0.10"], /class="docs-old"/);
+  assert.match(head(f["en/docs/0.10"]), /noindex/);
+});
+
+test("the docs sidebar is named apart from the site nav", async () => {
+  const html = (await site())["en/docs/cli/sync"];
+  const siteNav = /<nav class="nav-links" aria-label="([^"]*)"/.exec(html)?.[1];
+  const sidebar = /<nav class="docs-sidebar" aria-label="([^"]*)"/.exec(html)?.[1];
+  assert.ok(siteNav && sidebar);
+  assert.notEqual(sidebar, siteNav);
+});
+
+test("the nav links the docs", async () => {
+  const f = await site();
+  assert.match(f["en/blog"], /class="nav-links"[\s\S]*?href="\/en\/docs\/"[\s\S]*?href="\/en\/blog\/"/);
+});
+
+test("the sitemap lists the latest unversioned docs URLs only", async () => {
+  const { sitemap } = await site();
+  assert.match(sitemap, new RegExp(`<loc>${SITE}/en/docs/cli/sync/</loc>`));
+  assert.match(sitemap, new RegExp(`<loc>${SITE}/fr/docs/</loc>`));
+  assert.doesNotMatch(sitemap, /\/0\.10\//);
+  assert.doesNotMatch(sitemap, /\/0\.11\//);
+});
+
+test("without docs there are no docs pages and no Docs link", async () => {
+  const empty = await mkdtemp(join(tmpdir(), "no-docs-"));
+  try {
+    await buildWithDocs(empty, async (out) => {
+      assert.equal(existsSync(join(out, "en/docs")), false);
+      const blog = await readFile(join(out, "en/blog/index.html"), "utf8");
+      assert.doesNotMatch(blog, /href="\/en\/docs\//);
+    });
+  } finally {
+    await rm(empty, { recursive: true, force: true });
+  }
+});
+
+test("with a single version, the docs bar names the release instead of a menu", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "one-version-"));
+  try {
+    await cp("tests/fixtures/docs/0.11", join(dir, "0.11"), { recursive: true });
+    await buildWithDocs(dir, async (out) => {
+      for (const p of ["en/docs", "en/docs/cli/sync", "fr/docs/cli"]) {
+        const html = await readFile(join(out, p, "index.html"), "utf8");
+        assert.doesNotMatch(html, /class="docs-version"/, p);
+        assert.match(html, /<span class="docs-version-single">Barking 0\.11\.2<\/span>/, p);
+      }
+      // On the home, that is the one place the release is named.
+      const home = await readFile(join(out, "en/docs/index.html"), "utf8");
+      const body = home.slice(home.indexOf("<body"));
+      assert.equal((body.match(/Barking 0\.11\.2/g) || []).length, 1);
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("the docs stylesheet and script exist, and the stylesheet honours reduced motion", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  const js = await readFile("src/assets/docs/docs.js", "utf8");
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /grid-template-columns:\s*16rem minmax\(0, 70ch\) 14rem/);
+  assert.match(js, /clipboard/);
+  assert.match(js, /IntersectionObserver/);
+  // Sticky lists: top offset + their 4px focus-ring padding = 20px under the bar.
+  for (const list of ["docs-sidebar", "docs-onpage"]) {
+    const rule = new RegExp(`\\.${list} \\{[^}]*top: calc\\(var\\(--docs-top\\) \\+ 16px\\);[^}]*padding: 4px 6px`).exec(css);
+    assert.ok(rule, list);
+  }
+  // The docs bar insets its controls with longhand padding (8px each side).
+  assert.match(css, /\.docs-bar-inner \{[^}]*min-height: 48px; padding-top: 8px; padding-bottom: 8px;/);
+});
+
+test("figures: no dead tab stop, a hold docs.js lifts, every step on paper", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  const js = await readFile("src/assets/docs/docs.js", "utf8");
+  const f = await site();
+  // A figure is a tab stop only while it scrolls (docs.js), never in the HTML.
+  for (const html of Object.values(f)) {
+    if (typeof html === "string") assert.doesNotMatch(html, /<figure[^>]*tabindex/);
+  }
+  assert.match(js, /if \(scrollable\) f\.setAttribute\("tabindex", "0"\);\s*else f\.removeAttribute\("tabindex"\);/);
+  assert.match(js, /querySelectorAll\("\.docs-figure, \.prose \.docs-table"\)/);
+  // A long inline path breaks rather than widen a phone's page.
+  assert.match(css, /\.docs-main \.prose :is\(p, li\) code \{ overflow-wrap: break-word; \}/);
+  // The hold on animated steps is set inline, lifted by docs.js once the
+  // reveal is set up (before anything else it does), or after 3 seconds.
+  assert.match(f["en/docs/cli/sync"], /<script>\(function \(r\) \{ r\.classList\.add\("docs-wait"\); setTimeout\(function \(\) \{ r\.classList\.remove\("docs-wait"\); \}, 3000\);/);
+  const lift = js.indexOf('root.classList.remove("docs-wait")');
+  assert.ok(lift > 0 && lift < js.indexOf("navigator.clipboard") && lift < js.indexOf("new MutationObserver"));
+  assert.doesNotMatch(css, /\.js \.docs-figure/);
+  // Printed, a figure shows whole with every step.
+  const print = /@media print \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  assert.match(print, /\.docs-figure \{[^}]*opacity: 1 !important;[^}]*overflow: visible !important/);
+  assert.match(print, /\.docs-anim :is\(\.a-in, \.a-tok\) \{ animation: none !important; \}/);
+  assert.match(print, /\.docs-anim \.a-in \{ opacity: 1 !important; \}/);
+});
+
+test("each version's docs/assets is copied under /docs-assets/<id>/", async () => {
+  const f = await site();
+  assert.deepEqual(f.assets, ["docs-assets/0.11/screens/x-light.png", "docs-assets/0.11/screens/x-dark.png"]);
+  assert.match(
+    f["en/docs/cli/sync"],
+    /<picture><source data-theme-dark(?:="")? srcset="\/docs-assets\/0\.11\/screens\/x-dark\.png"[^>]*><img src="\/docs-assets\/0\.11\/screens\/x-light\.png"/,
+  );
+});
+
+test("a page carries the copy labels, steps and callouts the script and styles use", async () => {
+  const f = await site();
+  const html = f["en/docs/cli/sync"];
+  assert.match(html, /data-copy-label="Copy" data-copied-label="Copied"/);
+  assert.match(f["fr/docs/cli/sync"], /data-copy-label="Copier" data-copied-label="Copié"/);
+  assert.match(html, /<ol class="steps">/);
+  assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
+  assert.match(html, /<aside class="callout callout-warning">/);
+});
+
+test("the sidebar and on-this-page list, written twice, repeat no id", async () => {
+  for (const html of Object.values(await site())) {
+    if (typeof html !== "string" || !html.includes("docs-bar")) continue;
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(dupes, []);
+  }
+});
+
+test("a figure comment renders its figure, in the page's language, revealed by docs.js", async () => {
+  const f = await site();
+  const en = /<figure class="docs-figure" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
+  const fr = /<figure class="docs-figure" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
+  assert.match(en, /<svg class="diagram docs-anim diagram-wide"[^>]*aria-labelledby="sync-cycle-title sync-cycle-desc"[\s\S]*<svg class="diagram docs-anim diagram-narrow"/);
+  assert.match(en, /<title id="sync-cycle-title">One sync with the relays<\/title>/);
+  assert.match(fr, /<title id="sync-cycle-title">Une synchronisation avec les relais<\/title>/);
+  assert.doesNotMatch(f["en/docs/cli/sync"], /<!--\s*figure/);
+});
+
+test("the docs home shows the route figure where docs.js reveals figures", async () => {
+  const f = await site();
+  assert.match(f["en/docs"], /<figure class="docs-home-figure docs-figure" aria-labelledby="docs-route-title">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);
+  assert.match(f["fr/docs"], /<title id="docs-route-title">Le trajet d’un message dans la documentation<\/title>/);
+});
+
+test("a docs page opens with a skip link to its content, in its language", async () => {
+  const f = await site();
+  for (const [p, label] of [
+    ["en/docs/cli/sync", "Skip to content"],
+    ["fr/docs/cli", "Aller au contenu"],
+    ["en/docs", "Skip to content"],
+  ]) {
+    const html = f[p];
+    const body = html.slice(html.indexOf("<body>"));
+    // The first focusable element of the page.
+    const first = /<(a|button|input|select|textarea|summary)\b[^>]*>/.exec(body)[0];
+    assert.equal(first, '<a class="skip-link" href="#docs-content">', p);
+    assert.ok(body.includes(`<a class="skip-link" href="#docs-content">${label}</a>`), p);
+    assert.match(body, /<(article|div) class="docs-(main|home-main)" id="docs-content" tabindex="-1"/, p);
+  }
+  // A blog page has none.
+  assert.ok(!f["en/blog"].includes("skip-link"));
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  assert.match(css, /\.skip-link \{[\s\S]*?transform: translateY\(calc\(-100% - 16px\)\);/);
+  assert.match(css, /\.skip-link:focus \{ transform: none; \}/);
+});

@@ -21,6 +21,13 @@ test("homepage links the blog from the nav and the footer, following the languag
   assert.ok(js.includes("data-blog-link"));
 });
 
+test("homepage links the docs from the nav, following the language", async () => {
+  const html = await readFile("src/index.html", "utf8");
+  assert.match(html, /<a href="\/en\/docs\/"[^>]*\sdata-docs-link[\s>]/);
+  const js = await readFile("src/assets/js/site.js", "utf8");
+  assert.match(js, /querySelectorAll\("\[data-docs-link\]"\)[\s\S]{0,80}setAttribute\("href", "\/" \+ lang \+ "\/docs\/"\)/);
+});
+
 test("homepage and blog share the theme script and the theme toggle", async () => {
   const home = await readFile("src/index.html", "utf8");
   const partial = await readFile("src/_includes/partials/theme-script.njk", "utf8");

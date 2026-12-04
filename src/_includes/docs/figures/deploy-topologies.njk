@@ -1,0 +1,128 @@
+{#- server/index: the three ways to run a node (server/docker, compose,
+    systemd). Docker: the published image, one container, a volume. Docker
+    Compose: the node and, behind the `relay` profile, the push relay, set
+    up by scripts/stack-init.sh. systemd: the static binary as a service,
+    with its files. The UDP port each one listens on. Still. ids are
+    prefixed with the figure name (-n- in the portrait drawing,
+    .diagram-narrow, which docs.css shows instead under 560px: the three
+    panels one under the other). No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Three ways to run a Barking node",
+    desc: "Docker: on a Linux server, the published barking-node image runs as one container, with its key and database in a volume. Docker Compose: on a Linux server or a Mac, scripts/stack-init.sh sets up a node and, with the relay profile, the barking-push relay that wakes iPhones; the node listens on UDP 4433 and the push relay on UDP 4434. systemd: on Linux without Docker, the static barking-node binary runs as a hardened service, with its binary in /usr/local/bin, its data in /var/lib/barking-node and its configuration in /etc/barking-node.toml. A node listens on UDP 4433 by default.",
+    docker: "Docker",
+    docker2: "a Linux server",
+    container: "container",
+    image: "published image",
+    volume: "volume",
+    compose: "Docker Compose",
+    compose2: "Linux server or Mac",
+    node: "node",
+    push: "push relay",
+    profile: "profile relay",
+    systemd: "systemd",
+    systemd2: "Linux, no Docker",
+    service: "service",
+    binary: "binary",
+    data: "data",
+    config: "configuration"
+  },
+  fr: {
+    title: "Trois façons de faire tourner un nœud Barking",
+    desc: "Docker : sur un serveur Linux, l’image publiée de barking-node tourne dans un conteneur, avec sa clé et sa base dans un volume. Docker Compose : sur un serveur Linux ou un Mac, scripts/stack-init.sh installe un nœud et, avec le profil relay, le relais barking-push qui réveille les iPhone ; le nœud écoute sur UDP 4433 et le relais de push sur UDP 4434. systemd : sur Linux sans Docker, le binaire statique barking-node tourne en service durci, avec son binaire dans /usr/local/bin, ses données dans /var/lib/barking-node et sa configuration dans /etc/barking-node.toml. Un nœud écoute par défaut sur UDP 4433.",
+    docker: "Docker",
+    docker2: "un serveur Linux",
+    container: "conteneur",
+    image: "image publiée",
+    volume: "volume",
+    compose: "Docker Compose",
+    compose2: "serveur Linux ou Mac",
+    node: "nœud",
+    push: "relais de push",
+    profile: "profil relay",
+    systemd: "systemd",
+    systemd2: "Linux, sans Docker",
+    service: "service",
+    binary: "binaire",
+    data: "données",
+    config: "configuration"
+  }
+}[lang] -%}
+<svg class="diagram diagram-wide" viewBox="0 0 720 320" role="img" aria-labelledby="deploy-topologies-title deploy-topologies-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="deploy-topologies-title">{{ t.title }}</title>
+<desc id="deploy-topologies-desc">{{ t.desc }}</desc>
+{%- for p in [{ x: 16, title: t.docker, sub: t.docker2 }, { x: 256, title: t.compose, sub: t.compose2 }, { x: 496, title: t.systemd, sub: t.systemd2 }] %}
+<rect x="{{ p.x }}" y="16" width="208" height="288" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="{{ p.x + 16 }}" y="44" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
+<text x="{{ p.x + 16 }}" y="62" font-size="11" fill="var(--fg-soft)">{{ p.sub }}</text>
+{%- endfor %}
+<rect x="32" y="80" width="176" height="76" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="46" y="100" font-size="11" fill="var(--fg-soft)">{{ t.container }}</text>
+<text x="46" y="120" fill="currentColor">barking-node</text>
+<text x="46" y="140" font-size="11" fill="var(--fg-muted)">{{ t.image }}</text>
+<path d="M120 156V172" stroke="var(--border-strong)" stroke-width="1.2"/>
+<rect x="32" y="172" width="176" height="48" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="46" y="191" font-size="11" fill="var(--fg-soft)">{{ t.volume }}</text>
+<text x="46" y="208" font-size="11" fill="currentColor">barking-node</text>
+<rect x="272" y="80" width="176" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="286" y="102" fill="currentColor">{{ t.node }}</text>
+<text x="286" y="122" font-size="11" fill="var(--fg-muted)">barking-node</text>
+<rect x="272" y="146" width="176" height="76" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="286" y="167" fill="currentColor">{{ t.push }}</text>
+<text x="286" y="186" font-size="11" fill="var(--fg-muted)">barking-push</text>
+<text x="286" y="205" font-size="11" fill="var(--fg-soft)">{{ t.profile }}</text>
+<rect x="512" y="80" width="176" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="526" y="102" font-size="11" fill="var(--fg-soft)">{{ t.service }}</text>
+<text x="526" y="122" fill="currentColor">barking-node</text>
+<g font-size="11" fill="var(--fg-muted)">
+<text x="512" y="164">/usr/local/bin/barking-node</text>
+<text x="512" y="186">/var/lib/barking-node</text>
+<text x="512" y="208">/etc/barking-node.toml</text>
+</g>
+{%- for c in [{ x: 32, port: "UDP 4433" }, { x: 272, port: "UDP 4433" }, { x: 368, port: "UDP 4434", dashed: true }, { x: 512, port: "UDP 4433" }] %}
+<rect x="{{ c.x }}" y="236" width="80" height="26" rx="8" fill="none" stroke="var(--accent)" stroke-width="1.2"{% if c.dashed %} stroke-dasharray="4 4"{% endif %}/>
+<text x="{{ c.x + 40 }}" y="253" text-anchor="middle" font-size="11" fill="var(--accent)">{{ c.port }}</text>
+{%- endfor %}
+{%- for f in [{ x: 32, cmd: "docker run" }, { x: 272, cmd: "scripts/stack-init.sh" }, { x: 512, cmd: "systemctl enable" }] %}
+<text x="{{ f.x }}" y="290" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> {{ f.cmd }}</text>
+{%- endfor %}
+</svg>
+<svg class="diagram diagram-narrow" viewBox="0 0 360 656" role="img" aria-labelledby="deploy-topologies-n-title deploy-topologies-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="deploy-topologies-n-title">{{ t.title }}</title>
+<desc id="deploy-topologies-n-desc">{{ t.desc }}</desc>
+{%- for p in [{ y: 16, h: 174, title: t.docker, sub: t.docker2 }, { y: 206, h: 200, title: t.compose, sub: t.compose2 }, { y: 422, h: 218, title: t.systemd, sub: t.systemd2 }] %}
+<rect x="16" y="{{ p.y }}" width="328" height="{{ p.h }}" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="{{ p.y + 28 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
+<text x="328" y="{{ p.y + 28 }}" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ p.sub }}</text>
+{%- endfor %}
+<rect x="32" y="60" width="176" height="76" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="46" y="80" font-size="11" fill="var(--fg-soft)">{{ t.container }}</text>
+<text x="46" y="100" fill="currentColor">barking-node</text>
+<text x="46" y="120" font-size="11" fill="var(--fg-muted)">{{ t.image }}</text>
+<path d="M208 98H224" stroke="var(--border-strong)" stroke-width="1.2"/>
+<rect x="224" y="74" width="104" height="48" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="236" y="93" font-size="11" fill="var(--fg-soft)">{{ t.volume }}</text>
+<text x="236" y="110" font-size="11" fill="currentColor">barking-node</text>
+<rect x="32" y="250" width="140" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="46" y="272" fill="currentColor">{{ t.node }}</text>
+<text x="46" y="292" font-size="11" fill="var(--fg-muted)">barking-node</text>
+<rect x="188" y="250" width="140" height="76" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="202" y="271" fill="currentColor">{{ t.push }}</text>
+<text x="202" y="290" font-size="11" fill="var(--fg-muted)">barking-push</text>
+<text x="202" y="309" font-size="11" fill="var(--fg-soft)">{{ t.profile }}</text>
+<rect x="32" y="466" width="176" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="46" y="488" font-size="11" fill="var(--fg-soft)">{{ t.service }}</text>
+<text x="46" y="508" fill="currentColor">barking-node</text>
+<g font-size="11" fill="var(--fg-muted)">
+<text x="32" y="546">/usr/local/bin/barking-node</text>
+<text x="32" y="564">/var/lib/barking-node</text>
+<text x="32" y="582">/etc/barking-node.toml</text>
+</g>
+{%- for c in [{ x: 32, y: 148, port: "UDP 4433" }, { x: 32, y: 338, port: "UDP 4433" }, { x: 188, y: 338, port: "UDP 4434", dashed: true }, { x: 32, y: 598, port: "UDP 4433" }] %}
+<rect x="{{ c.x }}" y="{{ c.y }}" width="80" height="26" rx="8" fill="none" stroke="var(--accent)" stroke-width="1.2"{% if c.dashed %} stroke-dasharray="4 4"{% endif %}/>
+<text x="{{ c.x + 40 }}" y="{{ c.y + 17 }}" text-anchor="middle" font-size="11" fill="var(--accent)">{{ c.port }}</text>
+{%- endfor %}
+{%- for f in [{ x: 128, y: 165, cmd: "docker run" }, { x: 32, y: 390, cmd: "scripts/stack-init.sh" }, { x: 128, y: 615, cmd: "systemctl enable" }] %}
+<text x="{{ f.x }}" y="{{ f.y }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> {{ f.cmd }}</text>
+{%- endfor %}
+</svg>

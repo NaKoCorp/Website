@@ -1,0 +1,22 @@
+---
+layout: layouts/base.njk
+---
+{#- Every documentation page and home: the docs bar under the site nav, the
+    old-version banner, then the page. `doc` (a page) or `home` is the entry
+    of lib/docs.js the page was paginated from. -#}
+{%- set l = site.labels[lang] -%}
+{%- set item = doc or home -%}
+{#- Before any figure is parsed: scripts run, so docs.css holds the steps of
+    an animated figure until docs.js has set up their reveal (no flash of
+    their end state on first paint). docs.js lifts the hold; if it never
+    runs (failed to load), the hold lifts itself after 3 seconds. -#}
+<script>(function (r) { r.classList.add("docs-wait"); setTimeout(function () { r.classList.remove("docs-wait"); }, 3000); })(document.documentElement)</script>
+{% include "partials/docs-bar.njk" %}
+{%- if item.latestUrl %}
+<div class="docs-old" role="note">
+  <div class="blog-wrap">
+    <p>{{ l.oldVersion | replace("{old}", item.release) | replace("{latest}", docs.versions[0].release) }} <a href="{{ item.latestUrl }}">{{ l.oldVersionLink }} <span aria-hidden="true">→</span></a></p>
+  </div>
+</div>
+{%- endif %}
+{{ content | safe }}

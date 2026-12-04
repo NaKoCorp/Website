@@ -41,16 +41,87 @@ test("the blog footer links both pages in its language", async () => {
   for (const url of ["/fr/confidentialite/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
 });
 
-test("the homepage footer links both pages and switches them to French", async () => {
+test("the homepage links the docs in the nav and the footer, and no support page", async () => {
   const html = await readFile("src/index.html", "utf8");
   assert.ok(html.includes('href="/en/privacy/" data-i18n="footer_privacy" data-href-fr="/fr/confidentialite/"'));
-  assert.ok(html.includes('href="/en/support/" data-i18n="footer_support" data-href-fr="/fr/support/"'));
+  const footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  const nav = /<nav[\s\S]*?<\/nav>/.exec(html)[0];
+  for (const part of [nav, footer]) assert.ok(part.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
+  // Support is gone: help lives in the documentation.
+  assert.ok(!html.includes("footer_support") && !html.includes("/support/"));
   const js = await readFile("src/assets/js/site.js", "utf8");
-  assert.ok(js.includes("footer_privacy") && js.includes("footer_support") && js.includes("data-href-fr"));
+  assert.ok(js.includes("footer_privacy") && !js.includes("footer_support") && js.includes("[data-docs-link]"));
 });
 
 test("the sitemap lists both pages with their alternates", async () => {
   const xml = await readFile(join(await site(), "sitemap.xml"), "utf8");
   for (const p of PAGES) assert.ok(xml.includes(`<loc>${SITE}${p.url}</loc>`), p.url);
   assert.ok(xml.includes(`hreflang="fr" href="${SITE}/fr/confidentialite/"`));
+});
+
+// Support: a redirect to the docs help page when docs exist, else its content.
+async function buildDocs(dir, fn) {
+  const { withSite } = await import("./helpers/site.js");
+  const previous = process.env.BARKING_DOCS_DIR;
+  process.env.BARKING_DOCS_DIR = dir;
+  try {
+    await withSite({}, async (o) => {
+      await fn((p) => readFile(join(o, p), "utf8"));
+    });
+  } finally {
+    if (previous === undefined) delete process.env.BARKING_DOCS_DIR;
+    else process.env.BARKING_DOCS_DIR = previous;
+  }
+}
+
+test("with docs, the support pages redirect to the help page and leave the sitemap", async () => {
+  await buildDocs("tests/fixtures/docs", async (read) => {
+    const sitemap = await read("sitemap.xml");
+    for (const lang of ["en", "fr"]) {
+      const html = await read(`${lang}/support/index.html`);
+      const help = `/${lang}/docs/app/help/`;
+      assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${help}">`));
+      assert.ok(html.includes(`<link rel="canonical" href="${SITE}${help}">`));
+      assert.ok(html.includes(`<a href="${help}">`));
+      assert.ok(html.includes('<meta name="robots" content="noindex">'));
+      assert.match(html, new RegExp(`<html lang="${lang}">`));
+      assert.ok(html.includes('<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">'));
+      // Dark visitors: the theme script, then Ink painted before any stylesheet.
+      const head = html.slice(0, html.indexOf('rel="stylesheet"'));
+      assert.ok(head.includes('root.dataset.theme = stored() || system();'));
+      assert.match(head, /@media \(prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \{ background: #120E19;/);
+      assert.match(head, /html\[data-theme="dark"\] \{ background: #120E19;/);
+      const tokens = await readFile("src/assets/blog/tokens.css", "utf8");
+      assert.match(tokens, /--ink: #120E19;/);
+      assert.match(tokens, /--paper: #FBFAFC;/);
+      assert.ok(!sitemap.includes(`/${lang}/support/`));
+      assert.ok(sitemap.includes(`/${lang}/privacy/`) || sitemap.includes(`/${lang}/confidentialite/`));
+      assert.ok((await read(`${lang}/docs/app/help/index.html`)).length > 0);
+      const blog = await read(`${lang}/blog/index.html`);
+      const footer = /<footer[\s\S]*<\/footer>/.exec(blog)[0];
+      assert.ok(footer.includes(`href="/${lang}/docs/"`));
+      assert.ok(!footer.includes("/support/") && !footer.includes(">Support<") && !footer.includes(">Assistance<"));
+      assert.ok(!blog.includes(`href="/${lang}/support/"`));
+    }
+  });
+});
+
+test("without docs, the support pages keep their content", async () => {
+  await buildDocs(join(process.cwd(), "tests/fixtures/none"), async (read) => {
+    const sitemap = await read("sitemap.xml");
+    for (const lang of ["en", "fr"]) {
+      const html = await read(`${lang}/support/index.html`);
+      assert.ok(!html.includes('http-equiv="refresh"'));
+      assert.ok(html.includes("mailto:support@nakocorp.com"));
+      assert.ok(sitemap.includes(`${SITE}/${lang}/support/`));
+    }
+  });
+});
+
+test("the homepage links the docs and switches the link to French", async () => {
+  const html = await readFile("src/index.html", "utf8");
+  assert.ok(html.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
+  assert.ok(html.indexOf("data-docs-link") < html.indexOf("data-blog-link"));
+  const js = await readFile("src/assets/js/site.js", "utf8");
+  assert.ok(js.includes('nav_docs: "Docs"') && js.includes('"/docs/"'));
 });
