@@ -8,6 +8,7 @@
   "scripts": {
     "build": "eleventy",
     "serve": "eleventy --serve",
+    "docs:fetch": "node scripts/fetch-docs.js",
     "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
@@ -17,7 +18,11 @@
     "@11ty/eleventy": "3.1.8",
     "@11ty/eleventy-plugin-rss": "3.1.0",
     "@11ty/eleventy-plugin-syntaxhighlight": "5.0.2",
+    "gray-matter": "4.0.3",
     "i18n-iso-countries": "7.14.0",
+    "js-yaml": "5.5.0",
+    "markdown-it": "14.3.3",
+    "nunjucks": "3.2.4",
     "topojson-client": "3.1.0",
     "world-atlas": "2.0.2"
   }

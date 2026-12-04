@@ -1,0 +1,205 @@
+{#- server/push and app/notifications: how a wake-up travels. 1. The app
+    leaves its sealed push token on the node that holds its mailbox. 2. A
+    message is deposited; the node hands the sealed token to barking-push,
+    at most once a minute. 3. barking-push opens it and calls APNs. 4. APNs
+    pushes to the iPhone, with no content. 5. The iPhone fetches and
+    decrypts the packet. Solid, internet transport colour: the message.
+    Dashed neutral: only the wake-up (never a transport colour). Drawn after
+    the blog's wake-path (article 11), with the subscription. Animated
+    (docs.css, .docs-anim): the five steps in order, each with what it
+    carries. ids are prefixed with the figure name (-n- in the portrait
+    drawing, .diagram-narrow, which docs.css shows instead under 560px: the
+    sender, node, barking-push and APNs in a column, the iPhone beside them
+    as a portrait phone like the wide drawing's (speaker slot on top), its
+    two lines to the node rising from its top, step 5's label between them;
+    same steps, same timing). No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "How a wake-up reaches an iPhone",
+    desc: "1. The app seals its push token for the push relay and leaves it on the node that holds its mailbox; the node cannot open it. 2. When a message is deposited in that mailbox, the node hands the sealed token to the barking-push relay, at most once a minute. 3. The push relay opens the token and calls Apple's push service, APNs. 4. APNs sends the iPhone a push with no message content. 5. The iPhone fetches the packet from the relays and decrypts it itself.",
+    sender: "sender",
+    node: "node",
+    nodeSub: "holds the mailbox",
+    relay: "barking-push",
+    relaySub: "stateless relay",
+    apns: "APNs",
+    apnsSub: "Apple",
+    iphone: "iPhone",
+    app: "Barking",
+    appSub: "decrypts here",
+    s1: "subscribes:",
+    s1b: "sealed token",
+    s2: "deposit",
+    s2b: "sealed token,",
+    s2c: "≤ once a minute",
+    s3: "opens",
+    s3b: "the token",
+    s4: "push,",
+    s4b: "no content",
+    s5: "fetch + decrypt",
+    newMessage: "New message",
+    legendMsg: "carries the message",
+    legendWake: "carries only the wake-up"
+  },
+  fr: {
+    title: "Comment un réveil parvient à un iPhone",
+    desc: "1. L’app scelle son jeton de notification pour le relais de push et le dépose sur le nœud qui tient sa boîte aux lettres ; le nœud ne peut pas l’ouvrir. 2. Quand un message est déposé dans cette boîte, le nœud remet le jeton scellé au relais barking-push, au plus une fois par minute. 3. Le relais de push ouvre le jeton et appelle le service de notifications d’Apple, APNs. 4. APNs envoie à l’iPhone une notification sans rien du message. 5. L’iPhone relève le paquet sur les relais et le déchiffre lui-même.",
+    sender: "expéditeur",
+    node: "nœud",
+    nodeSub: "tient la boîte",
+    relay: "barking-push",
+    relaySub: "relais sans état",
+    apns: "APNs",
+    apnsSub: "Apple",
+    iphone: "iPhone",
+    app: "Barking",
+    appSub: "déchiffre ici",
+    s1: "abonnement :",
+    s1b: "jeton scellé",
+    s2: "dépôt",
+    s2b: "jeton scellé,",
+    s2c: "≤ 1 fois par minute",
+    s3: "ouvre",
+    s3b: "le jeton",
+    s4: "push,",
+    s4b: "sans contenu",
+    s5: "relève, déchiffre",
+    newMessage: "Nouveau message",
+    legendMsg: "porte le message",
+    legendWake: "porte seulement le réveil"
+  }
+}[lang] -%}
+<svg class="diagram diagram-wide docs-anim" viewBox="0 0 720 372" role="img" aria-labelledby="wake-path-title wake-path-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="wake-path-title">{{ t.title }}</title>
+<desc id="wake-path-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="wake-path-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="wake-path-wake" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="48" width="120" height="56" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="76" y="81" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.sender }}</text>
+<rect x="232" y="40" width="184" height="72" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="324" y="70" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.node }}</text>
+<text x="324" y="90" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.nodeSub }}</text>
+<rect x="128" y="232" width="176" height="56" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="216" y="256" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.relay }}</text>
+<text x="216" y="275" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.relaySub }}</text>
+<rect x="360" y="232" width="136" height="56" rx="12" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="428" y="256" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.apns }}</text>
+<text x="428" y="275" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.apnsSub }}</text>
+<rect x="560" y="16" width="144" height="300" rx="24" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<path d="M610 32H654" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
+<text x="632" y="200" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.iphone }}</text>
+<text x="632" y="244" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.app }}</text>
+<text x="632" y="260" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.appSub }}</text>
+<g class="a-in" style="--d:.2s">
+<path d="M554 100H422" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-wake)"/>
+<text x="488" y="120" text-anchor="middle" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.s1 }}</text>
+<text x="488" y="136" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.s1b }}</text>
+</g>
+<rect class="a-tok" x="428" y="95" width="14" height="10" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0" style="--d:.2s;--t:.8s;--x:112px"/>
+<g class="a-in" style="--d:1s">
+<path d="M136 76H226" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#wake-path-net)"/>
+<text x="184" y="66" text-anchor="middle" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.s2 }}</text>
+<path d="M296 112C296 172 216 168 216 226" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-wake)"/>
+<text x="276" y="172" font-size="11" fill="var(--fg-muted)">{{ t.s2b }}</text>
+<text x="276" y="188" font-size="11" fill="var(--fg-muted)">{{ t.s2c }}</text>
+</g>
+<rect class="a-tok" x="210" y="71" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1s;--t:.7s;--x:-72px"/>
+<rect class="a-tok" x="209" y="214" width="14" height="10" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0" style="--d:1.5s;--t:.9s;--x:80px;--y:-110px;--mx:44px;--my:-52px"/>
+<g class="a-in" style="--d:2.3s">
+<path d="M304 260H354" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-wake)"/>
+<text x="332" y="316" text-anchor="middle" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">3</tspan> {{ t.s3 }}</text>
+<text x="332" y="332" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.s3b }}</text>
+</g>
+<g class="a-in" style="--d:3s">
+<path d="M496 260H554" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-wake)"/>
+<text x="528" y="316" text-anchor="middle" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">4</tspan> {{ t.s4 }}</text>
+<text x="528" y="332" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.s4b }}</text>
+<rect x="572" y="132" width="120" height="44" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<rect x="582" y="142" width="12" height="12" rx="3" fill="var(--accent)"/>
+<text x="600" y="152" font-size="11" fill="var(--fg-soft)">Barking</text>
+<text x="582" y="168" font-size="11" fill="currentColor">{{ t.newMessage }}</text>
+</g>
+<g class="a-in" style="--d:3.7s">
+<path d="M422 60H554" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#wake-path-net)"/>
+<text x="488" y="50" text-anchor="middle" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">5</tspan> {{ t.s5 }}</text>
+</g>
+<rect class="a-tok" x="536" y="55" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:3.7s;--t:.8s;--x:-108px"/>
+<g font-size="11" fill="var(--fg-soft)">
+<path d="M16 356H48" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="360">{{ t.legendMsg }}</text>
+<path d="M264 356H296" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+<text x="304" y="360">{{ t.legendWake }}</text>
+</g>
+</svg>
+{%- set s5 = t.s5 -%}
+{%- set mid = (s5.length / 2) | round(0, "floor") -%}
+{%- set a = s5.lastIndexOf(" ", mid) -%}
+{%- set b = s5.indexOf(" ", mid) -%}
+{%- set cut = b if (b != -1 and (a == -1 or b - mid < mid - a)) else a %}
+<svg class="diagram diagram-narrow docs-anim" viewBox="0 0 360 612" role="img" aria-labelledby="wake-path-n-title wake-path-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="wake-path-n-title">{{ t.title }}</title>
+<desc id="wake-path-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="wake-path-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="wake-path-n-wake" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="16" width="144" height="40" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="88" y="41" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.sender }}</text>
+<rect x="16" y="96" width="144" height="64" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="88" y="123" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.node }}</text>
+<text x="88" y="143" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.nodeSub }}</text>
+<rect x="16" y="232" width="144" height="52" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="88" y="254" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.relay }}</text>
+<text x="88" y="273" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.relaySub }}</text>
+<rect x="16" y="324" width="144" height="52" rx="12" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="88" y="346" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.apns }}</text>
+<text x="88" y="365" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.apnsSub }}</text>
+<rect x="196" y="300" width="148" height="248" rx="24" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<path d="M250 314H290" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
+<text x="270" y="438" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.iphone }}</text>
+<text x="270" y="482" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.app }}</text>
+<text x="270" y="498" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.appSub }}</text>
+<g class="a-in" style="--d:.2s">
+<path d="M318 294V118H166" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#wake-path-n-wake)"/>
+<text x="176" y="92" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.s1 }}</text>
+<text x="176" y="107" font-size="11" fill="var(--fg-muted)">{{ t.s1b }}</text>
+</g>
+<rect class="a-tok" x="170" y="113" width="14" height="10" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0" style="--d:.2s;--t:.9s;--x:141px;--y:176px;--mx:141px;--my:0px"/>
+<g class="a-in" style="--d:1s">
+<path d="M36 58V90" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#wake-path-n-net)"/>
+<text x="46" y="80" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.s2 }}</text>
+<path d="M36 162V226" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-n-wake)"/>
+<text x="46" y="190" font-size="11" fill="var(--fg-muted)">{{ t.s2b }}</text>
+<text x="46" y="206" font-size="11" fill="var(--fg-muted)">{{ t.s2c }}</text>
+</g>
+<rect class="a-tok" x="29" y="80" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1s;--t:.7s;--y:-22px"/>
+<rect class="a-tok" x="29" y="212" width="14" height="10" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.5" opacity="0" style="--d:1.5s;--t:.9s;--y:-50px"/>
+<g class="a-in" style="--d:2.3s">
+<path d="M36 286V318" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#wake-path-n-wake)"/>
+<text x="46" y="300" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">3</tspan> {{ t.s3 }}</text>
+<text x="46" y="315" font-size="11" fill="var(--fg-muted)">{{ t.s3b }}</text>
+</g>
+<g class="a-in" style="--d:3s">
+<path d="M36 378V430H190" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#wake-path-n-wake)"/>
+<text x="46" y="398" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">4</tspan> {{ t.s4 }}</text>
+<text x="46" y="413" font-size="11" fill="var(--fg-muted)">{{ t.s4b }}</text>
+<rect x="206" y="336" width="128" height="44" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<rect x="216" y="346" width="12" height="12" rx="3" fill="var(--accent)"/>
+<text x="234" y="356" font-size="11" fill="var(--fg-soft)">Barking</text>
+<text x="216" y="372" font-size="11" fill="currentColor">{{ t.newMessage }}</text>
+</g>
+<g class="a-in" style="--d:3.7s">
+<path d="M162 150H232V294" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#wake-path-n-net)"/>
+<text x="242" y="200" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">5</tspan> {{ s5.slice(0, cut) }}</text>
+<text x="242" y="215" font-size="11" fill="var(--fg-muted)">{{ s5.slice(cut + 1) }}</text>
+</g>
+<rect class="a-tok" x="225" y="280" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:3.7s;--t:1s;--x:-56px;--y:-135px;--mx:0px;--my:-135px"/>
+<g font-size="11" fill="var(--fg-soft)">
+<path d="M16 572H48" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="576">{{ t.legendMsg }}</text>
+<path d="M16 596H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+<text x="56" y="600">{{ t.legendWake }}</text>
+</g>
+</svg>

@@ -43,6 +43,14 @@ npm test
 
 The tests build the site from temporary copies of `src/` named `.tmp-src-*` at the repo root. A crashed run can leave some behind. They are safe to delete.
 
+## Documentation
+
+The documentation is not written here: it is the `docs/` folder of each [Barking](https://github.com/NaKoCorp/Barking) release, from the `floor` to the `latest` in [barking-docs.json](barking-docs.json). `npm run docs:fetch` downloads them into `.docs-cache/` (git-ignored), and the build reads that cache. The Pages workflow runs the same command before building, and it fails when `latest` is not a released tag of Barking: the site never documents a version that is still to come. So the site pull request that raises `floor` or `latest` by hand merges after that Barking release; until the tag exists, its CI stays red. (A local build without a cache simply has no documentation section.)
+
+To preview docs you are still writing, point the fetch at a Barking checkout: `BARKING_DOCS_LOCAL=../Barking npm run docs:fetch` uses its `docs/` as the latest release.
+
+Renovate opens a pull request for each new Barking release, bumping `latest`. Merging it publishes that release's documentation.
+
 ## Writing an article
 
 An article is two files, one per language, in `src/en/blog/` and `src/fr/blog/`. Both share the same `translationKey` in their frontmatter, and the language comes from the folder.

@@ -1,0 +1,84 @@
+{#- Docs home: the route of a message through the three parts of the
+    documentation. The iPhone app seals it, a relay node keeps it, the
+    command line fetches it with `barking sync`. Each stop carries the name
+    of the docs part that covers it (the section titles of toc.yml). The
+    arrows carry the packet: internet transport colour. Portrait, for the
+    home's narrow column. Animated (docs.css, .docs-anim): the packet
+    travels down, each part settles in as it arrives. ids are prefixed with
+    the figure name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The route of a message through the documentation",
+    desc: "The iPhone app seals a message into a packet and deposits it on a relay. A relay node, the Server part, keeps the packet. The command-line client fetches it with barking sync and prints it. Each step is covered by a part of the documentation: iPhone app, Server, Command line.",
+    app: "iPhone app",
+    appSub: "seals the message",
+    server: "Server",
+    serverSub: "barking-node keeps",
+    serverSub2: "the packet",
+    cli: "Command line",
+    cliSub: "barking sync",
+    cliSub2: "fetches it",
+    newMessage: "New message"
+  },
+  fr: {
+    title: "Le trajet d’un message dans la documentation",
+    desc: "L’app iPhone scelle un message dans un paquet et le dépose sur un relais. Un nœud relais, la partie Serveur, garde le paquet. Le client en ligne de commande le relève avec barking sync et l’affiche. Chaque étape a sa partie de la documentation : App iPhone, Serveur, Ligne de commande.",
+    app: "App iPhone",
+    appSub: "scelle le message",
+    server: "Serveur",
+    serverSub: "barking-node garde",
+    serverSub2: "le paquet",
+    cli: "Ligne de commande",
+    cliSub: "barking sync",
+    cliSub2: "le relève",
+    newMessage: "Nouveau message"
+  }
+}[lang] -%}
+<svg class="diagram docs-anim" viewBox="0 0 400 452" role="img" aria-labelledby="docs-route-title docs-route-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="docs-route-title">{{ t.title }}</title>
+<desc id="docs-route-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="docs-route-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+</defs>
+<g fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round">
+<path d="M108 148V202" marker-end="url(#docs-route-net)"/>
+<path d="M108 284V338" marker-end="url(#docs-route-net)"/>
+</g>
+<rect x="68" y="12" width="80" height="136" rx="16" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<path d="M96 24H120" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
+<rect x="78" y="56" width="60" height="30" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1"/>
+<rect x="86" y="66" width="10" height="10" rx="2" fill="var(--accent)"/>
+<path d="M102 68H128M102 75H120" stroke="var(--fg-soft)" stroke-width="2" stroke-linecap="round"/>
+<rect x="40" y="208" width="136" height="76" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+{%- for y in [224, 252] %}
+<rect x="54" y="{{ y }}" width="108" height="18" rx="5" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<circle cx="66" cy="{{ y + 9 }}" r="3" fill="var(--accent)"/>
+<path d="M78 {{ y + 9 }}H146" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round"/>
+{%- endfor %}
+<rect x="16" y="344" width="184" height="96" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<path d="M16 366H200" stroke="var(--border)" stroke-width="1"/>
+{%- for x in [30, 42, 54] %}
+<circle cx="{{ x }}" cy="355" r="3" fill="var(--border-strong)"/>
+{%- endfor %}
+<text x="28" y="390" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> barking sync</text>
+<rect class="a-tok" x="102" y="243" width="12" height="9" rx="2" fill="var(--accent)" opacity="0" style="--d:.5s;--t:1.2s;--y:-177px"/>
+<rect class="a-tok" x="102" y="350" width="12" height="9" rx="2" fill="var(--accent)" opacity="0" style="--d:2.1s;--t:.9s;--y:-107px"/>
+<g class="a-in" style="--d:.2s">
+<text x="224" y="72" font-size="14" font-weight="600" fill="currentColor">{{ t.app }}</text>
+<text x="224" y="92" font-size="11" fill="var(--fg-soft)">{{ t.appSub }}</text>
+</g>
+<g class="a-in" style="--d:1.5s">
+<text x="224" y="238" font-size="14" font-weight="600" fill="currentColor">{{ t.server }}</text>
+<text x="224" y="258" font-size="11" fill="var(--fg-soft)">{{ t.serverSub }}</text>
+<text x="224" y="274" font-size="11" fill="var(--fg-soft)">{{ t.serverSub2 }}</text>
+</g>
+<g class="a-in" style="--d:2.8s">
+<text x="224" y="384" font-size="14" font-weight="600" fill="currentColor">{{ t.cli }}</text>
+<text x="224" y="404" font-size="11" fill="var(--fg-soft)">{{ t.cliSub }}</text>
+<text x="224" y="420" font-size="11" fill="var(--fg-soft)">{{ t.cliSub2 }}</text>
+</g>
+<g class="a-in" style="--d:3s">
+<text x="28" y="414" font-size="11" fill="currentColor">[bob] Got it,</text>
+<text x="28" y="430" font-size="11" fill="currentColor">thanks.</text>
+</g>
+</svg>

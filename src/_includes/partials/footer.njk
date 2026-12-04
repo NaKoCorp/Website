@@ -5,9 +5,14 @@
     <p class="footer-copy"><span class="logo-tile logo-tile-sm"><img src="/assets/nakocorp-logo.svg" alt="" width="36" height="34"></span><span>{{ l.footerCopy }}</span></p>
     <p class="footer-links">
       <a href="/{{ lang }}/blog/">{{ l.blog }}</a>
+      {%- if docs.versions.length %}
+      <a href="/{{ lang }}/docs/">{{ l.docs }}</a>
+      {%- endif %}
       <a href="{{ l.networkUrl }}">{{ l.network }}</a>
       <a href="{{ l.privacyUrl }}">{{ l.privacy }}</a>
+      {%- if not docs.versions.length %}
       <a href="{{ l.supportUrl }}">{{ l.support }}</a>
+      {%- endif %}
       <a href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">GitHub</a>
       <a href="https://github.com/nakocorp" target="_blank" rel="noopener">github.com/nakocorp</a>
       <a href="/{{ lang }}/rss.xml">RSS</a>
