@@ -6,7 +6,8 @@
     the introduction mailboxes, deposit the receipts of what arrived. The
     four arrows carry packets: internet transport colour. Animated
     (docs.css, .docs-anim): each move settles in with its packet. ids are
-    prefixed with the figure name. No blank line (Markdown). -#}
+    prefixed with the figure name (-n- in the portrait drawing, .diagram-narrow,
+    which docs.css shows instead under 560px). No blank line (Markdown). -#}
 {%- set t = {
   en: {
     title: "One sync with the relays",
@@ -24,7 +25,9 @@
     s2: "deposit, receipts first",
     s3: "fetch introductions",
     s4: "deposit new receipts",
-    note: "progress saved after each answer · 3 minutes at most"
+    note: "progress saved after each answer · 3 minutes at most",
+    noteA: "progress saved after each answer",
+    noteB: "3 minutes at most"
   },
   fr: {
     title: "Une synchronisation avec les relais",
@@ -42,10 +45,12 @@
     s2: "dépôt, accusés d’abord",
     s3: "relève des introductions",
     s4: "dépôt des nouveaux accusés",
-    note: "avancement enregistré à chaque réponse · 3 minutes au plus"
+    note: "avancement enregistré à chaque réponse · 3 minutes au plus",
+    noteA: "avancement enregistré à chaque réponse",
+    noteB: "3 minutes au plus"
   }
 }[lang] -%}
-<svg class="diagram docs-anim" viewBox="0 0 720 332" role="img" aria-labelledby="sync-cycle-title sync-cycle-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<svg class="diagram docs-anim diagram-wide" viewBox="0 0 720 332" role="img" aria-labelledby="sync-cycle-title sync-cycle-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
 <title id="sync-cycle-title">{{ t.title }}</title>
 <desc id="sync-cycle-desc">{{ t.desc }}</desc>
 <defs>
@@ -87,4 +92,44 @@
 <rect class="a-tok" x="{{ s.to - 20 if s.to > s.from else s.to + 6 }}" y="{{ s.y - 5 }}" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:{{ s.d }};--t:.9s;--x:{{ (s.from - s.to) + (-6 if s.to > s.from else 6) }}px"/>
 {%- endfor %}
 <text x="360" y="316" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.note }}</text>
+</svg>
+<svg class="diagram docs-anim diagram-narrow" viewBox="0 0 360 500" role="img" aria-labelledby="sync-cycle-n-title sync-cycle-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="sync-cycle-n-title">{{ t.title }}</title>
+<desc id="sync-cycle-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="sync-cycle-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="sync-cycle-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<text x="180" y="20" text-anchor="middle" fill="currentColor"><tspan fill="var(--accent)">$</tspan> barking sync</text>
+<rect x="16" y="32" width="328" height="104" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="56" font-weight="600" fill="currentColor">{{ t.client }}</text>
+<text x="32" y="82" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> barking send</text>
+<path d="M132 78H154" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#sync-cycle-n-arrow)"/>
+<text x="164" y="82" font-size="11" fill="var(--fg-muted)">{{ t.queue }}</text>
+{%- for x in [256, 272, 288] %}
+<rect x="{{ x }}" y="73" width="12" height="10" rx="2" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.2"/>
+{%- endfor %}
+<text x="32" y="106" font-size="11" fill="var(--fg-muted)">{{ t.processed }}</text>
+<text x="32" y="122" font-size="11" fill="var(--fg-soft)">{{ t.processed2 }}</text>
+<rect x="16" y="316" width="328" height="132" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="32" y="340" font-weight="600" fill="currentColor">{{ t.relays }}</text>
+<text x="32" y="366" font-size="11" fill="currentColor">{{ t.conv }}</text>
+<text x="32" y="382" font-size="11" fill="var(--fg-soft)">{{ t.conv2 }}</text>
+<text x="32" y="408" font-size="11" fill="currentColor">{{ t.intro }}</text>
+<text x="32" y="424" font-size="11" fill="var(--fg-soft)">{{ t.intro2 }}</text>
+{%- for s in [
+  { i: 1, x: 36, up: true, label: t.s1, d: ".3s" },
+  { i: 2, x: 64, up: false, label: t.s2, d: "1.2s" },
+  { i: 3, x: 92, up: true, label: t.s3, d: "2.1s" },
+  { i: 4, x: 120, up: false, label: t.s4, d: "3s" }
+] %}
+<g class="a-in" style="--d:{{ s.d }}">
+<path d="{{ 'M' ~ s.x ~ ' 312V146' if s.up else 'M' ~ s.x ~ ' 140V306' }}" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#sync-cycle-n-net)"/>
+<text x="{{ s.x + 6 }}" y="232" font-size="11" font-weight="600" fill="var(--accent)">{{ s.i }}</text>
+<text x="148" y="{{ 150 + s.i * 28 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+</g>
+<rect class="a-tok" x="{{ s.x - 7 }}" y="{{ 150 if s.up else 290 }}" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:{{ s.d }};--t:.9s;--y:{{ 140 if s.up else -140 }}px"/>
+{%- endfor %}
+<text x="180" y="472" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.noteA }}</text>
+<text x="180" y="488" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.noteB }}</text>
 </svg>

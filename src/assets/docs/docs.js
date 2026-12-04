@@ -150,6 +150,19 @@
     }
   }
 
+  // A figure wider than its column scrolls sideways (phones): .is-scrollable
+  // shows a fade at its right edge, .at-end removes it once scrolled through.
+  var scrollState = function (f) {
+    var over = f.scrollWidth - f.clientWidth;
+    f.classList.toggle("is-scrollable", over > 1);
+    f.classList.toggle("at-end", f.scrollLeft >= over - 1);
+  };
+  each(figures, function (f) {
+    scrollState(f);
+    f.addEventListener("scroll", function () { scrollState(f); }, { passive: true });
+  });
+  window.addEventListener("resize", function () { each(figures, scrollState); });
+
   // Version menu: Escape closes it (focus back on its summary), and so does
   // a click or focus elsewhere.
   var menu = document.querySelector(".docs-version");

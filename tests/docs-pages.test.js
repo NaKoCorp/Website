@@ -191,9 +191,9 @@ test("the sidebar and on-this-page list, written twice, repeat no id", async () 
 
 test("a figure comment renders its figure, in the page's language, revealed by docs.js", async () => {
   const f = await site();
-  const en = /<figure class="docs-figure">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
-  const fr = /<figure class="docs-figure">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
-  assert.match(en, /<svg class="diagram docs-anim"[^>]*aria-labelledby="sync-cycle-title sync-cycle-desc"/);
+  const en = /<figure class="docs-figure" tabindex="0" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
+  const fr = /<figure class="docs-figure" tabindex="0" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
+  assert.match(en, /<svg class="diagram docs-anim diagram-wide"[^>]*aria-labelledby="sync-cycle-title sync-cycle-desc"[\s\S]*<svg class="diagram docs-anim diagram-narrow"/);
   assert.match(en, /<title id="sync-cycle-title">One sync with the relays<\/title>/);
   assert.match(fr, /<title id="sync-cycle-title">Une synchronisation avec les relais<\/title>/);
   assert.doesNotMatch(f["en/docs/cli/sync"], /<!--\s*figure/);

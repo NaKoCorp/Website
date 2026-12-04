@@ -93,7 +93,7 @@
 {%- endfor %}
 <text x="352" y="{{ p.y + 58 + (p.lines | length) * 18 }}" font-size="11" fill="var(--fg-soft)">{{ p.last }}</text>
 {%- endfor %}
-<path d="M232 160C284 160 284 78 330 78" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#trust-boundaries-net)"/>
+<path d="M238 160C284 160 284 78 330 78" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-start="url(#trust-boundaries-net)" marker-end="url(#trust-boundaries-net)"/>
 <path d="M232 214H330" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
 <path d="M336 350C284 350 284 268 238 268" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
 <g font-size="11" fill="var(--fg-soft)">

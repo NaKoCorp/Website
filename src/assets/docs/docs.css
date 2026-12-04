@@ -413,6 +413,14 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 .prose .docs-figure { margin-left: 0; margin-right: 0; overflow-x: auto; }
 .docs-figure.is-pending:not(.is-revealed) { opacity: 0; transform: translateY(12px); }
 .docs-figure.is-pending { transition: opacity .25s cubic-bezier(.2, .7, .2, 1), transform .25s cubic-bezier(.2, .7, .2, 1); }
+/* Some figures come twice: a wide drawing and a portrait one (.diagram-narrow)
+   for phones; exactly one shows. */
+.docs-figure .diagram-narrow { display: none; }
+/* With scripts, the steps of an animated figure wait for its reveal, so a
+   figure on screen at load does not show its end state first. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .docs-figure:not(.is-revealed) .docs-anim .a-in { opacity: 0; }
+}
 
 /* Animated figures (svg.docs-anim, src/_includes/docs/figures): the
    drawing is always there; parts tell the mechanism in its order, once,
@@ -588,4 +596,14 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   /* A 720-wide figure keeps its 11px labels at 10px or more and scrolls
      sideways (blog.css sets 600px for the blog's 640-wide diagrams). */
   .prose .docs-figure > .diagram { min-width: 660px; }
+  /* A figure wider than its column fades at the right edge until it is
+     scrolled to the end (docs.js sets .is-scrollable and .at-end). */
+  .docs-figure.is-scrollable:not(.at-end):not(:focus-visible) {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent);
+  }
+}
+@media (max-width: 560px) {
+  .docs-figure:has(> .diagram-narrow) > .diagram-wide { display: none; }
+  .prose .docs-figure > .diagram-narrow { display: block; min-width: 0; }
 }

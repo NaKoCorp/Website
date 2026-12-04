@@ -9,7 +9,7 @@
 {%- set t = {
   en: {
     title: "How a Barking release is built and verified",
-    desc: "The release workflow on GitHub builds each target twice, independently, from the tag vX.Y.Z. Once the two builds are identical, it publishes the binaries and SHA256SUMS, with a Sigstore attestation for each binary. There is no maintainer signature. You then run scripts/verify-release.sh: 1. it checks each binary against SHA256SUMS; 2. it checks the attestations: the release.yml workflow, the tag and its commit; 3. with --rebuild, it rebuilds the binaries from the tag and compares the bytes. It ends with verified ✓, or with FAILURE and exit code 1.",
+    desc: "The release workflow on GitHub builds each target twice, independently, from the tag vX.Y.Z. Once the two builds are identical, it publishes the binaries and SHA256SUMS, with a Sigstore attestation for each binary. There is no maintainer signature. You then run scripts/verify-release.sh: 1. it checks each binary against SHA256SUMS; 2. it checks the attestations: the release.yml workflow, the tag and its commit; 3. optionally, with --rebuild, it rebuilds the binaries from the tag and compares the bytes. It ends with verified ✓, or with FAILURE and exit code 1.",
     workflow: "release workflow · GitHub",
     tag: "tag",
     build1: "build 1",
@@ -26,11 +26,12 @@
     s2b: "release.yml, tag, commit",
     s3: "rebuild",
     s3b: "--rebuild: same bytes",
+    optional: "optional",
     done: "exit code 0"
   },
   fr: {
     title: "Comment une release Barking est produite et vérifiée",
-    desc: "Le workflow de release sur GitHub compile chaque cible deux fois, indépendamment, depuis le tag vX.Y.Z. Quand les deux compilations sont identiques, il publie les binaires et SHA256SUMS, avec une attestation Sigstore pour chaque binaire. Il n’y a pas de signature de mainteneur. Vous lancez ensuite scripts/verify-release.sh : 1. il vérifie chaque binaire d’après SHA256SUMS ; 2. il vérifie les attestations : le workflow release.yml, le tag et son commit ; 3. avec --rebuild, il recompile les binaires depuis le tag et compare les octets. Il se termine par verified ✓, ou par FAILURE et le code de sortie 1.",
+    desc: "Le workflow de release sur GitHub compile chaque cible deux fois, indépendamment, depuis le tag vX.Y.Z. Quand les deux compilations sont identiques, il publie les binaires et SHA256SUMS, avec une attestation Sigstore pour chaque binaire. Il n’y a pas de signature de mainteneur. Vous lancez ensuite scripts/verify-release.sh : 1. il vérifie chaque binaire d’après SHA256SUMS ; 2. il vérifie les attestations : le workflow release.yml, le tag et son commit ; 3. de façon facultative, avec --rebuild, il recompile les binaires depuis le tag et compare les octets. Il se termine par verified ✓, ou par FAILURE et le code de sortie 1.",
     workflow: "workflow de release · GitHub",
     tag: "tag",
     build1: "compilation 1",
@@ -47,6 +48,7 @@
     s2b: "release.yml, tag, commit",
     s3: "recompilation",
     s3b: "--rebuild : mêmes octets",
+    optional: "facultative",
     done: "code de sortie 0"
   }
 }[lang] -%}
@@ -95,19 +97,22 @@
 <text x="32" y="230" font-size="11" fill="var(--fg-soft)">{{ t.you }}</text>
 <text x="32" y="254" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> scripts/verify-release.sh &lt;version&gt;</text>
 {%- for s in [
-  { i: 1, x: 32, w: 152, label: t.s1, sub: t.s1b, d: "2.6s" },
-  { i: 2, x: 200, w: 176, label: t.s2, sub: t.s2b, d: "3.1s" },
-  { i: 3, x: 392, w: 176, label: t.s3, sub: t.s3b, d: "3.6s" }
+  { i: 1, x: 32, w: 136, label: t.s1, sub: t.s1b, d: "2.6s" },
+  { i: 2, x: 184, w: 176, label: t.s2, sub: t.s2b, d: "3.1s" },
+  { i: 3, x: 376, w: 200, label: t.s3, sub: t.s3b, d: "3.6s", optional: true }
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
-<rect x="{{ s.x }}" y="268" width="{{ s.w }}" height="30" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<rect x="{{ s.x }}" y="268" width="{{ s.w }}" height="30" rx="8" fill="{{ 'none' if s.optional else 'var(--surface-alt)' }}" stroke="var(--border-strong)" stroke-width="{{ 1.2 if s.optional else 1 }}"{% if s.optional %} stroke-dasharray="4 4"{% endif %}/>
 <text x="{{ s.x + 12 }}" y="287" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+{%- if s.optional %}
+<text x="{{ s.x + s.w - 10 }}" y="287" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.optional }}</text>
+{%- endif %}
 <text x="{{ s.x + 12 }}" y="316" font-size="11" fill="var(--fg-soft)">{{ s.sub }}</text>
 </g>
 {%- endfor %}
 <g class="a-in" style="--d:4.2s">
-<rect x="584" y="268" width="104" height="30" rx="8" fill="none" stroke="var(--status-ok)" stroke-width="1.5"/>
-<text x="636" y="287" text-anchor="middle" font-size="11" fill="var(--status-ok)">verified ✓</text>
-<text x="584" y="316" font-size="11" fill="var(--fg-soft)">{{ t.done }}</text>
+<rect x="592" y="268" width="96" height="30" rx="8" fill="none" stroke="var(--status-ok)" stroke-width="1.5"/>
+<text x="640" y="287" text-anchor="middle" font-size="11" fill="var(--status-ok)">verified ✓</text>
+<text x="592" y="316" font-size="11" fill="var(--fg-soft)">{{ t.done }}</text>
 </g>
 </svg>

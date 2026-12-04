@@ -36,8 +36,12 @@ for (const name of [...ANIMATED, ...STILL]) {
     assert.ok(ids.length >= 2);
     // relay-in-the-network includes the blog diagram of the same name.
     for (const id of ids) assert.ok(id.startsWith(`${name}-`), `id ${id}`);
-    const labelled = /aria-labelledby="([^"]+)"/.exec(html)[1].split(" ");
-    for (const ref of labelled) assert.ok(ids.includes(ref), `aria-labelledby ${ref}`);
+    assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), [], "repeated id");
+    // docs-render names the figure after `${name}-title`.
+    assert.ok(ids.includes(`${name}-title`));
+    for (const [, refs] of html.matchAll(/aria-labelledby="([^"]+)"/g)) {
+      for (const ref of refs.split(" ")) assert.ok(ids.includes(ref), `aria-labelledby ${ref}`);
+    }
     for (const [, ref] of html.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(ref), `url(#${ref})`);
   });
 }
@@ -51,8 +55,29 @@ for (const name of ANIMATED) {
     const delays = [...html.matchAll(/--d:\s*([\d.]+)s/g)].map((m) => Number(m[1]));
     assert.ok(delays.length > 0);
     assert.ok(Math.max(...delays) + 1.2 <= 6, `last part starts at ${Math.max(...delays)}s`);
+    const times = [...html.matchAll(/--t:\s*([\d.]+)s/g)].map((m) => Number(m[1]));
+    assert.ok(times.every((x) => x <= 1.2), `a token runs ${Math.max(...times)}s`);
+    // A step is visible by default (its final state): nothing hides it.
+    for (const [tag] of html.matchAll(/<[^>]*class="[^"]*\ba-in\b[^>]*>/g)) {
+      assert.doesNotMatch(tag, /opacity|display|visibility/, tag);
+    }
     // A token is hidden by default: it only exists while it moves.
     for (const [tag] of html.matchAll(/<[^>]*class="[^"]*\ba-tok\b[^>]*>/g)) assert.match(tag, /opacity="0"/);
+  });
+}
+
+// Wide figures that a phone would scroll come with a portrait drawing too,
+// shown instead under 560px.
+for (const name of ["sync-cycle", "link-device", "by-hand"]) {
+  test(`${name}: a wide and a portrait drawing, each with its own title`, () => {
+    for (const lang of ["en", "fr"]) {
+      const html = render(name, lang);
+      assert.equal((html.match(/<svg /g) || []).length, 2);
+      assert.match(html, /<svg class="[^"]*\bdiagram-wide\b[^"]*" viewBox="0 0 720 /);
+      assert.match(html, /<svg class="[^"]*\bdiagram-narrow\b[^"]*" viewBox="0 0 360 /);
+      const titles = [...html.matchAll(/<title id="[^"]+">([^<]+)<\/title>/g)].map((m) => m[1]);
+      assert.equal(titles.length, 2);
+    }
   });
 }
 
@@ -67,7 +92,12 @@ test("the figure animations play under .is-revealed and stop under reduced motio
     const rule = new RegExp(`\\.is-revealed \\.docs-anim[^{]*\\.${part}[^{]*\\{[^}]*animation:`);
     assert.match(css, rule, `${part} is not keyed off .is-revealed`);
   }
-  for (const kf of ["docs-in", "docs-tok"]) assert.match(css, new RegExp(`@keyframes ${kf}\\b`));
+  for (const kf of ["docs-in", "docs-tok", "docs-tok-via"]) {
+    const body = new RegExp(`@keyframes ${kf} \\{([\\s\\S]*?)\\n\\}`).exec(css)?.[1];
+    assert.ok(body, `@keyframes ${kf}`);
+    // Only transform and opacity move.
+    for (const [, prop] of body.matchAll(/([a-z-]+)\s*:/g)) assert.ok(["transform", "opacity"].includes(prop), `${kf}: ${prop}`);
+  }
   // No animation of the figures outside .is-revealed, and none that loops.
   for (const [rule] of css.matchAll(/[^{}]*\.a-(?:in|tok)[^{}]*\{[^}]*animation(?:-name)?:[^}]*\}/g)) {
     if (/animation: none/.test(rule)) continue;
@@ -76,4 +106,6 @@ test("the figure animations play under .is-revealed and stop under reduced motio
   }
   const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
   assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
+  // Steps held for the reveal (with scripts) only outside reduced motion.
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.js \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
 });

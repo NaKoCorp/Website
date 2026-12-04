@@ -6,6 +6,10 @@ layout: layouts/base.njk
     of lib/docs.js the page was paginated from. -#}
 {%- set l = site.labels[lang] -%}
 {%- set item = doc or home -%}
+{#- Before any figure is parsed: scripts run, so docs.css may hold the steps
+    of an animated figure until docs.js reveals it (no flash of its end state
+    on first paint). -#}
+<script>document.documentElement.classList.add("js")</script>
 {% include "partials/docs-bar.njk" %}
 {%- if item.latestUrl %}
 <div class="docs-old" role="note">

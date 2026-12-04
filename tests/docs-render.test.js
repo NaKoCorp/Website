@@ -64,7 +64,7 @@ test("a link outside docs/<lang> points at the repository tag", () => {
 test("a figure comment renders the figure; an unknown one throws", () => {
   assert.match(
     render("a\n\n<!-- figure: sync-cycle -->\n\nb"),
-    /<figure class="docs-figure">\[figure sync-cycle\]<\/figure>/,
+    /<figure class="docs-figure" tabindex="0" aria-labelledby="sync-cycle-title">\[figure sync-cycle\]<\/figure>/,
   );
   assert.throws(
     () => render("<!-- figure: x -->", { path: "cli/sync", sourcePath: "docs/en/cli/sync.md" }, { figure: () => null }),
