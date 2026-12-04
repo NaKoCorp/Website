@@ -54,3 +54,58 @@ test("the sitemap lists both pages with their alternates", async () => {
   for (const p of PAGES) assert.ok(xml.includes(`<loc>${SITE}${p.url}</loc>`), p.url);
   assert.ok(xml.includes(`hreflang="fr" href="${SITE}/fr/confidentialite/"`));
 });
+
+// Support: a redirect to the docs help page when docs exist, else its content.
+async function buildDocs(dir, fn) {
+  const { withSite } = await import("./helpers/site.js");
+  const previous = process.env.BARKING_DOCS_DIR;
+  process.env.BARKING_DOCS_DIR = dir;
+  try {
+    await withSite({}, async (o) => {
+      await fn((p) => readFile(join(o, p), "utf8"));
+    });
+  } finally {
+    if (previous === undefined) delete process.env.BARKING_DOCS_DIR;
+    else process.env.BARKING_DOCS_DIR = previous;
+  }
+}
+
+test("with docs, the support pages redirect to the help page and leave the sitemap", async () => {
+  await buildDocs("tests/fixtures/docs", async (read) => {
+    const sitemap = await read("sitemap.xml");
+    for (const lang of ["en", "fr"]) {
+      const html = await read(`${lang}/support/index.html`);
+      const help = `/${lang}/docs/app/help/`;
+      assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${help}">`));
+      assert.ok(html.includes(`<link rel="canonical" href="${SITE}${help}">`));
+      assert.ok(html.includes(`<a href="${help}">`));
+      assert.ok(html.includes('content="noindex"'));
+      assert.ok(!sitemap.includes(`/${lang}/support/`));
+      assert.ok(sitemap.includes(`/${lang}/privacy/`) || sitemap.includes(`/${lang}/confidentialite/`));
+      assert.ok((await read(`${lang}/docs/app/help/index.html`)).length > 0);
+      const blog = await read(`${lang}/blog/index.html`);
+      assert.ok(blog.includes(`href="${help}"`));
+      assert.ok(!blog.includes(`href="/${lang}/support/"`));
+    }
+  });
+});
+
+test("without docs, the support pages keep their content", async () => {
+  await buildDocs(join(process.cwd(), "tests/fixtures/none"), async (read) => {
+    const sitemap = await read("sitemap.xml");
+    for (const lang of ["en", "fr"]) {
+      const html = await read(`${lang}/support/index.html`);
+      assert.ok(!html.includes('http-equiv="refresh"'));
+      assert.ok(html.includes("mailto:support@nakocorp.com"));
+      assert.ok(sitemap.includes(`${SITE}/${lang}/support/`));
+    }
+  });
+});
+
+test("the homepage links the docs and switches the link to French", async () => {
+  const html = await readFile("src/index.html", "utf8");
+  assert.ok(html.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
+  assert.ok(html.indexOf("data-docs-link") < html.indexOf("data-blog-link"));
+  const js = await readFile("src/assets/js/site.js", "utf8");
+  assert.ok(js.includes('nav_docs: "Docs"') && js.includes('"/docs/"'));
+});

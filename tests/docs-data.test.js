@@ -32,7 +32,7 @@ test("versions load newest first with latest on the newest", () => {
 
 test("every page of every version and language is loaded", () => {
   const docs = loadDocs(FIXTURE);
-  assert.equal(docs.pages.length, 2 * (3 + 2));
+  assert.equal(docs.pages.length, 2 * (3 + 2 + 2));
   const p = page(docs, "0.11", "fr", "cli/sync");
   assert.equal(p.title, "Synchronisation");
   assert.equal(p.section, "cli");
@@ -62,7 +62,8 @@ test("prev and next follow the toc order across sections", () => {
   assert.deepEqual(cli.prev, { path: "start", title: "Getting started" });
   assert.deepEqual(cli.next, { path: "cli/sync", title: "Syncing" });
   assert.equal(page(docs, "0.11", "en", "start").prev, null);
-  assert.equal(page(docs, "0.11", "fr", "cli/sync").next, null);
+  assert.deepEqual(page(docs, "0.11", "fr", "cli/sync").next, { path: "app", title: "L’app iPhone" });
+  assert.equal(page(docs, "0.11", "fr", "app/help").next, null);
   // 0.10 has no sync page: cli is last there.
   assert.equal(page(docs, "0.10", "en", "cli").next, null);
 });
@@ -151,8 +152,8 @@ test("a latest page renders twice: unversioned and versioned, both canonical to 
   }
   assert.equal(plain.twinUrl, "/fr/docs/cli/sync/");
   assert.equal(versioned.twinUrl, "/fr/docs/0.11/cli/sync/");
-  // 0.10 pages once each, 0.11 pages twice: 2 langs x (2 + 3 x 2).
-  assert.equal(docs.renders.length, 2 * (2 + 3 * 2));
+  // 0.10 pages once each, 0.11 pages twice: 2 langs x (2 + 5 x 2).
+  assert.equal(docs.renders.length, 2 * (2 + 5 * 2));
   assert.equal(new Set(docs.renders.map((r) => r.url)).size, docs.renders.length);
 });
 

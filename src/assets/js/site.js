@@ -7,6 +7,7 @@
     nav_security: "Sécurité",
     nav_node: "Lancer un nœud",
     nav_roadmap: "Feuille de route",
+    nav_docs: "Docs",
     nav_blog: "Blog",
     nav_network: "Réseau",
     french_mark: "Projet français",
@@ -262,6 +263,9 @@
     });
     document.querySelectorAll("[data-blog-link]").forEach(function (a) {
       a.setAttribute("href", "/" + lang + "/blog/");
+    });
+    document.querySelectorAll("[data-docs-link]").forEach(function (a) {
+      a.setAttribute("href", "/" + lang + "/docs/");
     });
     // Pages whose French URL differs: the English one stays in href.
     document.querySelectorAll("[data-href-fr]").forEach(function (a) {

@@ -1,0 +1,23 @@
+{#- A page that moved to the documentation (support, once the docs exist):
+    meta refresh, canonical on the target, a visible link. Not in the sitemap
+    (it is not a layouts/page.njk page) and noindex. -#}
+{%- set l = site.labels[lang] -%}
+<!doctype html>
+<html lang="{{ lang }}" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ l.movedTitle }} · NakoCorp</title>
+<meta http-equiv="refresh" content="0; url={{ l.helpUrl }}">
+<link rel="canonical" href="{{ site.url }}{{ l.helpUrl }}">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/blog/tokens.css">
+<link rel="stylesheet" href="/assets/blog/blog.css">
+</head>
+<body>
+<main id="main" class="blog-wrap">
+  <h1>{{ l.movedTitle }}</h1>
+  <p>{{ l.movedBody }} <a href="{{ l.helpUrl }}">{{ l.movedLink }}</a></p>
+</main>
+</body>
+</html>

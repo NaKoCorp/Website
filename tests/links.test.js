@@ -35,6 +35,8 @@ async function resolves(out, url) {
 }
 
 test("every internal link and resource of the built pages resolves", async () => {
+  // The homepage links the docs unconditionally: build them from the fixture.
+  process.env.BARKING_DOCS_DIR = "tests/fixtures/docs";
   const broken = [];
   let checked = 0;
   await withSite(
@@ -60,6 +62,7 @@ test("every internal link and resource of the built pages resolves", async () =>
     },
     { drafts: true },
   );
+  delete process.env.BARKING_DOCS_DIR;
   assert.ok(checked > 20, `only ${checked} links checked`);
   assert.deepEqual(broken, []);
 });
