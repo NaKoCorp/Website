@@ -36,6 +36,9 @@ function site() {
       }
       files.sitemap = await readFile(join(out, "sitemap.xml"), "utf8");
       files.missing = ["en/docs/0.10/cli/sync"].filter(exists);
+      files.assets = ["docs-assets/0.11/screens/x-light.png", "docs-assets/0.11/screens/x-dark.png"].filter((p) =>
+        existsSync(join(out, p)),
+      );
       resolve(files);
     }).catch(reject);
   });
@@ -146,5 +149,42 @@ test("without docs there are no docs pages and no Docs link", async () => {
     });
   } finally {
     await rm(empty, { recursive: true, force: true });
+  }
+});
+
+test("the docs stylesheet and script exist, and the stylesheet honours reduced motion", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  const js = await readFile("src/assets/docs/docs.js", "utf8");
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /grid-template-columns:\s*16rem minmax\(0, 70ch\) 14rem/);
+  assert.match(js, /clipboard/);
+  assert.match(js, /IntersectionObserver/);
+});
+
+test("each version's docs/assets is copied under /docs-assets/<id>/", async () => {
+  const f = await site();
+  assert.deepEqual(f.assets, ["docs-assets/0.11/screens/x-light.png", "docs-assets/0.11/screens/x-dark.png"]);
+  assert.match(
+    f["en/docs/cli/sync"],
+    /<picture><source data-theme-dark(?:="")? srcset="\/docs-assets\/0\.11\/screens\/x-dark\.png"[^>]*><img src="\/docs-assets\/0\.11\/screens\/x-light\.png"/,
+  );
+});
+
+test("a page carries the copy labels, steps and callouts the script and styles use", async () => {
+  const f = await site();
+  const html = f["en/docs/cli/sync"];
+  assert.match(html, /data-copy-label="Copy" data-copied-label="Copied"/);
+  assert.match(f["fr/docs/cli/sync"], /data-copy-label="Copier" data-copied-label="Copié"/);
+  assert.match(html, /<ol class="steps">/);
+  assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
+  assert.match(html, /<aside class="callout callout-warning">/);
+});
+
+test("the sidebar and on-this-page list, written twice, repeat no id", async () => {
+  for (const html of Object.values(await site())) {
+    if (typeof html !== "string" || !html.includes("docs-bar")) continue;
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    const dupes = ids.filter((id, i) => ids.indexOf(id) !== i);
+    assert.deepEqual(dupes, []);
   }
 });

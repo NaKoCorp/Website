@@ -185,6 +185,14 @@ export default function (eleventyConfig) {
   const docsRepo = JSON.parse(readFileSync("barking-docs.json", "utf8")).repo;
   const docsMd = createDocsMarkdown();
   let docs;
+  // Screenshots and other files a release's pages point at: its docs/assets,
+  // served at /docs-assets/<id>/ (the `assetBase` of docsBody below).
+  for (const v of (docs ??= loadDocs(docsDir)).versions) {
+    const assets = join(docsDir, v.id, "docs", "assets");
+    if (existsSync(assets)) {
+      eleventyConfig.addPassthroughCopy({ [relative(process.cwd(), assets)]: `docs-assets/${v.id}` });
+    }
+  }
   const docsEnv = new nunjucks.Environment(
     new nunjucks.FileSystemLoader(join(input, "_includes")),
     { autoescape: true, noCache: true },
