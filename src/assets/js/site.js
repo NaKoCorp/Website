@@ -247,8 +247,7 @@
     cc3_p: "Rust, Swift, Kotlin, radio, relecture crypto, traductions : il y a de la place pour vous.",
     cta_btn: "Ouvrir le dépôt ↗",
     footer_copy: "© 2026 NakoCorp. Barking est un logiciel libre sous AGPL-3.0.",
-    footer_privacy: "Confidentialité",
-    footer_support: "Assistance"
+    footer_privacy: "Confidentialité"
   };
 
   var STORAGE_KEY = "nakocorp-lang";

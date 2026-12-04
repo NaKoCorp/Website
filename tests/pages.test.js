@@ -41,14 +41,16 @@ test("the blog footer links both pages in its language", async () => {
   for (const url of ["/fr/confidentialite/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
 });
 
-test("the homepage footer links privacy and help, and switches them to French", async () => {
+test("the homepage links the docs in the nav and the footer, and no support page", async () => {
   const html = await readFile("src/index.html", "utf8");
   assert.ok(html.includes('href="/en/privacy/" data-i18n="footer_privacy" data-href-fr="/fr/confidentialite/"'));
-  // Support is the documentation's help page (the support pages redirect there).
-  assert.ok(html.includes('href="/en/docs/app/help/" data-i18n="footer_support" data-href-fr="/fr/docs/app/help/"'));
-  assert.ok(!html.includes('href="/en/support/"'));
+  const footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  const nav = /<nav[\s\S]*?<\/nav>/.exec(html)[0];
+  for (const part of [nav, footer]) assert.ok(part.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
+  // Support is gone: help lives in the documentation.
+  assert.ok(!html.includes("footer_support") && !html.includes("/support/"));
   const js = await readFile("src/assets/js/site.js", "utf8");
-  assert.ok(js.includes("footer_privacy") && js.includes("footer_support") && js.includes("data-href-fr"));
+  assert.ok(js.includes("footer_privacy") && !js.includes("footer_support") && js.includes("[data-docs-link]"));
 });
 
 test("the sitemap lists both pages with their alternates", async () => {
@@ -96,7 +98,9 @@ test("with docs, the support pages redirect to the help page and leave the sitem
       assert.ok(sitemap.includes(`/${lang}/privacy/`) || sitemap.includes(`/${lang}/confidentialite/`));
       assert.ok((await read(`${lang}/docs/app/help/index.html`)).length > 0);
       const blog = await read(`${lang}/blog/index.html`);
-      assert.ok(blog.includes(`href="${help}"`));
+      const footer = /<footer[\s\S]*<\/footer>/.exec(blog)[0];
+      assert.ok(footer.includes(`href="/${lang}/docs/"`));
+      assert.ok(!footer.includes("/support/") && !footer.includes(">Support<") && !footer.includes(">Assistance<"));
       assert.ok(!blog.includes(`href="/${lang}/support/"`));
     }
   });
