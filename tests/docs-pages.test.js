@@ -102,8 +102,8 @@ test("a page has its sidebar, body, on-this-page list, meta line and prev link",
   assert.match(html, /href="https:\/\/github\.com\/NaKoCorp\/Barking\/blob\/main\/docs\/en\/cli\/sync\.md"/);
   assert.match(f["en/docs/0.10/cli"], /href="https:\/\/github\.com\/NaKoCorp\/Barking\/blob\/v0\.10\.4\/docs\/en\/cli\/index\.md"/);
   assert.match(html, /rel="prev" href="\/en\/docs\/cli\/"|href="\/en\/docs\/cli\/" rel="prev"/);
-  assert.match(html, /\/assets\/docs\/docs\.css/);
-  assert.match(html, /\/assets\/docs\/docs\.js/);
+  assert.match(head(html), /<link rel="stylesheet" href="\/assets\/docs\/docs\.css">/);
+  assert.match(head(html), /<script src="\/assets\/docs\/docs\.js" defer/);
 });
 
 test("the docs home shows the release, task cards and the start row", async () => {

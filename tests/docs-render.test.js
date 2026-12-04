@@ -156,3 +156,8 @@ test("pageHeadings lists the h2 of a rendered body, inline markup dropped", () =
   ]);
   assert.deepEqual(pageHeadings("<p>none</p>"), []);
 });
+
+test("a table is wrapped in a scroll container", () => {
+  const html = renderDocBody(page("| a | b |\n|---|---|\n| 1 | 2 |"), ctx());
+  assert.match(html, /^<div class="docs-table"><table>[\s\S]*<\/table>\n<\/div>/);
+});

@@ -84,7 +84,7 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   transition: border-color .15s ease;
 }
 .docs-version > summary:hover, .docs-version[open] > summary { border-color: var(--accent); }
-.docs-version-label { color: var(--fg-soft); }
+.docs-version-label { color: var(--fg-muted); }
 .docs-latest {
   padding: 1px 6px;
   border: 1px solid var(--border);
@@ -160,7 +160,9 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding-bottom: 16px;
+  /* Room for the focus ring, which the scroll box would clip. */
+  margin-inline: -6px;
+  padding: 0 6px 16px;
 }
 .docs-section + .docs-section { margin-top: 12px; }
 .docs-section > summary {
@@ -237,7 +239,7 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   min-height: 44px;
   padding: 0 16px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--size-eyebrow);
   color: var(--fg);
 }
 .docs-main > details > :not(summary) { margin: 0 16px; }
@@ -251,6 +253,8 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   max-height: calc(100vh - var(--docs-top) - 48px);
   overflow-y: auto;
   scrollbar-width: thin;
+  margin-inline: -6px;
+  padding-inline: 6px;
   font-family: var(--font-mono);
   font-size: var(--size-caption);
 }
@@ -277,8 +281,10 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 .docs-main .prose li > :first-child { margin-top: 0; }
 .docs-main .prose li > * + * { margin-top: .6em; }
 .docs-main .prose li > p { margin-bottom: 0; }
-/* Tables scroll inside themselves rather than widen the page. */
-.docs-main .prose table { display: block; max-width: 100%; overflow-x: auto; }
+/* Tables scroll inside their wrapper (lib/docs-render.js) rather than
+   widen the page. */
+.docs-main .prose .docs-table { overflow-x: auto; }
+.docs-main .prose .docs-table table { display: table; width: 100%; }
 .docs-main .prose td code { white-space: nowrap; }
 .docs-main .prose img { max-width: 100%; height: auto; }
 /* App screenshots: a <picture> whose dark source follows the site theme. */
@@ -356,7 +362,7 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   background: var(--surface);
   color: var(--fg-muted);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--size-eyebrow);
   font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -464,7 +470,7 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 .docs-card:is(:hover, :focus-within) { border-color: var(--border-strong); }
 .docs-card h2 {
   margin: 0 0 8px;
-  font-size: 18px;
+  font-size: var(--size-lead);
   line-height: var(--leading-card);
   text-wrap: balance;
 }
@@ -500,18 +506,31 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .docs-bar *, .docs-sidebar *, .docs-main *, .docs-onpage *, .docs-home * { transition: none !important; }
+  :is(.docs-bar, .docs-sidebar, .docs-main, .docs-onpage, .docs-home) :is(*, *::before, *::after) { transition: none !important; }
   .docs-figure.will-reveal:not(.is-revealed) { opacity: 1; transform: none; }
 }
 
 /* RESPONSIVE: under 1100px "On this page" leaves its column for a <details>
    on top; under 760px the section tree does the same. */
+/* Just above the breakpoint the three columns tighten, so the prose keeps
+   its width. */
+@media (max-width: 1320px) {
+  .docs-grid { grid-template-columns: 13rem minmax(0, 70ch) 12rem; column-gap: 32px; }
+}
 @media (max-width: 1100px) {
-  .docs-grid { grid-template-columns: 16rem minmax(0, 70ch); justify-content: start; }
+  .docs-grid { grid-template-columns: 13rem minmax(0, 70ch); column-gap: 32px; justify-content: start; }
   .docs-onpage { display: none; }
   .docs-onpage-top { display: block; }
   .docs-home { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
   .docs-home-figure { position: static; max-width: 36rem; }
+}
+/* Between the phone and the two-column layout, a narrower gutter keeps the
+   prose column readable. */
+@media (max-width: 900px) {
+  body:has(.docs-bar) .blog-wrap { padding-inline: 24px; }
+}
+@media (max-width: 720px) {
+  body:has(.docs-bar) .blog-wrap { padding-inline: var(--gutter-mobile); }
 }
 @media (max-width: 760px) {
   .docs-grid { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
