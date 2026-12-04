@@ -188,3 +188,19 @@ test("the sidebar and on-this-page list, written twice, repeat no id", async () 
     assert.deepEqual(dupes, []);
   }
 });
+
+test("a figure comment renders its figure, in the page's language, revealed by docs.js", async () => {
+  const f = await site();
+  const en = /<figure class="docs-figure">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
+  const fr = /<figure class="docs-figure">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
+  assert.match(en, /<svg class="diagram docs-anim"[^>]*aria-labelledby="sync-cycle-title sync-cycle-desc"/);
+  assert.match(en, /<title id="sync-cycle-title">One sync with the relays<\/title>/);
+  assert.match(fr, /<title id="sync-cycle-title">Une synchronisation avec les relais<\/title>/);
+  assert.doesNotMatch(f["en/docs/cli/sync"], /<!--\s*figure/);
+});
+
+test("the docs home shows the route figure where docs.js reveals figures", async () => {
+  const f = await site();
+  assert.match(f["en/docs"], /class="docs-home-figure docs-figure">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);
+  assert.match(f["fr/docs"], /<title id="docs-route-title">Le trajet d’un message dans la documentation<\/title>/);
+});

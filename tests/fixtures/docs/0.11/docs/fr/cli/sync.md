@@ -7,6 +7,8 @@ description: Récupérer les nouveaux messages du réseau.
 
 La commande sync récupère les nouveaux messages.
 
+<!-- figure: sync-cycle -->
+
 > [!NOTE]
 > La synchronisation interroge chaque relais de votre liste, l’un après l’autre.
 

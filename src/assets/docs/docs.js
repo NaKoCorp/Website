@@ -131,6 +131,8 @@
 
   // Figures below the fold settle in once as they enter the viewport; any
   // other (already on screen, reduced motion, no observer) is revealed now.
+  // ("is-pending", not blog.js's "will-reveal": blog.css hides a
+  // .prose .will-reveal until it gets blog.js's "in".)
   var figures = document.querySelectorAll(".docs-figure");
   if (figures.length) {
     if (reduce || !("IntersectionObserver" in window)) {
@@ -142,7 +144,7 @@
         });
       }, { rootMargin: "0px 0px -10% 0px" });
       each(figures, function (f) {
-        if (f.getBoundingClientRect().top > window.innerHeight) { f.classList.add("will-reveal"); reveal.observe(f); }
+        if (f.getBoundingClientRect().top > window.innerHeight) { f.classList.add("is-pending"); reveal.observe(f); }
         else f.classList.add("is-revealed");
       });
     }

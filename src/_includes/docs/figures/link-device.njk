@@ -1,0 +1,86 @@
+{#- cli/devices and app/devices: linking a new device. The admin device
+    (it holds the root key) and the new device trade an offer, a request
+    and the acceptance, then the new device finishes. Each arrow names what
+    travels in the command line (files) and in the app (codes, then a link
+    file). They go by hand, not over the network: neutral arrows, no
+    transport colour. Animated (docs.css, .docs-anim): the four steps in
+    order, each with its file. ids are prefixed with the figure name. No
+    blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Linking a new device",
+    desc: "1. The admin device, which holds the root key, writes an offer: offer.bin in the command line, a code in the app. It is valid for 10 minutes and can be used once. 2. The new device answers with a request: request.bin, or a code of its own. 3. The admin device accepts and writes the link bundle and, if you want it, the encrypted history: bundle.bin and history.bin, or a .barkinglink file in the app. 4. The new device finishes the link: it now has your contacts and, with the history, your messages. One identity can have up to eight devices.",
+    admin: "admin device",
+    admin2: "holds the root key",
+    fresh: "new device",
+    fresh2: "no identity yet",
+    offer: "offer",
+    request: "request",
+    accept: "accept",
+    finish: "finish",
+    finish2: "contacts, messages",
+    f1: "offer.bin · app: code",
+    f1b: "10 minutes, used once",
+    f2: "request.bin · app: code",
+    f3: "bundle.bin + history.bin",
+    f3b: "app: .barkinglink file",
+    note: "up to 8 devices · delete the link files afterwards"
+  },
+  fr: {
+    title: "Lier un nouvel appareil",
+    desc: "1. L’appareil administrateur, qui détient la clé racine, écrit une offre : offer.bin en ligne de commande, un code dans l’app. Elle est valable 10 minutes et ne sert qu’une fois. 2. Le nouvel appareil répond par une demande : request.bin, ou son propre code. 3. L’appareil administrateur accepte et écrit le lot de liaison et, si vous le voulez, l’historique chiffré : bundle.bin et history.bin, ou un fichier .barkinglink dans l’app. 4. Le nouvel appareil finalise la liaison : il a désormais vos contacts et, avec l’historique, vos messages. Une identité peut compter jusqu’à huit appareils.",
+    admin: "appareil admin",
+    admin2: "détient la clé racine",
+    fresh: "nouvel appareil",
+    fresh2: "pas encore d’identité",
+    offer: "offre",
+    request: "demande",
+    accept: "acceptation",
+    finish: "finalisation",
+    finish2: "contacts, messages",
+    f1: "offer.bin · app : code",
+    f1b: "10 minutes, une seule fois",
+    f2: "request.bin · app : code",
+    f3: "bundle.bin + history.bin",
+    f3b: "app : fichier .barkinglink",
+    note: "jusqu’à 8 appareils · effacez ensuite les fichiers de liaison"
+  }
+}[lang] -%}
+<svg class="diagram docs-anim" viewBox="0 0 720 324" role="img" aria-labelledby="link-device-title link-device-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="link-device-title">{{ t.title }}</title>
+<desc id="link-device-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="link-device-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="32" y="42" font-weight="600" fill="currentColor">{{ t.admin }}</text>
+<text x="32" y="60" font-size="11" fill="var(--fg-soft)">{{ t.admin2 }}</text>
+<rect x="520" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="536" y="42" font-weight="600" fill="currentColor">{{ t.fresh }}</text>
+<text x="536" y="60" font-size="11" fill="var(--fg-soft)">{{ t.fresh2 }}</text>
+{%- for s in [
+  { i: 1, y: 96, left: true, chip: t.offer, a: t.f1, b: t.f1b, d: ".2s" },
+  { i: 2, y: 156, left: false, chip: t.request, a: t.f2, b: "", d: "1.1s" },
+  { i: 3, y: 216, left: true, chip: t.accept, a: t.f3, b: t.f3b, d: "2s" }
+] %}
+{%- set cx = 32 if s.left else 536 %}
+<g class="a-in" style="--d:{{ s.d }}">
+<rect x="{{ cx }}" y="{{ s.y - 16 }}" width="152" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="{{ cx + 14 }}" y="{{ s.y + 4 }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.chip }}</text>
+<path d="{{ 'M200 ' ~ s.y ~ 'H514' if s.left else 'M520 ' ~ s.y ~ 'H206' }}" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#link-device-arrow)"/>
+<text x="360" y="{{ s.y - 9 }}" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ s.a }}</text>
+{%- if s.b %}
+<text x="360" y="{{ s.y + 19 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s.b }}</text>
+{%- endif %}
+</g>
+<g class="a-tok" opacity="0" style="--d:{{ s.d }};--t:1s;--x:{{ -270 if s.left else 270 }}px">
+<path d="{{ 'M478 ' if s.left else 'M208 ' }}{{ s.y - 8 }}h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+</g>
+{%- endfor %}
+<g class="a-in" style="--d:2.9s">
+<rect x="536" y="232" width="152" height="40" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="550" y="249" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">4</tspan> {{ t.finish }}</text>
+<text x="550" y="264" font-size="11" fill="var(--fg-soft)">{{ t.finish2 }}</text>
+</g>
+<text x="360" y="310" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.note }}</text>
+</svg>

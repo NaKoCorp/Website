@@ -7,6 +7,8 @@ description: Fetch new messages from the network.
 
 The sync command pulls new messages.
 
+<!-- figure: sync-cycle -->
+
 > [!NOTE]
 > Sync reads from every relay in your node list, one after the other.
 

@@ -1,0 +1,116 @@
+{#- start/concepts: the ideas of Barking and how they hold together. Your
+    identity signs your devices and is shared as a contact card; a device
+    seals a packet addressed to a mailbox, which waits on relay nodes; a
+    contact's card gives the introduction mailbox where a first message (the
+    invitation) goes; sync deposits, fetches and sends receipts between
+    your devices and the relays (internet transport colour: it carries the
+    packets). Still. ids are prefixed with the figure name. No blank line
+    (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The concepts of Barking and their links",
+    desc: "Your identity is an Ed25519 root key, derived from 24 words. It signs the certificate of each of your devices, up to 8, and you share it as a contact card that starts with barking1: and holds no secret. A device seals each message into a packet of 245 bytes, 1 KiB or 16 KiB that expires after 7 days. The packet is addressed to a mailbox, a 16-byte identifier that changes every day; a first message goes to the introduction mailbox that a contact computes from your card. Packets wait on relay nodes (barking-node, S/Kademlia). Sync deposits and fetches packets between your devices and the relays, and sends the delivery receipts.",
+    identity: "identity",
+    identity1: "Ed25519 root key",
+    identity2: "from 24 words",
+    signs: "signs",
+    devices: "your devices",
+    devices1: "up to 8, own keys",
+    devices2: "certified by the root",
+    shared: "shared as",
+    card: "contact card",
+    card1: "barking1:…",
+    card2: "public keys, no secret",
+    seal: "seals",
+    packet: "packet",
+    packet1: "245 B · 1 KiB · 16 KiB",
+    packet2: "expires after 7 days",
+    to1: "addressed",
+    to2: "to",
+    mailbox: "mailbox",
+    mailbox1: "16 bytes",
+    mailbox2: "changes every day",
+    first1: "first message:",
+    first2: "introduction mailbox",
+    waits: "waits on",
+    relays: "relay nodes",
+    relays1: "barking-node · S/Kademlia",
+    relays2: "keep packets until fetched",
+    sync: "sync: deposit, fetch, receipts"
+  },
+  fr: {
+    title: "Les notions de Barking et leurs liens",
+    desc: "Votre identité est une clé racine Ed25519, tirée de 24 mots. Elle signe le certificat de chacun de vos appareils, jusqu’à 8, et vous la partagez sous forme de carte de contact, qui commence par barking1: et ne contient aucun secret. Un appareil scelle chaque message dans un paquet de 245 octets, 1 Kio ou 16 Kio, qui expire au bout de 7 jours. Le paquet est adressé à une boîte aux lettres, un identifiant de 16 octets qui change chaque jour ; un premier message va dans la boîte d’introduction qu’un contact calcule à partir de votre carte. Les paquets attendent sur des nœuds relais (barking-node, S/Kademlia). La synchronisation dépose et relève les paquets entre vos appareils et les relais, et envoie les accusés de réception.",
+    identity: "identité",
+    identity1: "clé racine Ed25519",
+    identity2: "tirée de 24 mots",
+    signs: "signe",
+    devices: "vos appareils",
+    devices1: "jusqu’à 8, leurs clés",
+    devices2: "certifiés par la racine",
+    shared: "partagée",
+    card: "carte de contact",
+    card1: "barking1:…",
+    card2: "clés publiques, aucun secret",
+    seal: "scelle",
+    packet: "paquet",
+    packet1: "245 o · 1 Kio · 16 Kio",
+    packet2: "expire au bout de 7 j",
+    to1: "adressé",
+    to2: "à",
+    mailbox: "boîte aux lettres",
+    mailbox1: "16 octets",
+    mailbox2: "change chaque jour",
+    first1: "premier message :",
+    first2: "boîte d’introduction",
+    waits: "attend sur",
+    relays: "nœuds relais",
+    relays1: "barking-node · S/Kademlia",
+    relays2: "gardent jusqu’à la relève",
+    sync: "synchronisation : dépôt, relève, accusés"
+  }
+}[lang] -%}
+<svg class="diagram" viewBox="0 0 720 360" role="img" aria-labelledby="concepts-map-title concepts-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="concepts-map-title">{{ t.title }}</title>
+<desc id="concepts-map-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="concepts-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="concepts-map-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+</defs>
+{%- for b in [
+  { x: 16, y: 24, w: 208, title: t.identity, l1: t.identity1, l2: t.identity2, accent: true },
+  { x: 16, y: 164, w: 208, title: t.devices, l1: t.devices1, l2: t.devices2 },
+  { x: 296, y: 24, w: 216, title: t.card, l1: t.card1, l2: t.card2 },
+  { x: 296, y: 164, w: 184, title: t.packet, l1: t.packet1, l2: t.packet2 },
+  { x: 552, y: 164, w: 152, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 }
+] %}
+<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else 'currentColor' }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<text x="{{ b.x + 16 }}" y="{{ b.y + 26 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
+<text x="{{ b.x + 16 }}" y="{{ b.y + 46 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
+<text x="{{ b.x + 16 }}" y="{{ b.y + 63 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>
+{%- endfor %}
+<rect x="440" y="276" width="264" height="68" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="456" y="300" font-weight="600" fill="currentColor">{{ t.relays }}</text>
+<text x="456" y="319" font-size="11" fill="var(--fg-muted)">{{ t.relays1 }}</text>
+<text x="456" y="335" font-size="11" fill="var(--fg-soft)">{{ t.relays2 }}</text>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#concepts-map-arrow)">
+<path d="M120 100V158"/>
+<path d="M224 62H290"/>
+<path d="M224 202H290"/>
+<path d="M480 202H546"/>
+<path d="M628 240V270"/>
+<path d="M512 62H604Q628 62 628 86V158" stroke-dasharray="5 5"/>
+</g>
+<g font-size="11" fill="var(--fg-soft)">
+<text x="128" y="134">{{ t.signs }}</text>
+<text x="257" y="54" text-anchor="middle">{{ t.shared }}</text>
+<text x="257" y="194" text-anchor="middle">{{ t.seal }}</text>
+<text x="513" y="180" text-anchor="middle">{{ t.to1 }}</text>
+<text x="513" y="194" text-anchor="middle">{{ t.to2 }}</text>
+<text x="620" y="120" text-anchor="end">{{ t.first1 }}</text>
+<text x="620" y="136" text-anchor="end">{{ t.first2 }}</text>
+<text x="636" y="260">{{ t.waits }}</text>
+</g>
+<path d="M120 240V310H434" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-start="url(#concepts-map-net)" marker-end="url(#concepts-map-net)"/>
+<text x="136" y="302" font-size="11" fill="var(--transport-net)">{{ t.sync }}</text>
+</svg>

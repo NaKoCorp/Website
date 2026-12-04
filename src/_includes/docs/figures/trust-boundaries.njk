@@ -1,0 +1,107 @@
+{#- security/index: the four boundaries of the threat model. Your devices
+    hold the keys and the messages in the clear; around them, the relays
+    (sealed packets), the push path through Apple (only wakes iPhones) and
+    the release pipeline (the binaries you run), each with what it sees.
+    Packets: internet transport colour; the wake-up token: dashed neutral;
+    binaries: neutral. Still. ids are prefixed with the figure name. No
+    blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The four trust boundaries of Barking",
+    desc: "Your devices hold the keys and are the only place where messages exist in the clear, in an encrypted SQLCipher database; a compromised device is out of scope. Relays hold sealed packets: they see client IP addresses, the cleartext header of each packet and which mailboxes are asked for, and can link the address that deposits a packet to the one that fetches it, but cannot read or forge the content. The push path only wakes iPhones: the push relay sees the device's push token and when it is woken, Apple sees that the phone is woken and when, and the notification carries no message content. The release pipeline builds the binaries you run: GitHub's release workflow builds and attests them, GitHub is the root of trust of the checksums, and the reproducible build is the counter-check.",
+    devices: "your devices",
+    devices2: "hold the keys",
+    d1: "messages in the clear",
+    d2: "SQLCipher database",
+    d3: "compromised device:",
+    d4: "out of scope",
+    relays: "relays",
+    relays2: "hold sealed packets",
+    r1: "sees: client IP addresses",
+    r2: "sees: the cleartext header, mailboxes asked",
+    r3: "can link depositing and fetching addresses",
+    r4: "cannot read or forge the content",
+    push: "push path (iPhone)",
+    push2: "only wakes iPhones",
+    p1: "push relay: the device's push token, when",
+    p2: "Apple: that the phone is woken, and when",
+    p3: "no message content in the notification",
+    release: "release pipeline",
+    release2: "the binaries you run",
+    b1: "GitHub's release workflow builds, attests",
+    b2: "GitHub: root of trust of the checksums",
+    b3: "counter-check: the reproducible build",
+    legendPackets: "sealed packets",
+    legendToken: "sealed push token",
+    legendBinaries: "binaries"
+  },
+  fr: {
+    title: "Les quatre frontières de confiance de Barking",
+    desc: "Vos appareils détiennent les clés et sont le seul endroit où les messages existent en clair, dans une base SQLCipher chiffrée ; un appareil compromis sort du périmètre. Les relais détiennent des paquets scellés : ils voient l’adresse IP des clients, l’en-tête en clair de chaque paquet et les boîtes aux lettres demandées, et peuvent relier l’adresse qui dépose un paquet à celle qui le relève, mais ne peuvent ni lire ni falsifier le contenu. Le chemin des notifications ne sert qu’à réveiller les iPhone : le relais de push voit le jeton de notification de l’appareil et quand il est réveillé, Apple voit que le téléphone est réveillé et quand, et la notification ne contient rien du message. La chaîne de release produit les binaires que vous lancez : le workflow de release sur GitHub les produit et les atteste, GitHub est la racine de confiance des sommes de contrôle, et la compilation reproductible sert de contre-vérification.",
+    devices: "vos appareils",
+    devices2: "détiennent les clés",
+    d1: "messages en clair",
+    d2: "base SQLCipher",
+    d3: "appareil compromis :",
+    d4: "hors périmètre",
+    relays: "relais",
+    relays2: "paquets scellés",
+    r1: "voit : l’adresse IP des clients",
+    r2: "voit : l’en-tête en clair, les boîtes demandées",
+    r3: "relie l’adresse qui dépose à celle qui relève",
+    r4: "ne peut ni lire ni falsifier le contenu",
+    push: "notifications (iPhone)",
+    push2: "réveillent seulement",
+    p1: "relais de push : le jeton de l’appareil, quand",
+    p2: "Apple : que le téléphone est réveillé, quand",
+    p3: "aucun contenu de message dans la notification",
+    release: "chaîne de release",
+    release2: "les binaires lancés",
+    b1: "le workflow GitHub produit et atteste",
+    b2: "GitHub : racine de confiance des sommes",
+    b3: "contre-vérification : la compilation reproductible",
+    legendPackets: "paquets scellés",
+    legendToken: "jeton de notification scellé",
+    legendBinaries: "binaires"
+  }
+}[lang] -%}
+<svg class="diagram" viewBox="0 0 720 428" role="img" aria-labelledby="trust-boundaries-title trust-boundaries-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="trust-boundaries-title">{{ t.title }}</title>
+<desc id="trust-boundaries-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="trust-boundaries-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="trust-boundaries-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="116" width="216" height="180" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="32" y="144" font-size="13" font-weight="600" fill="currentColor">{{ t.devices }}</text>
+<text x="32" y="162" font-size="11" fill="var(--fg-soft)">{{ t.devices2 }}</text>
+<text x="32" y="192" font-size="11" fill="currentColor">{{ t.d1 }}</text>
+<text x="32" y="210" font-size="11" fill="currentColor">{{ t.d2 }}</text>
+<text x="32" y="250" font-size="11" fill="var(--fg-soft)">{{ t.d3 }}</text>
+<text x="32" y="266" font-size="11" fill="var(--fg-soft)">{{ t.d4 }}</text>
+{%- for p in [
+  { y: 16, title: t.relays, role: t.relays2, lines: [t.r1, t.r2, t.r3], last: t.r4 },
+  { y: 152, title: t.push, role: t.push2, lines: [t.p1, t.p2], last: t.p3 },
+  { y: 288, title: t.release, role: t.release2, lines: [t.b1, t.b2], last: t.b3 }
+] %}
+<rect x="336" y="{{ p.y }}" width="368" height="124" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="352" y="{{ p.y + 26 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
+<text x="688" y="{{ p.y + 26 }}" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ p.role }}</text>
+<path d="M352 {{ p.y + 38 }}H688" stroke="var(--border)" stroke-width="1"/>
+{%- for line in p.lines %}
+<text x="352" y="{{ p.y + 58 + loop.index0 * 18 }}" font-size="11" fill="currentColor">{{ line }}</text>
+{%- endfor %}
+<text x="352" y="{{ p.y + 58 + (p.lines | length) * 18 }}" font-size="11" fill="var(--fg-soft)">{{ p.last }}</text>
+{%- endfor %}
+<path d="M232 160C284 160 284 78 330 78" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#trust-boundaries-net)"/>
+<path d="M232 214H330" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
+<path d="M336 350C284 350 284 268 238 268" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
+<g font-size="11" fill="var(--fg-soft)">
+<path d="M16 332H48" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="336">{{ t.legendPackets }}</text>
+<path d="M16 356H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+<text x="56" y="360">{{ t.legendToken }}</text>
+<path d="M16 380H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round"/>
+<text x="56" y="384">{{ t.legendBinaries }}</text>
+</g>
+</svg>

@@ -1,0 +1,71 @@
+{#- server/network, "How packets are copied": the 5 nodes whose identifiers
+    are closest to a mailbox key are responsible for it. A client deposits
+    each packet on 3 of them; the responsible nodes then copy to one another
+    what the others are missing, in an hourly pass. Deposits solid, copies
+    dashed, both in the internet transport colour (they carry the packet).
+    Animated (docs.css, .docs-anim): the deposits, then the copies, each
+    node holding the packet once it lands. ids are prefixed with the figure
+    name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "How a packet is copied between responsible nodes",
+    desc: "For each mailbox, the 5 nodes whose identifiers are closest to the mailbox key are responsible for it. 1. A client deposits the packet on 3 of them. 2. The responsible nodes then copy to one another what the others are missing, in a full pass every hour, until all 5 hold the packet. A node sends at most 512 MiB of copies per hour by default.",
+    client: "client",
+    client2: "one packet",
+    deposit: "deposit on 3",
+    node: "node",
+    copy: "copy, every hour",
+    responsible: "the 5 nodes closest to the mailbox key: responsible"
+  },
+  fr: {
+    title: "Comment un paquet est recopié entre nœuds responsables",
+    desc: "Pour chaque boîte aux lettres, les 5 nœuds dont l’identifiant est le plus proche de la clé de la boîte en sont responsables. 1. Un client dépose le paquet sur 3 d’entre eux. 2. Les nœuds responsables se recopient ensuite ce qui manque aux autres, dans une passe complète toutes les heures, jusqu’à ce que les 5 détiennent le paquet. Un nœud envoie au plus 512 Mio de copies par heure par défaut.",
+    client: "client",
+    client2: "un paquet",
+    deposit: "dépôt sur 3",
+    node: "nœud",
+    copy: "copie, chaque heure",
+    responsible: "les 5 nœuds les plus proches de la clé de la boîte : responsables"
+  }
+}[lang] -%}
+<svg class="diagram docs-anim" viewBox="0 0 720 332" role="img" aria-labelledby="dht-replication-title dht-replication-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="dht-replication-title">{{ t.title }}</title>
+<desc id="dht-replication-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="dht-replication-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+</defs>
+<rect x="16" y="24" width="152" height="64" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="50" font-weight="600" fill="currentColor">{{ t.client }}</text>
+<rect x="32" y="62" width="14" height="10" rx="2" fill="var(--accent)"/>
+<text x="54" y="71" font-size="11" fill="var(--fg-soft)">{{ t.client2 }}</text>
+<text x="16" y="114" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.deposit }}</text>
+{%- for n in [1, 2, 3, 4, 5] %}
+{%- set x = 96 + n * 104 %}
+<rect x="{{ x }}" y="150" width="88" height="52" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="{{ 2 if n <= 3 else 1.5 }}"/>
+<text x="{{ x + 44 }}" y="172" text-anchor="middle" fill="currentColor">{{ t.node }}</text>
+<rect class="a-in" x="{{ x + 37 }}" y="182" width="14" height="10" rx="2" fill="var(--accent)" style="--d:{{ '1.3s' if n <= 3 else '2.9s' }}"/>
+{%- endfor %}
+<g fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#dht-replication-net)">
+<path d="M168 44C244 44 244 90 244 144"/>
+<path d="M168 56C348 56 348 96 348 144"/>
+<path d="M168 68C452 68 452 100 452 144"/>
+</g>
+<g class="a-in" style="--d:1.7s">
+<g fill="none" stroke="var(--transport-net)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" marker-end="url(#dht-replication-net)">
+<path d="M452 202C464 250 544 250 556 208"/>
+<path d="M348 202C372 290 636 290 660 208"/>
+</g>
+<text x="216" y="262" font-size="11" fill="var(--transport-net)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.copy }}</text>
+</g>
+{%- for k in [
+  { x: 237, d: ".3s", dx: -87, mx: 0, my: -116 },
+  { x: 341, d: ".4s", dx: -191, mx: 0, my: -114 },
+  { x: 445, d: ".5s", dx: -295, mx: 0, my: -112 }
+] %}
+<rect class="a-tok" x="{{ k.x }}" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:{{ k.d }};--t:1s;--x:{{ k.dx }}px;--y:-120px;--mx:{{ k.mx }}px;--my:{{ k.my }}px"/>
+{%- endfor %}
+<rect class="a-tok" x="549" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1.9s;--t:1s;--x:-104px;--mx:-52px;--my:58px"/>
+<rect class="a-tok" x="653" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1.9s;--t:1.1s;--x:-312px;--mx:-156px;--my:82px"/>
+<path d="M200 290V298H704V290" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="452" y="318" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.responsible }}</text>
+</svg>

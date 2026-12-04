@@ -1,0 +1,87 @@
+{#- contribute/index: the nine crates of the workspace and their
+    dependencies, split as the page splits them: on the device, on the
+    network, between the two. An arrow points to a crate it depends on; a
+    dependency reached through another arrow is not drawn again (the page's
+    table lists them all, and so does the description below). Still. ids are
+    prefixed with the figure name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The Barking crates and their dependencies",
+    desc: "On the device: barking-cli and barking-ffi depend on barking-net (and on barking-core and barking-proto; barking-cli also on barking-dht); barking-net depends on barking-core, barking-dht, barking-packet and barking-proto; barking-core depends on barking-packet only and never touches the network. On the network: barking-node depends on barking-dht, barking-packet and barking-proto; barking-dht on barking-packet and barking-proto; barking-push on barking-proto only. Nodes do not depend on the core. Between the two: barking-proto depends on barking-packet, which depends on nothing.",
+    device: "on the device",
+    network: "on the network",
+    between: "between the two",
+    cli: "barking command",
+    ffi: "UniFFI bindings",
+    net: "network, sync",
+    core: "crypto, storage",
+    node: "relay node",
+    push: "push relay",
+    dht: "S/Kademlia",
+    proto: "client ↔ node",
+    packet: "the packet",
+    legend: "depends on (indirect ones not drawn)"
+  },
+  fr: {
+    title: "Les crates de Barking et leurs dépendances",
+    desc: "Sur l’appareil : barking-cli et barking-ffi dépendent de barking-net (et de barking-core et barking-proto ; barking-cli aussi de barking-dht) ; barking-net dépend de barking-core, barking-dht, barking-packet et barking-proto ; barking-core dépend seulement de barking-packet et ne touche jamais au réseau. Sur le réseau : barking-node dépend de barking-dht, barking-packet et barking-proto ; barking-dht de barking-packet et barking-proto ; barking-push seulement de barking-proto. Les nœuds ne dépendent pas du cœur. Entre les deux : barking-proto dépend de barking-packet, qui ne dépend de rien.",
+    device: "sur l’appareil",
+    network: "sur le réseau",
+    between: "entre les deux",
+    cli: "commande barking",
+    ffi: "liaisons UniFFI",
+    net: "réseau, synchro",
+    core: "crypto, stockage",
+    node: "nœud relais",
+    push: "relais de push",
+    dht: "S/Kademlia",
+    proto: "client ↔ nœud",
+    packet: "le paquet",
+    legend: "dépend de (dépendances indirectes omises)"
+  }
+}[lang] -%}
+<svg class="diagram" viewBox="0 0 720 464" role="img" aria-labelledby="crates-map-title crates-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="crates-map-title">{{ t.title }}</title>
+<desc id="crates-map-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="crates-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<g fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 5">
+<rect x="16" y="16" width="328" height="284" rx="16"/>
+<rect x="376" y="16" width="328" height="284" rx="16"/>
+<rect x="16" y="316" width="688" height="108" rx="16"/>
+</g>
+<g font-size="11" fill="var(--fg-soft)">
+<text x="32" y="40">{{ t.device }}</text>
+<text x="392" y="40">{{ t.network }}</text>
+<text x="32" y="340">{{ t.between }}</text>
+</g>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#crates-map-arrow)">
+<path d="M106 108L150 140"/>
+<path d="M258 108L214 140"/>
+<path d="M182 196V222"/>
+<path d="M248 170H394"/>
+<path d="M466 108V138"/>
+<path d="M200 280L244 346"/>
+<path d="M466 196V346"/>
+<path d="M618 108V378H538"/>
+<path d="M400 378H330"/>
+</g>
+{%- for c in [
+  { x: 40, y: 56, name: "barking-cli", sub: t.cli },
+  { x: 192, y: 56, name: "barking-ffi", sub: t.ffi },
+  { x: 116, y: 144, name: "barking-net", sub: t.net },
+  { x: 116, y: 228, name: "barking-core", sub: t.core, accent: true },
+  { x: 400, y: 56, name: "barking-node", sub: t.node },
+  { x: 552, y: 56, name: "barking-push", sub: t.push },
+  { x: 400, y: 144, name: "barking-dht", sub: t.dht },
+  { x: 400, y: 352, name: "barking-proto", sub: t.proto },
+  { x: 192, y: 352, name: "barking-packet", sub: t.packet, accent: true }
+] %}
+<rect x="{{ c.x }}" y="{{ c.y }}" width="132" height="52" rx="10" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if c.accent else 'currentColor' }}" stroke-width="{{ 2 if c.accent else 1.2 }}"/>
+<text x="{{ c.x + 66 }}" y="{{ c.y + 22 }}" text-anchor="middle" font-weight="600" fill="currentColor">{{ c.name }}</text>
+<text x="{{ c.x + 66 }}" y="{{ c.y + 40 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ c.sub }}</text>
+{%- endfor %}
+<path d="M16 448H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#crates-map-arrow)"/>
+<text x="56" y="452" font-size="11" fill="var(--fg-soft)">{{ t.legend }}</text>
+</svg>

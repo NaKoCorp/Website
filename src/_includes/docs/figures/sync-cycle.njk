@@ -1,0 +1,90 @@
+{#- cli/messages: one `barking sync`. On the left the client: `send` puts
+    packets in the send queue, received packets are processed on the way.
+    On the right the relays responsible for each mailbox. In the middle the
+    four moves of a sync, in their order (cli/messages.md): fetch the
+    conversation mailboxes, deposit the send queue (receipts first), fetch
+    the introduction mailboxes, deposit the receipts of what arrived. The
+    four arrows carry packets: internet transport colour. Animated
+    (docs.css, .docs-anim): each move settles in with its packet. ids are
+    prefixed with the figure name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "One sync with the relays",
+    desc: "barking send seals a message and puts its packets in the send queue. A sync then makes four moves, in this order: 1. it fetches the conversation mailboxes, each daily mailbox from 8 days back to the next day; 2. it deposits the send queue on the relays responsible for each mailbox, receipts first; 3. it fetches the introduction mailboxes, where first messages arrive; 4. it deposits the receipts of what arrived in the meantime. Received packets are processed on the way. Progress is saved after each answer, and a sync stops after 3 minutes at most.",
+    client: "your client",
+    queue: "send queue",
+    processed: "received packets",
+    processed2: "processed on the way",
+    relays: "responsible relays",
+    conv: "conversation mailboxes",
+    conv2: "8 days back to next day",
+    intro: "introduction mailboxes",
+    intro2: "first messages",
+    s1: "fetch conversations",
+    s2: "deposit, receipts first",
+    s3: "fetch introductions",
+    s4: "deposit new receipts",
+    note: "progress saved after each answer · 3 minutes at most"
+  },
+  fr: {
+    title: "Une synchronisation avec les relais",
+    desc: "barking send scelle un message et place ses paquets dans la file d’envoi. Une synchronisation fait ensuite quatre mouvements, dans cet ordre : 1. elle relève les boîtes des conversations, chaque boîte quotidienne de 8 jours en arrière jusqu’au lendemain ; 2. elle dépose la file d’envoi sur les relais responsables de chaque boîte, les accusés de réception d’abord ; 3. elle relève les boîtes d’introduction, où arrivent les premiers messages ; 4. elle dépose les accusés de ce qui vient d’arriver. Les paquets reçus sont traités au fil de l’eau. L’avancement est enregistré après chaque réponse, et une synchronisation dure 3 minutes au plus.",
+    client: "votre client",
+    queue: "file d’envoi",
+    processed: "paquets reçus",
+    processed2: "traités au fil de l’eau",
+    relays: "relais responsables",
+    conv: "boîtes des conversations",
+    conv2: "de J−8 au lendemain",
+    intro: "boîtes d’introduction",
+    intro2: "premiers messages",
+    s1: "relève des conversations",
+    s2: "dépôt, accusés d’abord",
+    s3: "relève des introductions",
+    s4: "dépôt des nouveaux accusés",
+    note: "avancement enregistré à chaque réponse · 3 minutes au plus"
+  }
+}[lang] -%}
+<svg class="diagram docs-anim" viewBox="0 0 720 332" role="img" aria-labelledby="sync-cycle-title sync-cycle-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="sync-cycle-title">{{ t.title }}</title>
+<desc id="sync-cycle-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="sync-cycle-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="sync-cycle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="16" width="224" height="272" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="42" font-weight="600" fill="currentColor">{{ t.client }}</text>
+<rect x="32" y="60" width="192" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="46" y="80" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> barking send</text>
+<path d="M128 92V114" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#sync-cycle-arrow)"/>
+<rect x="32" y="118" width="192" height="64" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="46" y="140" font-size="11" fill="var(--fg-muted)">{{ t.queue }}</text>
+{%- for x in [46, 66, 86] %}
+<rect x="{{ x }}" y="154" width="14" height="10" rx="2" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.2"/>
+{%- endfor %}
+<rect x="32" y="200" width="192" height="72" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="46" y="226" font-size="11" fill="var(--fg-muted)">{{ t.processed }}</text>
+<text x="46" y="244" font-size="11" fill="var(--fg-soft)">{{ t.processed2 }}</text>
+<rect x="480" y="16" width="224" height="272" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="496" y="42" font-weight="600" fill="currentColor">{{ t.relays }}</text>
+<rect x="496" y="56" width="192" height="80" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="510" y="82" font-size="11" fill="currentColor">{{ t.conv }}</text>
+<text x="510" y="100" font-size="11" fill="var(--fg-soft)">{{ t.conv2 }}</text>
+<rect x="496" y="176" width="192" height="60" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="510" y="200" font-size="11" fill="currentColor">{{ t.intro }}</text>
+<text x="510" y="218" font-size="11" fill="var(--fg-soft)">{{ t.intro2 }}</text>
+<text x="360" y="20" text-anchor="middle" font-size="12" fill="currentColor"><tspan fill="var(--accent)">$</tspan> barking sync</text>
+{%- for s in [
+  { i: 1, y: 76, from: 474, to: 246, label: t.s1, d: ".3s" },
+  { i: 2, y: 124, from: 246, to: 474, label: t.s2, d: "1.2s" },
+  { i: 3, y: 204, from: 474, to: 246, label: t.s3, d: "2.1s" },
+  { i: 4, y: 260, from: 246, to: 474, label: t.s4, d: "3s" }
+] %}
+<g class="a-in" style="--d:{{ s.d }}">
+<path d="M{{ s.from }} {{ s.y }}H{{ s.to }}" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#sync-cycle-net)"/>
+<text x="254" y="{{ s.y - 10 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+</g>
+<rect class="a-tok" x="{{ s.to - 20 if s.to > s.from else s.to + 6 }}" y="{{ s.y - 5 }}" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:{{ s.d }};--t:.9s;--x:{{ (s.from - s.to) + (-6 if s.to > s.from else 6) }}px"/>
+{%- endfor %}
+<text x="360" y="316" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.note }}</text>
+</svg>
