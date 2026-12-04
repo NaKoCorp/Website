@@ -268,3 +268,25 @@ test("the docs home shows the route figure where docs.js reveals figures", async
   assert.match(f["en/docs"], /<figure class="docs-home-figure docs-figure" aria-labelledby="docs-route-title">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);
   assert.match(f["fr/docs"], /<title id="docs-route-title">Le trajet d’un message dans la documentation<\/title>/);
 });
+
+test("a docs page opens with a skip link to its content, in its language", async () => {
+  const f = await site();
+  for (const [p, label] of [
+    ["en/docs/cli/sync", "Skip to content"],
+    ["fr/docs/cli", "Aller au contenu"],
+    ["en/docs", "Skip to content"],
+  ]) {
+    const html = f[p];
+    const body = html.slice(html.indexOf("<body>"));
+    // The first focusable element of the page.
+    const first = /<(a|button|input|select|textarea|summary)\b[^>]*>/.exec(body)[0];
+    assert.equal(first, '<a class="skip-link" href="#docs-content">', p);
+    assert.ok(body.includes(`<a class="skip-link" href="#docs-content">${label}</a>`), p);
+    assert.match(body, /<(article|div) class="docs-(main|home-main)" id="docs-content" tabindex="-1"/, p);
+  }
+  // A blog page has none.
+  assert.ok(!f["en/blog"].includes("skip-link"));
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  assert.match(css, /\.skip-link \{[\s\S]*?transform: translateY\(calc\(-100% - 16px\)\);/);
+  assert.match(css, /\.skip-link:focus \{ transform: none; \}/);
+});

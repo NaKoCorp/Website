@@ -5,9 +5,12 @@
     Packets: internet transport colour; the wake-up token: dashed neutral;
     binaries: neutral. Still. ids are prefixed with the figure name (-n- in
     the portrait drawing, .diagram-narrow, which docs.css shows instead
-    under 560px: the devices on top, the three boundaries under them, each
-    reached by its own line down the left edge; long lines wrap). No blank
-    line (Markdown). -#}
+    under 560px: the devices on top, the three boundaries under them; the
+    packets cross the gap between devices and relays, the token and the
+    binaries each run down their own line on the left edge, well apart. Its
+    lines are broken by hand, at clause boundaries only: `narrow` lists each
+    panel's clauses, a clause being one or two lines). No blank line
+    (Markdown). -#}
 {%- set t = {
   en: {
     title: "The four trust boundaries of Barking",
@@ -36,7 +39,12 @@
     b3: "counter-check: the reproducible build",
     legendPackets: "sealed packets",
     legendToken: "sealed push token",
-    legendBinaries: "binaries"
+    legendBinaries: "binaries",
+    narrow: {
+      relays: [["sees: client IP addresses"], ["sees: the cleartext header,", "the mailboxes asked"], ["can link depositing", "and fetching addresses"], ["cannot read or forge the content"]],
+      push: [["push relay: the device's push token", "and when it is woken"], ["Apple: that the phone is woken,", "and when"], ["no message content", "in the notification"]],
+      release: [["GitHub's release workflow", "builds and attests"], ["GitHub: root of trust", "of the checksums"], ["counter-check:", "the reproducible build"]]
+    }
   },
   fr: {
     title: "Les quatre frontières de confiance de Barking",
@@ -65,7 +73,12 @@
     b3: "contre-vérification : la compilation reproductible",
     legendPackets: "paquets scellés",
     legendToken: "jeton de notification scellé",
-    legendBinaries: "binaires"
+    legendBinaries: "binaires",
+    narrow: {
+      relays: [["voit : l’adresse IP des clients"], ["voit : l’en-tête en clair,", "les boîtes demandées"], ["relie l’adresse qui dépose", "à celle qui relève"], ["ne peut ni lire", "ni falsifier le contenu"]],
+      push: [["relais de push :", "le jeton de l’appareil, et quand"], ["Apple : que le téléphone", "est réveillé, et quand"], ["aucun contenu de message", "dans la notification"]],
+      release: [["le workflow GitHub", "produit et atteste"], ["GitHub : racine de confiance", "des sommes de contrôle"], ["contre-vérification :", "la compilation reproductible"]]
+    }
   }
 }[lang] -%}
 <svg class="diagram diagram-wide" viewBox="0 0 720 428" role="img" aria-labelledby="trust-boundaries-title trust-boundaries-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
@@ -108,33 +121,24 @@
 <text x="56" y="384">{{ t.legendBinaries }}</text>
 </g>
 </svg>
-{#- Portrait: a line longer than `max` characters wraps once, at the space
-    nearest its middle (two even lines, no word left alone). -#}
-{%- macro wrap(rows, s, max, tone) -%}
-{%- if s.length > max -%}
-{%- set mid = (s.length / 2) | round(0, "floor") -%}
-{%- set a = s.lastIndexOf(" ", mid) -%}
-{%- set b = s.indexOf(" ", mid) -%}
-{%- set i = b if (b != -1 and (a == -1 or b - mid < mid - a)) else a -%}
-{%- set _ = rows.push({ text: s.slice(0, i), tone: tone }) -%}
-{%- set _ = rows.push({ text: s.slice(i + 1), tone: tone }) -%}
-{%- else -%}
-{%- set _ = rows.push({ text: s, tone: tone }) -%}
-{%- endif -%}
-{%- endmacro -%}
+{#- Portrait: each clause on its own line, a second line indented under it;
+    the last clause of a panel in the soft tone. Panels sit right of the two
+    edge lines (x 18 and 40). -#}
 {%- set panels = [] -%}
-{%- set top = [168] -%}
+{%- set top = [192] -%}
 {%- for p in [
-  { title: t.relays, role: t.relays2, lines: [t.r1, t.r2, t.r3], last: t.r4, x: 42 },
-  { title: t.push, role: t.push2, lines: [t.p1, t.p2], last: t.p3, x: 30 },
-  { title: t.release, role: t.release2, lines: [t.b1, t.b2], last: t.b3, x: 18 }
+  { title: t.relays, role: t.relays2, clauses: t.narrow.relays },
+  { title: t.push, role: t.push2, clauses: t.narrow.push },
+  { title: t.release, role: t.release2, clauses: t.narrow.release }
 ] -%}
 {%- set rows = [] -%}
-{%- for line in p.lines %}{{ wrap(rows, line, 40, "currentColor") }}{% endfor -%}
-{{- wrap(rows, p.last, 40, "var(--fg-soft)") -}}
+{%- for clause in p.clauses -%}
+{%- set tone = "var(--fg-soft)" if loop.last else "currentColor" -%}
+{%- for line in clause %}{% set _ = rows.push({ text: line, tone: tone, indent: not loop.first }) %}{% endfor -%}
+{%- endfor -%}
 {%- set y = top[top.length - 1] -%}
 {%- set h = 92 + (rows.length - 1) * 18 -%}
-{%- set _ = panels.push({ title: p.title, role: p.role, rows: rows, x: p.x, y: y, h: h }) -%}
+{%- set _ = panels.push({ title: p.title, role: p.role, rows: rows, y: y, h: h }) -%}
 {%- set _ = top.push(y + h + 16) -%}
 {%- endfor -%}
 {%- set end = top[top.length - 1] - 16 %}
@@ -153,17 +157,17 @@
 <text x="32" y="92" font-size="11" fill="currentColor">{{ t.d2 }}</text>
 <text x="32" y="110" font-size="11" fill="var(--fg-soft)">{{ t.d3 }} {{ t.d4 }}</text>
 {%- for p in panels %}
-<rect x="52" y="{{ p.y }}" width="292" height="{{ p.h }}" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
-<text x="68" y="{{ p.y + 26 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
-<text x="68" y="{{ p.y + 44 }}" font-size="11" fill="var(--fg-soft)">{{ p.role }}</text>
-<path d="M68 {{ p.y + 56 }}H328" stroke="var(--border)" stroke-width="1"/>
+<rect x="60" y="{{ p.y }}" width="284" height="{{ p.h }}" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="76" y="{{ p.y + 26 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
+<text x="76" y="{{ p.y + 44 }}" font-size="11" fill="var(--fg-soft)">{{ p.role }}</text>
+<path d="M76 {{ p.y + 56 }}H328" stroke="var(--border)" stroke-width="1"/>
 {%- for r in p.rows %}
-<text x="68" y="{{ p.y + 76 + loop.index0 * 18 }}" font-size="11" fill="{{ r.tone }}">{{ r.text }}</text>
+<text x="{{ 90 if r.indent else 76 }}" y="{{ p.y + 76 + loop.index0 * 18 }}" font-size="11" fill="{{ r.tone }}">{{ r.text }}</text>
 {%- endfor %}
 {%- endfor %}
-<path d="M42 134V{{ panels[0].y + 22 }}H46" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#trust-boundaries-n-net)" marker-end="url(#trust-boundaries-n-net)"/>
-<path d="M30 128V{{ panels[1].y + 22 }}H46" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
-<path d="M46 {{ panels[2].y + 22 }}H18V134" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
+<path d="M188 136V{{ panels[0].y - 8 }}" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-start="url(#trust-boundaries-n-net)" marker-end="url(#trust-boundaries-n-net)"/>
+<path d="M40 128V{{ panels[1].y + 22 }}H56" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
+<path d="M60 {{ panels[2].y + 22 }}H18V131" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
 <g font-size="11" fill="var(--fg-soft)">
 <path d="M16 {{ end + 24 }}H48" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round"/>
 <text x="56" y="{{ end + 28 }}">{{ t.legendPackets }}</text>

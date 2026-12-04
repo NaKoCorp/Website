@@ -11,6 +11,8 @@ export default {
   eleventyExcludeFromCollections: true,
   styles: ["/assets/docs/docs.css"],
   scripts: ["/assets/docs/docs.js"],
+  // The skip link (layouts/base.njk) jumps past the site nav and docs bar.
+  skipTo: "docs-content",
   eleventyComputed: {
     lang: (data) => entry(data).lang,
     canonicalUrl: (data) => entry(data).canonicalUrl,

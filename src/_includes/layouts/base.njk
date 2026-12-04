@@ -80,6 +80,11 @@
 {%- endfor %}
 </head>
 <body>
+{#- A page that names `skipTo` (docs pages) opens with a link past the nav to
+    that element: the first thing a keyboard reaches. -#}
+{%- if skipTo %}
+<a class="skip-link" href="#{{ skipTo }}">{{ l.skipToContent }}</a>
+{%- endif %}
 {% include "partials/nav.njk" %}
 <main id="main">
 {{ content | safe }}

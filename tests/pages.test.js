@@ -41,10 +41,12 @@ test("the blog footer links both pages in its language", async () => {
   for (const url of ["/fr/confidentialite/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
 });
 
-test("the homepage footer links both pages and switches them to French", async () => {
+test("the homepage footer links privacy and help, and switches them to French", async () => {
   const html = await readFile("src/index.html", "utf8");
   assert.ok(html.includes('href="/en/privacy/" data-i18n="footer_privacy" data-href-fr="/fr/confidentialite/"'));
-  assert.ok(html.includes('href="/en/support/" data-i18n="footer_support" data-href-fr="/fr/support/"'));
+  // Support is the documentation's help page (the support pages redirect there).
+  assert.ok(html.includes('href="/en/docs/app/help/" data-i18n="footer_support" data-href-fr="/fr/docs/app/help/"'));
+  assert.ok(!html.includes('href="/en/support/"'));
   const js = await readFile("src/assets/js/site.js", "utf8");
   assert.ok(js.includes("footer_privacy") && js.includes("footer_support") && js.includes("data-href-fr"));
 });
