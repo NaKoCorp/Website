@@ -155,14 +155,15 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* SECTION TREE */
 .docs-sidebar {
   position: sticky;
-  top: calc(var(--docs-top) + 24px);
-  max-height: calc(100vh - var(--docs-top) - 48px);
+  top: calc(var(--docs-top) + 20px);
+  max-height: calc(100vh - var(--docs-top) - 40px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  /* Room for the focus ring, which the scroll box would clip. */
-  margin-inline: -6px;
-  padding: 0 6px 16px;
+  /* Room on every side for the focus ring, which the scroll box would
+     clip; the negative margin keeps the layout where it was. */
+  margin: -4px -6px 0;
+  padding: 4px 6px 16px;
 }
 .docs-section + .docs-section { margin-top: 12px; }
 .docs-section > summary {
@@ -249,12 +250,12 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* ON THIS PAGE: the blog's table of contents, in its own column. */
 .docs-onpage {
   position: sticky;
-  top: calc(var(--docs-top) + 24px);
-  max-height: calc(100vh - var(--docs-top) - 48px);
+  top: calc(var(--docs-top) + 20px);
+  max-height: calc(100vh - var(--docs-top) - 40px);
   overflow-y: auto;
   scrollbar-width: thin;
-  margin-inline: -6px;
-  padding-inline: 6px;
+  margin: -4px -6px;
+  padding: 4px 6px;
   font-family: var(--font-mono);
   font-size: var(--size-caption);
 }
@@ -529,6 +530,8 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 @media (max-width: 900px) {
   body:has(.docs-bar) .blog-wrap { padding-inline: 24px; }
 }
+/* Not a repeat of blog.css's 720px gutter: the 900px rule above is more
+   specific than its .blog-wrap, so phones need the 16px gutter again here. */
 @media (max-width: 720px) {
   body:has(.docs-bar) .blog-wrap { padding-inline: var(--gutter-mobile); }
 }
