@@ -88,6 +88,13 @@ test("a French page declares its language and its English twin", async () => {
   assert.match(head(html), new RegExp(`<link rel="alternate" hreflang="en" href="${SITE}/en/docs/cli/sync/">`));
   assert.match(head(html), new RegExp(`<link rel="alternate" hreflang="fr" href="${SITE}/fr/docs/cli/sync/">`));
   assert.match(html, /class="lang-switch"[\s\S]*?href="\/en\/docs\/cli\/sync\/"/);
+  // One language switch, the site nav's: none in the docs bar.
+  assert.equal((html.match(/class="lang-switch"/g) || []).length, 1);
+  const start = html.indexOf('<div class="docs-bar">');
+  assert.ok(start > 0, "docs bar");
+  const bar = html.slice(start, html.indexOf("\n</div>", start));
+  assert.match(bar, /class="docs-crumbs"/);
+  assert.doesNotMatch(bar, /lang-switch/);
   assert.match(html, /Synchronisation/);
 });
 
@@ -106,12 +113,17 @@ test("a page has its sidebar, body, on-this-page list, meta line and prev link",
   assert.match(head(html), /<script src="\/assets\/docs\/docs\.js" defer/);
 });
 
-test("the docs home shows the release, task cards and the start row", async () => {
+test("the docs home shows the release in the docs bar only, task cards and the start row", async () => {
   const f = await site();
   const html = f["en/docs"];
   assert.match(html, /\/\/ docs/);
   assert.match(html, /<h1[^>]*>Barking documentation<\/h1>/);
-  assert.match(html, /0\.11/);
+  assert.match(versionMenu(html), /0\.11/);
+  // No second release label under the H1.
+  assert.doesNotMatch(html, /docs-release/);
+  const header = /<header class="docs-head">[\s\S]*?<\/header>/.exec(html)?.[0] ?? "";
+  assert.ok(header);
+  assert.doesNotMatch(header, /0\.11/);
   assert.match(html, /class="docs-card"[\s\S]*?href="\/en\/docs\/cli\/sync\/"/);
   assert.match(html, /class="docs-more"[\s\S]*?href="\/en\/docs\/start\/"/);
   assert.match(f["en/docs/0.10"], /class="docs-old"/);
@@ -162,6 +174,10 @@ test("with a single version, the docs bar names the release instead of a menu", 
         assert.doesNotMatch(html, /class="docs-version"/, p);
         assert.match(html, /<span class="docs-version-single">Barking 0\.11\.2<\/span>/, p);
       }
+      // On the home, that is the one place the release is named.
+      const home = await readFile(join(out, "en/docs/index.html"), "utf8");
+      const body = home.slice(home.indexOf("<body"));
+      assert.equal((body.match(/Barking 0\.11\.2/g) || []).length, 1);
     });
   } finally {
     await rm(dir, { recursive: true, force: true });

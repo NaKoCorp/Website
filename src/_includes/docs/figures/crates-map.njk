@@ -3,7 +3,10 @@
     network, between the two. An arrow points to a crate it depends on; a
     dependency reached through another arrow is not drawn again (the page's
     table lists them all, and so does the description below). Still. ids are
-    prefixed with the figure name. No blank line (Markdown). -#}
+    prefixed with the figure name (-n- in the portrait drawing,
+    .diagram-narrow, which docs.css shows instead under 560px: the device
+    group on top, then between the two and the network side by side, with
+    the same nine arrows). No blank line (Markdown). -#}
 {%- set t = {
   en: {
     title: "The Barking crates and their dependencies",
@@ -40,7 +43,7 @@
     legend: "dépend de (dépendances indirectes omises)"
   }
 }[lang] -%}
-<svg class="diagram" viewBox="0 0 720 464" role="img" aria-labelledby="crates-map-title crates-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<svg class="diagram diagram-wide" viewBox="0 0 720 464" role="img" aria-labelledby="crates-map-title crates-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
 <title id="crates-map-title">{{ t.title }}</title>
 <desc id="crates-map-desc">{{ t.desc }}</desc>
 <defs>
@@ -84,4 +87,49 @@
 {%- endfor %}
 <path d="M16 448H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#crates-map-arrow)"/>
 <text x="56" y="452" font-size="11" fill="var(--fg-soft)">{{ t.legend }}</text>
+</svg>
+<svg class="diagram diagram-narrow" viewBox="0 0 360 624" role="img" aria-labelledby="crates-map-n-title crates-map-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="crates-map-n-title">{{ t.title }}</title>
+<desc id="crates-map-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="crates-map-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<g fill="none" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="4 5">
+<rect x="16" y="16" width="328" height="276" rx="16"/>
+<rect x="16" y="308" width="156" height="188" rx="16"/>
+<rect x="188" y="308" width="156" height="272" rx="16"/>
+</g>
+<g font-size="11" fill="var(--fg-soft)">
+<text x="32" y="40">{{ t.device }}</text>
+<text x="32" y="332">{{ t.between }}</text>
+<text x="328" y="332" text-anchor="end">{{ t.network }}</text>
+</g>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#crates-map-n-arrow)">
+<path d="M94 110L136 136"/>
+<path d="M266 110L224 136"/>
+<path d="M150 194L118 218"/>
+<path d="M212 194V338"/>
+<path d="M266 428V402"/>
+<path d="M146 278V338"/>
+<path d="M198 384L150 422"/>
+<path d="M200 538H94V486"/>
+<path d="M94 428V402"/>
+</g>
+{%- for c in [
+  { x: 28, y: 56, name: "barking-cli", sub: t.cli },
+  { x: 200, y: 56, name: "barking-ffi", sub: t.ffi },
+  { x: 114, y: 140, name: "barking-net", sub: t.net },
+  { x: 28, y: 224, name: "barking-core", sub: t.core, accent: true },
+  { x: 28, y: 344, name: "barking-packet", sub: t.packet, accent: true },
+  { x: 200, y: 344, name: "barking-dht", sub: t.dht },
+  { x: 28, y: 428, name: "barking-proto", sub: t.proto },
+  { x: 200, y: 428, name: "barking-node", sub: t.node },
+  { x: 200, y: 512, name: "barking-push", sub: t.push }
+] %}
+<rect x="{{ c.x }}" y="{{ c.y }}" width="132" height="52" rx="10" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if c.accent else 'currentColor' }}" stroke-width="{{ 2 if c.accent else 1.2 }}"/>
+<text x="{{ c.x + 66 }}" y="{{ c.y + 22 }}" text-anchor="middle" font-weight="600" fill="currentColor">{{ c.name }}</text>
+<text x="{{ c.x + 66 }}" y="{{ c.y + 40 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ c.sub }}</text>
+{%- endfor %}
+<path d="M16 604H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#crates-map-n-arrow)"/>
+<text x="56" y="608" font-size="11" fill="var(--fg-soft)">{{ t.legend }}</text>
 </svg>

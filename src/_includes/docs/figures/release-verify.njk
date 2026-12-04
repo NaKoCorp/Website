@@ -5,7 +5,10 @@
     its three steps (checksums, attestations, the optional rebuild) and ends
     with `verified ✓`. Files, not packets: neutral arrows. Animated
     (docs.css, .docs-anim): the pipeline, then the three checks, in order.
-    ids are prefixed with the figure name. No blank line (Markdown). -#}
+    ids are prefixed with the figure name (-n- in the portrait drawing,
+    .diagram-narrow, which docs.css shows instead under 560px: the pipeline
+    top to bottom, then the three checks as a list; same steps and timing).
+    No blank line (Markdown). -#}
 {%- set t = {
   en: {
     title: "How a Barking release is built and verified",
@@ -52,7 +55,7 @@
     done: "code de sortie 0"
   }
 }[lang] -%}
-<svg class="diagram docs-anim" viewBox="0 0 720 344" role="img" aria-labelledby="release-verify-title release-verify-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<svg class="diagram diagram-wide docs-anim" viewBox="0 0 720 344" role="img" aria-labelledby="release-verify-title release-verify-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
 <title id="release-verify-title">{{ t.title }}</title>
 <desc id="release-verify-desc">{{ t.desc }}</desc>
 <defs>
@@ -114,5 +117,69 @@
 <rect x="592" y="268" width="96" height="30" rx="8" fill="none" stroke="var(--status-ok)" stroke-width="1.5"/>
 <text x="640" y="287" text-anchor="middle" font-size="11" fill="var(--status-ok)">verified ✓</text>
 <text x="592" y="316" font-size="11" fill="var(--fg-soft)">{{ t.done }}</text>
+</g>
+</svg>
+<svg class="diagram diagram-narrow docs-anim" viewBox="0 0 360 698" role="img" aria-labelledby="release-verify-n-title release-verify-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="release-verify-n-title">{{ t.title }}</title>
+<desc id="release-verify-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="release-verify-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+</defs>
+<rect x="16" y="16" width="328" height="322" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="40" font-size="11" fill="var(--fg-soft)">{{ t.workflow }}</text>
+<rect x="124" y="52" width="112" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
+<text x="180" y="72" text-anchor="middle" font-size="11" fill="currentColor">{{ t.tag }} vX.Y.Z</text>
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#release-verify-n-arrow)">
+<path d="M164 84C164 96 104 90 104 102"/>
+<path d="M196 84C196 96 256 90 256 102"/>
+<path d="M104 144C104 172 136 184 156 184"/>
+<path d="M256 144C256 172 224 184 204 184"/>
+<path d="M180 202V236"/>
+</g>
+<g class="a-in" style="--d:.2s">
+<rect x="40" y="108" width="128" height="36" rx="8" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="104" y="130" text-anchor="middle" font-size="11" fill="currentColor">{{ t.build1 }}</text>
+<rect x="192" y="108" width="128" height="36" rx="8" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="256" y="130" text-anchor="middle" font-size="11" fill="currentColor">{{ t.build2 }}</text>
+</g>
+<g class="a-in" style="--d:.8s">
+<circle cx="180" cy="184" r="18" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="180" y="189" text-anchor="middle" font-size="14" font-weight="600" fill="var(--accent)">=</text>
+<text x="192" y="224" font-size="11" fill="var(--fg-soft)">{{ t.identical }}</text>
+</g>
+<g class="a-in" style="--d:1.4s">
+<rect x="32" y="242" width="296" height="80" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<text x="48" y="266" font-weight="600" fill="currentColor">{{ t.published }}</text>
+<text x="48" y="288" font-size="11" fill="var(--fg-muted)">{{ t.pub1 }}</text>
+<text x="48" y="306" font-size="11" fill="var(--fg-muted)">{{ t.pub2 }}</text>
+</g>
+<g class="a-in" style="--d:2s">
+<path d="M180 324V382" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#release-verify-n-arrow)"/>
+<text x="192" y="362" font-size="11" fill="var(--fg-soft)">{{ t.download }}</text>
+</g>
+<g class="a-tok" opacity="0" style="--d:2s;--t:.8s;--y:-34px">
+<path d="M173 360h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+</g>
+<rect x="16" y="388" width="328" height="294" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="412" font-size="11" fill="var(--fg-soft)">{{ t.you }}</text>
+<text x="32" y="436" font-size="11" fill="currentColor"><tspan fill="var(--accent)">$</tspan> scripts/verify-release.sh &lt;version&gt;</text>
+{%- for s in [
+  { i: 1, y: 452, label: t.s1, sub: t.s1b, d: "2.6s" },
+  { i: 2, y: 512, label: t.s2, sub: t.s2b, d: "3.1s" },
+  { i: 3, y: 572, label: t.s3, sub: t.s3b, d: "3.6s", optional: true }
+] %}
+<g class="a-in" style="--d:{{ s.d }}">
+<rect x="32" y="{{ s.y }}" width="296" height="30" rx="8" fill="{{ 'none' if s.optional else 'var(--surface-alt)' }}" stroke="var(--border-strong)" stroke-width="{{ 1.2 if s.optional else 1 }}"{% if s.optional %} stroke-dasharray="4 4"{% endif %}/>
+<text x="44" y="{{ s.y + 19 }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+{%- if s.optional %}
+<text x="318" y="{{ s.y + 19 }}" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.optional }}</text>
+{%- endif %}
+<text x="44" y="{{ s.y + 48 }}" font-size="11" fill="var(--fg-soft)">{{ s.sub }}</text>
+</g>
+{%- endfor %}
+<g class="a-in" style="--d:4.2s">
+<rect x="32" y="632" width="96" height="30" rx="8" fill="none" stroke="var(--status-ok)" stroke-width="1.5"/>
+<text x="80" y="651" text-anchor="middle" font-size="11" fill="var(--status-ok)">verified ✓</text>
+<text x="140" y="651" font-size="11" fill="var(--fg-soft)">{{ t.done }}</text>
 </g>
 </svg>

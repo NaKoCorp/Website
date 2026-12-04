@@ -32,9 +32,11 @@
   }
   root.classList.remove("docs-wait");
 
-  // A figure or table wider than its column scrolls sideways (phones):
-  // .is-scrollable shows a fade at its right edge, .at-end removes it once
-  // scrolled through, and only then is it a tab stop (to scroll with keys).
+  // A table wider than its column scrolls sideways (phones): .is-scrollable
+  // shows a fade at its right edge, .at-end removes it once scrolled
+  // through, and only then is it a tab stop (to scroll with keys). Figures
+  // fit their column (a portrait drawing on phones); they are here only so
+  // one that ever overflowed would still be reachable from the keyboard.
   var scrollState = function (f) {
     var over = f.scrollWidth - f.clientWidth;
     var scrollable = over > 1;

@@ -4,8 +4,11 @@
     contact's card gives the introduction mailbox where a first message (the
     invitation) goes; sync deposits, fetches and sends receipts between
     your devices and the relays (internet transport colour: it carries the
-    packets). Still. ids are prefixed with the figure name. No blank line
-    (Markdown). -#}
+    packets). Still. ids are prefixed with the figure name (-n- in the
+    portrait drawing, .diagram-narrow, which docs.css shows instead under
+    560px: the card, the identity, the devices, the packet, the mailbox and
+    the relays in one column, the first-message line down the right edge
+    and sync down the left). No blank line (Markdown). -#}
 {%- set t = {
   en: {
     title: "The concepts of Barking and their links",
@@ -70,7 +73,7 @@
     sync: "synchronisation : dépôt, relève, accusés"
   }
 }[lang] -%}
-<svg class="diagram" viewBox="0 0 720 360" role="img" aria-labelledby="concepts-map-title concepts-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<svg class="diagram diagram-wide" viewBox="0 0 720 360" role="img" aria-labelledby="concepts-map-title concepts-map-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
 <title id="concepts-map-title">{{ t.title }}</title>
 <desc id="concepts-map-desc">{{ t.desc }}</desc>
 <defs>
@@ -113,4 +116,44 @@
 </g>
 <path d="M120 240V310H418" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-start="url(#concepts-map-net)" marker-end="url(#concepts-map-net)"/>
 <text x="136" y="302" font-size="11" fill="var(--fg-muted)">{{ t.sync }}</text>
+</svg>
+<svg class="diagram diagram-narrow" viewBox="0 0 360 704" role="img" aria-labelledby="concepts-map-n-title concepts-map-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="concepts-map-n-title">{{ t.title }}</title>
+<desc id="concepts-map-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="concepts-map-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="concepts-map-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+</defs>
+{%- for b in [
+  { y: 16, w: 220, title: t.card, l1: t.card1, l2: t.card2 },
+  { y: 128, w: 220, title: t.identity, l1: t.identity1, l2: t.identity2, accent: true },
+  { y: 240, w: 220, title: t.devices, l1: t.devices1, l2: t.devices2 },
+  { y: 352, w: 220, title: t.packet, l1: t.packet1, l2: t.packet2 },
+  { y: 464, w: 220, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 },
+  { y: 576, w: 304, title: t.relays, l1: t.relays1, l2: t.relays2 }
+] %}
+<rect x="40" y="{{ b.y }}" width="{{ b.w }}" height="{{ 68 if loop.last else 72 }}" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else 'currentColor' }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<text x="56" y="{{ b.y + 24 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
+<text x="56" y="{{ b.y + 43 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
+<text x="56" y="{{ b.y + 59 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>
+{%- endfor %}
+<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#concepts-map-n-arrow)">
+<path d="M80 126V94"/>
+<path d="M80 202V234"/>
+<path d="M80 314V346"/>
+<path d="M80 426V458"/>
+<path d="M80 538V570"/>
+<path d="M260 52H304Q316 52 316 64V488Q316 500 304 500H266" stroke-dasharray="5 5"/>
+</g>
+<g font-size="11" fill="var(--fg-soft)">
+<text x="90" y="114">{{ t.shared }}</text>
+<text x="90" y="222">{{ t.signs }}</text>
+<text x="90" y="334">{{ t.seal }}</text>
+<text x="306" y="328" text-anchor="end">{{ t.first1 }}</text>
+<text x="306" y="344" text-anchor="end">{{ t.first2 }}</text>
+<text x="90" y="446">{{ t.to1 }} {{ t.to2 }}</text>
+<text x="90" y="558">{{ t.waits }}</text>
+</g>
+<path d="M34 276H22V668H192V650" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#concepts-map-n-net)" marker-end="url(#concepts-map-n-net)"/>
+<text x="40" y="690" font-size="11" fill="var(--fg-muted)">{{ t.sync }}</text>
 </svg>

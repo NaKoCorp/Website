@@ -5,7 +5,9 @@
     dashed, both in the internet transport colour (they carry the packet).
     Animated (docs.css, .docs-anim): the deposits, then the copies, each
     node holding the packet once it lands. ids are prefixed with the figure
-    name. No blank line (Markdown). -#}
+    name (-n- in the portrait drawing, .diagram-narrow, which docs.css shows
+    instead under 560px: the client above a row of five narrower nodes,
+    same steps and timing). No blank line (Markdown). -#}
 {%- set t = {
   en: {
     title: "How a packet is copied between responsible nodes",
@@ -30,7 +32,7 @@
     responsible: "les 5 nœuds les plus proches de la clé de la boîte : responsables"
   }
 }[lang] -%}
-<svg class="diagram docs-anim" viewBox="0 0 720 332" role="img" aria-labelledby="dht-replication-title dht-replication-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<svg class="diagram diagram-wide docs-anim" viewBox="0 0 720 332" role="img" aria-labelledby="dht-replication-title dht-replication-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
 <title id="dht-replication-title">{{ t.title }}</title>
 <desc id="dht-replication-desc">{{ t.desc }}</desc>
 <defs>
@@ -71,4 +73,52 @@
 <rect class="a-tok" x="653" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1.9s;--t:1.1s;--x:-312px;--mx:-156px;--my:82px"/>
 <path d="M200 290V298H704V290" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
 <text x="452" y="318" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.responsible }}</text>
+</svg>
+{%- set r = t.responsible -%}
+{%- set mid = (r.length / 2) | round(0, "floor") -%}
+{%- set a = r.lastIndexOf(" ", mid) -%}
+{%- set b = r.indexOf(" ", mid) -%}
+{%- set cut = b if (b != -1 and (a == -1 or b - mid < mid - a)) else a %}
+<svg class="diagram diagram-narrow docs-anim" viewBox="0 0 360 376" role="img" aria-labelledby="dht-replication-n-title dht-replication-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
+<title id="dht-replication-n-title">{{ t.title }}</title>
+<desc id="dht-replication-n-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="dht-replication-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+</defs>
+<rect x="16" y="16" width="148" height="64" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<text x="32" y="42" font-weight="600" fill="currentColor">{{ t.client }}</text>
+<rect x="32" y="54" width="14" height="10" rx="2" fill="var(--accent)"/>
+<text x="54" y="63" font-size="11" fill="var(--fg-soft)">{{ t.client2 }}</text>
+<text x="196" y="118" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.deposit }}</text>
+{%- for n in [1, 2, 3, 4, 5] %}
+{%- set x = n * 68 - 52 %}
+<rect x="{{ x }}" y="150" width="56" height="52" rx="12" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="{{ 2 if n <= 3 else 1.5 }}"/>
+<text x="{{ x + 28 }}" y="172" text-anchor="middle" fill="currentColor">{{ t.node }}</text>
+<rect class="a-in" x="{{ x + 21 }}" y="182" width="14" height="10" rx="2" fill="var(--accent)" style="--d:{{ '1.3s' if n <= 3 else '2.9s' }}"/>
+{%- endfor %}
+<g fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#dht-replication-n-net)">
+<path d="M44 82V144"/>
+<path d="M92 82C92 116 112 112 112 144"/>
+<path d="M140 82C140 116 180 112 180 144"/>
+</g>
+<g class="a-in" style="--d:1.7s">
+<g fill="none" stroke="var(--transport-net)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" marker-end="url(#dht-replication-n-net)">
+<path d="M180 202C186 236 242 236 248 208"/>
+<path d="M112 202C124 272 304 272 316 208"/>
+</g>
+<text x="16" y="280" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.copy }}</text>
+<text x="30" y="296" font-size="11" fill="var(--fg-soft)">{{ t.copy2 }}</text>
+</g>
+<rect class="a-tok" x="37" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:.3s;--t:1s;--y:-105px"/>
+{%- for k in [
+  { x: 105, d: ".4s", dx: -20, mx: -10 },
+  { x: 173, d: ".5s", dx: -40, mx: -20 }
+] %}
+<rect class="a-tok" x="{{ k.x }}" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:{{ k.d }};--t:1s;--x:{{ k.dx }}px;--y:-105px;--mx:{{ k.mx }}px;--my:-74px"/>
+{%- endfor %}
+<rect class="a-tok" x="241" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1.9s;--t:1s;--x:-68px;--mx:-34px;--my:41px"/>
+<rect class="a-tok" x="309" y="182" width="14" height="10" rx="2" fill="var(--accent)" opacity="0" style="--d:1.9s;--t:1.1s;--x:-204px;--mx:-102px;--my:68px"/>
+<path d="M16 316V324H344V316" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="180" y="344" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ r.slice(0, cut) }}</text>
+<text x="180" y="360" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ r.slice(cut + 1) }}</text>
 </svg>

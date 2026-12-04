@@ -7,6 +7,7 @@ permalink: "{{ home.url }}"
 ---
 {#- The docs home of one version and language (lib/docs.js `homes`): four
     task cards, then the start and contribute sections, then the route figure.
+    The release is named once, in the docs bar above, not under the H1.
     Each card lists three pages; Security has two of its own, so it borrows
     the limits page ("know the limits before you rely on it"). -#}
 {%- set l = site.labels[lang] -%}
@@ -22,7 +23,6 @@ permalink: "{{ home.url }}"
     <header class="docs-head">
       <p class="eyebrow">// docs</p>
       <h1>{{ l.docsTitle }}</h1>
-      <p class="docs-release">Barking {{ home.release }}</p>
       <p class="article-lead">{{ l.docsLead }}</p>
     </header>
     <div class="docs-cards">

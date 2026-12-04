@@ -66,20 +66,48 @@ for (const name of ANIMATED) {
   });
 }
 
-// Wide figures that a phone would scroll come with a portrait drawing too,
-// shown instead under 560px.
-for (const name of ["sync-cycle", "link-device", "by-hand"]) {
-  test(`${name}: a wide and a portrait drawing, each with its own title`, () => {
+// Every figure in a page comes twice: the wide drawing, and a portrait one
+// (.diagram-narrow, 360 wide) that docs.css shows instead under 560px, so
+// no figure scrolls sideways on a phone. docs-route is the home's figure,
+// drawn for its own column: it fits a phone as it is.
+const NARROW = [...ANIMATED, ...STILL].filter((name) => name !== "docs-route");
+const svgs = (html) => [...html.matchAll(/<svg [\s\S]*?<\/svg>/g)].map((m) => m[0]);
+
+for (const name of NARROW) {
+  test(`${name}: a wide and a portrait drawing, titled in both languages`, () => {
+    const titles = {};
     for (const lang of ["en", "fr"]) {
-      const html = render(name, lang);
-      assert.equal((html.match(/<svg /g) || []).length, 2);
-      assert.match(html, /<svg class="[^"]*\bdiagram-wide\b[^"]*" viewBox="0 0 720 /);
-      assert.match(html, /<svg class="[^"]*\bdiagram-narrow\b[^"]*" viewBox="0 0 360 /);
-      const titles = [...html.matchAll(/<title id="[^"]+">([^<]+)<\/title>/g)].map((m) => m[1]);
-      assert.equal(titles.length, 2);
+      const [wide, narrow, ...rest] = svgs(render(name, lang));
+      assert.equal(rest.length, 0, "more than two drawings");
+      assert.ok(narrow, "no portrait drawing");
+      assert.match(wide, /^<svg class="diagram\b(?![^"]*diagram-narrow)[^"]*" viewBox="0 0 720 /);
+      assert.match(narrow, /^<svg class="[^"]*\bdiagram-narrow\b[^"]*" viewBox="0 0 360 /);
+      assert.match(narrow, new RegExp(`aria-labelledby="${name}-n-title ${name}-n-desc"`));
+      // Its ids are its own (-n-), so both drawings live in one page.
+      for (const [, id] of narrow.matchAll(/ id="([^"]+)"/g)) assert.ok(id.startsWith(`${name}-n-`), `id ${id}`);
+      for (const [, id] of wide.matchAll(/ id="([^"]+)"/g)) assert.ok(!id.startsWith(`${name}-n-`), `id ${id}`);
+      // The same figure: same title and description in both drawings.
+      assert.equal(inner(narrow, "title"), inner(wide, "title"));
+      assert.equal(inner(narrow, "desc"), inner(wide, "desc"));
+      assert.ok(inner(narrow, "title") && inner(narrow, "desc"));
+      // Animated in both, or still in both.
+      assert.equal(/\bdocs-anim\b/.test(narrow), ANIMATED.includes(name));
+      if (ANIMATED.includes(name)) assert.match(narrow, /class="[^"]*\ba-(in|tok)\b/);
+      titles[lang] = inner(narrow, "title");
     }
+    assert.notEqual(titles.en, titles.fr);
   });
 }
+
+test("under 560px the portrait drawing replaces the wide one, and no figure scrolls", () => {
+  const phone = /@media \(max-width: 560px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  assert.match(phone, /\.docs-figure:has\(> \.diagram-narrow\) > \.diagram:not\(\.diagram-narrow\) \{ display: none; \}/);
+  assert.match(phone, /\.prose \.docs-figure > \.diagram-narrow \{ display: block; \}/);
+  // No minimum width that would make a figure scroll, and no edge fade.
+  assert.match(css, /\.prose \.docs-figure > \.diagram \{ min-width: 0; \}/);
+  assert.doesNotMatch(css, /docs-figure[^{]*\{[^}]*min-width: [1-9]/);
+  assert.doesNotMatch(css, /\.docs-figure[^{]*\{[^}]*mask-image: linear-gradient/);
+});
 
 for (const name of STILL) {
   test(`${name}: still`, () => {

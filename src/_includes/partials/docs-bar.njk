@@ -1,5 +1,6 @@
 {#- Under the site nav: the breadcrumb on the left (docs / section / page),
-    the version menu then the language switch on the right. -#}
+    the version menu on the right. The language switch stays in the site
+    nav, the only one on the page. -#}
 {%- set crumbs = [] -%}
 {%- if doc -%}
   {%- for s in docs.toc[doc.version] %}{% if s.id == doc.section -%}
@@ -21,7 +22,6 @@
     </nav>
     <div class="docs-bar-right">
       {% include "partials/docs-version-menu.njk" %}
-      {% include "partials/lang-switch.njk" %}
     </div>
   </div>
 </div>
