@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createDocsMarkdown, renderDocBody } from "../lib/docs-render.js";
+import { createDocsMarkdown, pageHeadings, renderDocBody } from "../lib/docs-render.js";
 import { urlFor } from "../lib/docs.js";
 
 const EXISTING = new Set(["start", "cli", "cli/sync"]);
@@ -146,4 +146,13 @@ test("a figure comment inside a code block stays code", () => {
   });
   assert.doesNotMatch(html, /docs-figure/);
   assert.match(html, /&lt;!-- figure/);
+});
+
+test("pageHeadings lists the h2 of a rendered body, inline markup dropped", () => {
+  const html = render("## Install `barking`\n\ntext\n\n### Deeper\n\n## Q &amp; A\n\n```sh\n## not a heading\n```\n");
+  assert.deepEqual(pageHeadings(html), [
+    { id: "install-barking", text: "Install barking" },
+    { id: "q--a", text: "Q &amp; A" },
+  ]);
+  assert.deepEqual(pageHeadings("<p>none</p>"), []);
 });

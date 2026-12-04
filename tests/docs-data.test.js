@@ -81,7 +81,7 @@ test("toc gives section and page titles per language", () => {
 });
 
 test("an empty or missing directory yields no docs", () => {
-  const empty = { versions: [], pages: [], toc: {} };
+  const empty = { versions: [], pages: [], toc: {}, renders: [], homes: [] };
   assert.deepEqual(loadDocs("tests/fixtures/does-not-exist"), empty);
   run(
     (dir) => rmSync(join(dir, "0.10"), { recursive: true }) || rmSync(join(dir, "0.11"), { recursive: true }),
@@ -129,4 +129,82 @@ test("directories that are not versions are ignored", () => {
     (dir) => mkdirSync(join(dir, "scratch")),
     (load) => assert.equal(load().versions.length, 2),
   );
+});
+
+const render = (docs, url) => docs.renders.find((r) => r.url === url);
+
+test("a latest page renders twice: unversioned and versioned, both canonical to the first", () => {
+  const docs = loadDocs(FIXTURE);
+  const plain = render(docs, "/en/docs/cli/sync/");
+  const versioned = render(docs, "/en/docs/0.11/cli/sync/");
+  assert.equal(plain.versioned, false);
+  assert.equal(versioned.versioned, true);
+  for (const r of [plain, versioned]) {
+    assert.equal(r.canonicalUrl, "/en/docs/cli/sync/");
+    assert.equal(r.robots, null);
+    assert.equal(r.latestUrl, null);
+    assert.equal(r.title, "Syncing");
+    assert.deepEqual(r.alternates, [
+      { lang: "en", url: "/en/docs/cli/sync/" },
+      { lang: "fr", url: "/fr/docs/cli/sync/" },
+    ]);
+  }
+  assert.equal(plain.twinUrl, "/fr/docs/cli/sync/");
+  assert.equal(versioned.twinUrl, "/fr/docs/0.11/cli/sync/");
+  // 0.10 pages once each, 0.11 pages twice: 2 langs x (2 + 3 x 2).
+  assert.equal(docs.renders.length, 2 * (2 + 3 * 2));
+  assert.equal(new Set(docs.renders.map((r) => r.url)).size, docs.renders.length);
+});
+
+test("an old page is noindex, canonical to itself, and points at the latest twin", () => {
+  const docs = loadDocs(FIXTURE);
+  const r = render(docs, "/fr/docs/0.10/cli/");
+  assert.equal(r.canonicalUrl, "/fr/docs/0.10/cli/");
+  assert.equal(r.robots, "noindex");
+  assert.equal(r.latestUrl, "/fr/docs/cli/");
+  assert.equal(r.twinUrl, "/en/docs/0.10/cli/");
+  assert.equal(render(docs, "/en/docs/0.10/cli/sync/"), undefined);
+});
+
+test("version links go to the same page, or to the home of a version without it", () => {
+  const docs = loadDocs(FIXTURE);
+  assert.deepEqual(render(docs, "/en/docs/cli/sync/").versionLinks, [
+    { id: "0.11", release: "0.11.2", latest: true, url: "/en/docs/cli/sync/", current: true },
+    { id: "0.10", release: "0.10.4", latest: false, url: "/en/docs/0.10/", current: false },
+  ]);
+  assert.deepEqual(
+    render(docs, "/en/docs/0.10/cli/").versionLinks.map((v) => [v.url, v.current]),
+    [["/en/docs/cli/", false], ["/en/docs/0.10/cli/", true]],
+  );
+});
+
+test("an old page the latest release dropped points at the latest home", () => {
+  run(
+    (dir) => {
+      writeFileSync(join(dir, "0.10/docs/toc.yml"), "sections:\n  - id: start\n    pages: [index]\n  - id: cli\n    pages: [index, old]\n");
+      for (const l of ["en", "fr"]) {
+        writeFileSync(join(dir, `0.10/docs/${l}/cli/old.md`), "---\ntitle: Old\ndescription: o\n---\n\nx\n");
+      }
+    },
+    (load) => assert.equal(render(load(), "/en/docs/0.10/cli/old/").latestUrl, "/en/docs/"),
+  );
+});
+
+test("homes: one per version and language, the latest also versioned", () => {
+  const { homes } = loadDocs(FIXTURE);
+  assert.deepEqual(homes.map((h) => h.url).sort(), [
+    "/en/docs/", "/en/docs/0.10/", "/en/docs/0.11/", "/fr/docs/", "/fr/docs/0.10/", "/fr/docs/0.11/",
+  ]);
+  const old = homes.find((h) => h.url === "/fr/docs/0.10/");
+  assert.equal(old.version, "0.10");
+  assert.equal(old.release, "0.10.4");
+  assert.equal(old.lang, "fr");
+  assert.equal(old.robots, "noindex");
+  assert.equal(old.canonicalUrl, "/fr/docs/0.10/");
+  assert.equal(old.latestUrl, "/fr/docs/");
+  assert.equal(old.twinUrl, "/en/docs/0.10/");
+  assert.deepEqual(old.versionLinks.map((v) => v.url), ["/fr/docs/", "/fr/docs/0.10/"]);
+  const latest = homes.find((h) => h.url === "/en/docs/0.11/");
+  assert.equal(latest.canonicalUrl, "/en/docs/");
+  assert.equal(latest.robots, null);
 });

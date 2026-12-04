@@ -1,0 +1,27 @@
+{#- Under the site nav: the breadcrumb on the left (docs / section / page),
+    the version menu then the language switch on the right. -#}
+{%- set crumbs = [] -%}
+{%- if doc -%}
+  {%- for s in docs.toc[doc.version] %}{% if s.id == doc.section -%}
+    {%- set crumbs = (crumbs.push({ title: s.titles[lang], url: (doc | docsUrl(s.id)) if doc.path != s.id }), crumbs) -%}
+  {%- endif %}{% endfor -%}
+  {%- if doc.path != doc.section -%}
+    {%- set crumbs = (crumbs.push({ title: doc.title }), crumbs) -%}
+  {%- endif -%}
+{%- endif -%}
+<div class="docs-bar">
+  <div class="blog-wrap docs-bar-inner">
+    <nav class="docs-crumbs" aria-label="{{ l.breadcrumb }}">
+      <ol>
+        <li>{% if doc %}<a href="{{ doc | docsUrl }}">docs</a>{% else %}<span aria-current="page">docs</span>{% endif %}</li>
+        {%- for c in crumbs %}
+        <li>{% if c.url %}<a href="{{ c.url }}">{{ c.title }}</a>{% else %}<span aria-current="page">{{ c.title }}</span>{% endif %}</li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    <div class="docs-bar-right">
+      {% include "partials/docs-version-menu.njk" %}
+      {% include "partials/lang-switch.njk" %}
+    </div>
+  </div>
+</div>

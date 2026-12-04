@@ -8,7 +8,7 @@ import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
 import { loadDocs, urlFor } from "./lib/docs.js";
-import { createDocsMarkdown, renderDocBody } from "./lib/docs-render.js";
+import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
 
 const DEFAULT_INPUT = "src";
 
@@ -209,6 +209,18 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("docsBody", (page) =>
     renderDocBody(page, { ...docsCtx, assetBase: `/docs-assets/${page.version}` }),
   );
+  // "On this page": the h2 of a rendered body.
+  eleventyConfig.addFilter("docsHeadings", pageHeadings);
+  // Address of `path` in the version and language of a docs page or home.
+  eleventyConfig.addFilter("docsUrl", (item, path = "") =>
+    urlFor({ id: item.version, latest: item.latest }, item.lang, path),
+  );
+  // The first `n` pages of a toc section after its index (the home's task cards).
+  eleventyConfig.addFilter("docsLeadPages", (section, n) =>
+    section.pages.filter((p) => p.path !== section.id).slice(0, n),
+  );
+  // "Edit on GitHub" links into this repository.
+  eleventyConfig.addGlobalData("docsRepo", docsRepo);
 
   // {% diagram "name" %} renders _includes/diagrams/<translationKey>/<name>.njk
   // with the current page's data.

@@ -1,0 +1,50 @@
+---
+pagination:
+  data: docs.homes
+  size: 1
+  alias: home
+permalink: "{{ home.url }}"
+---
+{#- The docs home of one version and language (lib/docs.js `homes`): four
+    task cards, then the start and contribute sections, then the route figure. -#}
+{%- set l = site.labels[lang] -%}
+{%- set sections = docs.toc[home.version] -%}
+{%- set tasks = [
+  { id: "server", title: l.taskServer, blurb: l.taskServerBlurb },
+  { id: "cli", title: l.taskCli, blurb: l.taskCliBlurb },
+  { id: "app", title: l.taskApp, blurb: l.taskAppBlurb },
+  { id: "security", title: l.taskSecurity, blurb: l.taskSecurityBlurb }
+] -%}
+<div class="blog-wrap docs-home">
+  <div class="docs-home-main">
+    <header class="docs-head">
+      <p class="eyebrow">// docs</p>
+      <h1>{{ l.docsTitle }}</h1>
+      <p class="docs-release">Barking {{ home.release }}</p>
+      <p class="article-lead">{{ l.docsLead }}</p>
+    </header>
+    <div class="docs-cards">
+      {%- for task in tasks %}
+      {%- for s in sections %}{% if s.id == task.id %}
+      <section class="docs-card">
+        <h2><a href="{{ home | docsUrl(s.id) }}">{{ task.title }}</a></h2>
+        <p>{{ task.blurb }}</p>
+        <ul>
+          {%- for p in s | docsLeadPages(3) %}
+          <li><a href="{{ home | docsUrl(p.path) }}">{{ p.titles[lang] }}</a></li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}{% endfor %}
+      {%- endfor %}
+    </div>
+    <ul class="docs-more">
+      {%- for s in sections %}{% if s.id == "start" or s.id == "contribute" %}
+      <li><a href="{{ home | docsUrl(s.id) }}">{{ s.titles[lang] }} <span aria-hidden="true">→</span></a></li>
+      {%- endif %}{% endfor %}
+    </ul>
+  </div>
+  <div class="docs-home-figure">
+    {% include "docs/figures/docs-route.njk" ignore missing %}
+  </div>
+</div>

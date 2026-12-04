@@ -2,14 +2,18 @@
     script replaces it before the first paint. -#}
 {%- set l = site.labels[lang] -%}
 {#- A standalone page (privacy, support) belongs to the site, not the blog. -#}
-{%- set siteName = "NakoCorp" if altUrl else l.blogTitle -%}
+{#- A docs page names its own site (`siteTitle`), canonical URL, robots rule
+    and hreflang alternates (src/docs/docs.11tydata.js). -#}
+{%- set siteName = siteTitle or ("NakoCorp" if altUrl else l.blogTitle) -%}
 {%- set pageTitle = (title + " · " + siteName) if title else siteName -%}
 {%- set pageDescription = description or l.blogDescription -%}
-{%- set canonical = site.url + page.url -%}
+{%- set canonical = site.url + (canonicalUrl or page.url) -%}
 {%- set ogImage = site.url + "/assets/blog/og-" + lang + ".png" -%}
 {#- hreflang alternates: an article and its translation in this build, x-default
     on the English version; a list and the other list. -#}
-{%- if translationKey -%}
+{%- if alternates -%}
+  {#- Given by the page. -#}
+{%- elif translationKey -%}
   {%- set translation = { data: { translationKey: translationKey, lang: lang } } | translationOf(collections.posts) -%}
   {%- if translation -%}
     {%- set alternates = [{ lang: lang, url: page.url }, { lang: translation.data.lang, url: translation.url }] -%}
@@ -34,6 +38,9 @@
 <title>{{ pageTitle }}</title>
 <meta name="description" content="{{ pageDescription }}">
 <link rel="canonical" href="{{ canonical }}">
+{%- if robots %}
+<meta name="robots" content="{{ robots }}">
+{%- endif %}
 {%- for alt in alternates %}
 <link rel="alternate" hreflang="{{ alt.lang }}" href="{{ site.url }}{{ alt.url }}">
 {%- endfor %}
