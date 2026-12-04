@@ -115,6 +115,14 @@ test("the docs home shows the release, task cards and the start row", async () =
   assert.match(head(f["en/docs/0.10"]), /noindex/);
 });
 
+test("the docs sidebar is named apart from the site nav", async () => {
+  const html = (await site())["en/docs/cli/sync"];
+  const siteNav = /<nav class="nav-links" aria-label="([^"]*)"/.exec(html)?.[1];
+  const sidebar = /<nav class="docs-sidebar" aria-label="([^"]*)"/.exec(html)?.[1];
+  assert.ok(siteNav && sidebar);
+  assert.notEqual(sidebar, siteNav);
+});
+
 test("the nav links the docs", async () => {
   const f = await site();
   assert.match(f["en/blog"], /class="nav-links"[\s\S]*?href="\/en\/docs\/"[\s\S]*?href="\/en\/blog\/"/);
