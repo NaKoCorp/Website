@@ -74,6 +74,24 @@ test("a figure comment renders the figure; an unknown one throws", () => {
 
 test("other HTML comments stay comments", () => {
   assert.match(render("<!-- note -->"), /<!-- note -->/);
+  assert.match(render("text <!-- inline note --> more"), /<!-- inline note -->/);
+});
+
+test("raw HTML throws, as a block or inline, naming the page", () => {
+  const where = { path: "cli/sync", sourcePath: "docs/en/cli/sync.md" };
+  for (const body of [
+    "<div>hi</div>",
+    "<details>\n<summary>x</summary>\n\ny\n\n</details>",
+    "a <b>bold</b> word",
+    "a <span class=x>word</span>",
+    "<!-- note --> <script>x</script>",
+  ]) {
+    assert.throws(() => render(body, where), /^Error: docs 0\.11 en\/cli\/sync: raw HTML is not allowed$/, body);
+  }
+});
+
+test("HTML in code is code, not raw HTML", () => {
+  assert.match(render("`<div>`\n\n```html\n<div>x</div>\n```"), /&lt;div&gt;/);
 });
 
 test("a screenshot with a dark twin becomes a picture", () => {

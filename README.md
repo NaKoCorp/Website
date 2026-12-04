@@ -45,7 +45,7 @@ The tests build the site from temporary copies of `src/` named `.tmp-src-*` at t
 
 ## Documentation
 
-The documentation is not written here: it is the `docs/` folder of each [Barking](https://github.com/NaKoCorp/Barking) release, from the `floor` to the `latest` in [barking-docs.json](barking-docs.json). `npm run docs:fetch` downloads them into `.docs-cache/` (git-ignored), and the build reads that cache. The Pages workflow runs the same command before building. Without any release in range, the build has no documentation section.
+The documentation is not written here: it is the `docs/` folder of each [Barking](https://github.com/NaKoCorp/Barking) release, from the `floor` to the `latest` in [barking-docs.json](barking-docs.json). `npm run docs:fetch` downloads them into `.docs-cache/` (git-ignored), and the build reads that cache. The Pages workflow runs the same command before building, and it fails when `latest` is not a released tag of Barking: the site never documents a version that is still to come. So the site pull request that raises `floor` or `latest` by hand merges after that Barking release; until the tag exists, its CI stays red. (A local build without a cache simply has no documentation section.)
 
 To preview docs you are still writing, point the fetch at a Barking checkout: `BARKING_DOCS_LOCAL=../Barking npm run docs:fetch` uses its `docs/` as the latest release.
 

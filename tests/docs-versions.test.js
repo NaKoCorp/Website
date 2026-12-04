@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { pickReleases } from "../lib/docs-versions.js";
+import { assertLatestReleased, pickReleases } from "../lib/docs-versions.js";
 
 const TAGS = [
   "v0.10.0",
@@ -45,4 +45,19 @@ test("compares numerically, not as strings", () => {
     "0.10",
     "0.9",
   ]);
+});
+
+test("the pinned latest release must be tagged", () => {
+  assert.doesNotThrow(() => assertLatestReleased(TAGS, "0.11.2"));
+  assert.doesNotThrow(() => assertLatestReleased(["v0.11.0"], "0.11.0"));
+  assert.throws(
+    () => assertLatestReleased(TAGS, "0.11.3"),
+    /Barking v0\.11\.3 is not released yet; merge the site after the release/,
+  );
+  assert.throws(() => assertLatestReleased([], "0.11.0"), /v0\.11\.0 is not released yet/);
+});
+
+test("a pre-release or a peeled ref alone does not count as the release", () => {
+  assert.throws(() => assertLatestReleased(["refs/tags/v0.12.0-rc.1"], "0.12.0"));
+  assert.throws(() => assertLatestReleased(["refs/tags/v0.12.0^{}"], "0.12.0"));
 });

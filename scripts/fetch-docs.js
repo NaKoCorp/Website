@@ -17,7 +17,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pickReleases } from "../lib/docs-versions.js";
+import { assertLatestReleased, pickReleases } from "../lib/docs-versions.js";
 
 const dir = process.env.BARKING_DOCS_DIR || ".docs-cache";
 const local = process.env.BARKING_DOCS_LOCAL;
@@ -85,11 +85,12 @@ try {
       .split("\n")
       .map((line) => line.split("\t")[1])
       .filter(Boolean);
+    // The pinned release must exist: without it the site would publish less
+    // documentation than barking-docs.json promises (or none at all).
+    assertLatestReleased(refs, config.latest);
     const releases = pickReleases(refs, config.floor, config.latest);
+    if (releases.length === 0) fail(`no release of ${config.repo} between ${config.floor} and ${config.latest}`);
     prune(releases.map((r) => r.id));
-    if (releases.length === 0) {
-      console.log(`docs: no release of ${config.repo} between ${config.floor} and ${config.latest}: no documentation section.`);
-    }
     for (const { id, release } of releases) {
       if (cachedRelease(id) === release) {
         console.log(`docs: ${id} (${release}) already cached`);
