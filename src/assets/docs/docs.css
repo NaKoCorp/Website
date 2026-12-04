@@ -58,7 +58,10 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   font-size: var(--size-caption);
   line-height: normal;
 }
-.docs-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 48px; }
+/* 8px above and below the tallest control (the 32px version summary), so
+   nothing sits on the bar's border; one line, so the bar stays 48px + 1px
+   border (--docs-bar-h). */
+.docs-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
 .docs-crumbs { min-width: 0; }
 .docs-crumbs ol { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
 .docs-crumbs li { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -85,6 +88,8 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 }
 .docs-version > summary:hover, .docs-version[open] > summary { border-color: var(--accent); }
 .docs-version-label { color: var(--fg-muted); }
+/* One version only: the release, no menu. */
+.docs-version-single { color: var(--fg-muted); white-space: nowrap; }
 .docs-latest {
   padding: 1px 6px;
   border: 1px solid var(--border);
@@ -155,8 +160,10 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* SECTION TREE */
 .docs-sidebar {
   position: sticky;
-  top: calc(var(--docs-top) + 20px);
-  max-height: calc(100vh - var(--docs-top) - 40px);
+  /* 16px + the 4px focus-ring padding below: the first entry rests 20px
+     under the docs bar, as the prose's heading does in flow. */
+  top: calc(var(--docs-top) + 16px);
+  max-height: calc(100vh - var(--docs-top) - 36px);
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -250,8 +257,9 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* ON THIS PAGE: the blog's table of contents, in its own column. */
 .docs-onpage {
   position: sticky;
-  top: calc(var(--docs-top) + 20px);
-  max-height: calc(100vh - var(--docs-top) - 40px);
+  /* Same rest as the section tree (16px + 4px padding). */
+  top: calc(var(--docs-top) + 16px);
+  max-height: calc(100vh - var(--docs-top) - 36px);
   overflow-y: auto;
   scrollbar-width: thin;
   margin: -4px -6px;
@@ -285,8 +293,17 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* Tables scroll inside their wrapper (lib/docs-render.js) rather than
    widen the page. */
 .docs-main .prose .docs-table { overflow-x: auto; }
+/* Wider than the column: a fade at the right edge until scrolled to the end
+   (docs.js sets .is-scrollable and .at-end, and the tab stop). */
+.docs-main .prose .docs-table.is-scrollable:not(.at-end):not(:focus-visible) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+}
 .docs-main .prose .docs-table table { display: table; width: 100%; }
 .docs-main .prose td code { white-space: nowrap; }
+/* A long path in running text (apple/Barking/fr.lproj/...) breaks rather
+   than widen a phone's page. */
+.docs-main .prose :is(p, li) code { overflow-wrap: break-word; }
 .docs-main .prose img { max-width: 100%; height: auto; }
 /* App screenshots: a <picture> whose dark source follows the site theme. */
 .docs-main .prose picture { display: block; }
@@ -416,10 +433,11 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* Some figures come twice: a wide drawing and a portrait one (.diagram-narrow)
    for phones; exactly one shows. */
 .docs-figure .diagram-narrow { display: none; }
-/* With scripts, the steps of an animated figure wait for its reveal, so a
-   figure on screen at load does not show its end state first. */
+/* With scripts, the steps of an animated figure wait until docs.js has set
+   up its reveal (docs.njk's "docs-wait", lifted by docs.js or after 3s), so
+   a figure on screen at load does not show its end state first. */
 @media (prefers-reduced-motion: no-preference) {
-  .js .docs-figure:not(.is-revealed) .docs-anim .a-in { opacity: 0; }
+  .docs-wait .docs-figure:not(.is-revealed) .docs-anim .a-in { opacity: 0; }
 }
 
 /* Animated figures (svg.docs-anim, src/_includes/docs/figures): the
@@ -473,7 +491,7 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
 /* No figure yet: the cards take the row. */
 .docs-home:not(:has(.docs-home-figure *)) { grid-template-columns: minmax(0, 1fr); }
 .docs-home-figure:not(:has(*)) { display: none; }
-.docs-home-figure { position: sticky; top: calc(var(--docs-top) + 24px); }
+.docs-home-figure { position: sticky; top: calc(var(--docs-top) + 24px); margin: 0; }
 .docs-home .docs-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
 .docs-home .docs-head h1 {
   max-width: 18ch;
@@ -553,6 +571,14 @@ body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
   .docs-figure.is-pending:not(.is-revealed) { opacity: 1; transform: none; }
   /* The figure as drawn: every step in place, no token. */
   .docs-anim :is(.a-in, .a-tok) { animation: none !important; }
+}
+
+/* PRINT: every figure whole, as drawn, and not cut at the column edge. */
+@media print {
+  .docs-figure { opacity: 1 !important; transform: none !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; }
+  .docs-anim :is(.a-in, .a-tok) { animation: none !important; }
+  .docs-anim .a-in { opacity: 1 !important; }
+  .prose .docs-figure > .diagram { min-width: 0 !important; }
 }
 
 /* RESPONSIVE: under 1100px "On this page" leaves its column for a <details>

@@ -3,14 +3,26 @@
     (it is not a layouts/page.njk page) and noindex. -#}
 {%- set l = site.labels[lang] -%}
 <!doctype html>
-<html lang="{{ lang }}" data-theme="light">
+{#- No data-theme in the markup (unlike base.njk): the theme script sets it,
+    and without scripts the inline style follows the system, so a dark
+    visitor gets no white frame before the stylesheets or the refresh. -#}
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+{% include "partials/theme-script.njk" %}
+{#- Paper and Ink (tokens.css), inline: they paint before tokens.css loads. -#}
+<style>
+html { background: #FBFAFC; color-scheme: light; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #120E19; color-scheme: dark; } }
+html[data-theme="dark"] { background: #120E19; color-scheme: dark; }
+</style>
 <title>{{ l.movedTitle }} · NakoCorp</title>
 <meta http-equiv="refresh" content="0; url={{ l.helpUrl }}">
 <link rel="canonical" href="{{ site.url }}{{ l.helpUrl }}">
 <meta name="robots" content="noindex">
+<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/blog/tokens.css">
 <link rel="stylesheet" href="/assets/blog/blog.css">
 </head>

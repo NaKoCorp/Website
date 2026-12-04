@@ -7,7 +7,7 @@ import { checkTranslations } from "./lib/translations.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
-import { loadDocs, urlFor } from "./lib/docs.js";
+import { leadPages, loadDocs, urlFor } from "./lib/docs.js";
 import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
 
 const DEFAULT_INPUT = "src";
@@ -224,9 +224,7 @@ export default function (eleventyConfig) {
     urlFor({ id: item.version, latest: item.latest }, item.lang, path),
   );
   // The first `n` pages of a toc section after its index (the home's task cards).
-  eleventyConfig.addFilter("docsLeadPages", (section, n) =>
-    section.pages.filter((p) => p.path !== section.id).slice(0, n),
-  );
+  eleventyConfig.addFilter("docsLeadPages", (toc, id, n, fill) => leadPages(toc, id, n, fill));
   // "Edit on GitHub" links into this repository.
   eleventyConfig.addGlobalData("docsRepo", docsRepo);
 

@@ -107,5 +107,5 @@ test("the figure animations play under .is-revealed and stop under reduced motio
   const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
   assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
   // Steps held for the reveal (with scripts) only outside reduced motion.
-  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.js \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.docs-wait \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
 });

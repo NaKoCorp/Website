@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { withSite } from "./helpers/site.js";
@@ -152,6 +152,22 @@ test("without docs there are no docs pages and no Docs link", async () => {
   }
 });
 
+test("with a single version, the docs bar names the release instead of a menu", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "one-version-"));
+  try {
+    await cp("tests/fixtures/docs/0.11", join(dir, "0.11"), { recursive: true });
+    await buildWithDocs(dir, async (out) => {
+      for (const p of ["en/docs", "en/docs/cli/sync", "fr/docs/cli"]) {
+        const html = await readFile(join(out, p, "index.html"), "utf8");
+        assert.doesNotMatch(html, /class="docs-version"/, p);
+        assert.match(html, /<span class="docs-version-single">Barking 0\.11\.2<\/span>/, p);
+      }
+    });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test("the docs stylesheet and script exist, and the stylesheet honours reduced motion", async () => {
   const css = await readFile("src/assets/docs/docs.css", "utf8");
   const js = await readFile("src/assets/docs/docs.js", "utf8");
@@ -159,6 +175,38 @@ test("the docs stylesheet and script exist, and the stylesheet honours reduced m
   assert.match(css, /grid-template-columns:\s*16rem minmax\(0, 70ch\) 14rem/);
   assert.match(js, /clipboard/);
   assert.match(js, /IntersectionObserver/);
+  // Sticky lists: top offset + their 4px focus-ring padding = 20px under the bar.
+  for (const list of ["docs-sidebar", "docs-onpage"]) {
+    const rule = new RegExp(`\\.${list} \\{[^}]*top: calc\\(var\\(--docs-top\\) \\+ 16px\\);[^}]*padding: 4px 6px`).exec(css);
+    assert.ok(rule, list);
+  }
+  // The docs bar insets its controls with longhand padding (8px each side).
+  assert.match(css, /\.docs-bar-inner \{[^}]*min-height: 48px; padding-top: 8px; padding-bottom: 8px;/);
+});
+
+test("figures: no dead tab stop, a hold docs.js lifts, every step on paper", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  const js = await readFile("src/assets/docs/docs.js", "utf8");
+  const f = await site();
+  // A figure is a tab stop only while it scrolls (docs.js), never in the HTML.
+  for (const html of Object.values(f)) {
+    if (typeof html === "string") assert.doesNotMatch(html, /<figure[^>]*tabindex/);
+  }
+  assert.match(js, /if \(scrollable\) f\.setAttribute\("tabindex", "0"\);\s*else f\.removeAttribute\("tabindex"\);/);
+  assert.match(js, /querySelectorAll\("\.docs-figure, \.prose \.docs-table"\)/);
+  // A long inline path breaks rather than widen a phone's page.
+  assert.match(css, /\.docs-main \.prose :is\(p, li\) code \{ overflow-wrap: break-word; \}/);
+  // The hold on animated steps is set inline, lifted by docs.js once the
+  // reveal is set up (before anything else it does), or after 3 seconds.
+  assert.match(f["en/docs/cli/sync"], /<script>\(function \(r\) \{ r\.classList\.add\("docs-wait"\); setTimeout\(function \(\) \{ r\.classList\.remove\("docs-wait"\); \}, 3000\);/);
+  const lift = js.indexOf('root.classList.remove("docs-wait")');
+  assert.ok(lift > 0 && lift < js.indexOf("navigator.clipboard") && lift < js.indexOf("new MutationObserver"));
+  assert.doesNotMatch(css, /\.js \.docs-figure/);
+  // Printed, a figure shows whole with every step.
+  const print = /@media print \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  assert.match(print, /\.docs-figure \{[^}]*opacity: 1 !important;[^}]*overflow: visible !important/);
+  assert.match(print, /\.docs-anim :is\(\.a-in, \.a-tok\) \{ animation: none !important; \}/);
+  assert.match(print, /\.docs-anim \.a-in \{ opacity: 1 !important; \}/);
 });
 
 test("each version's docs/assets is copied under /docs-assets/<id>/", async () => {
@@ -191,8 +239,8 @@ test("the sidebar and on-this-page list, written twice, repeat no id", async () 
 
 test("a figure comment renders its figure, in the page's language, revealed by docs.js", async () => {
   const f = await site();
-  const en = /<figure class="docs-figure" tabindex="0" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
-  const fr = /<figure class="docs-figure" tabindex="0" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
+  const en = /<figure class="docs-figure" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["en/docs/cli/sync"])?.[0] ?? "";
+  const fr = /<figure class="docs-figure" aria-labelledby="sync-cycle-title">[\s\S]*?<\/figure>/.exec(f["fr/docs/cli/sync"])?.[0] ?? "";
   assert.match(en, /<svg class="diagram docs-anim diagram-wide"[^>]*aria-labelledby="sync-cycle-title sync-cycle-desc"[\s\S]*<svg class="diagram docs-anim diagram-narrow"/);
   assert.match(en, /<title id="sync-cycle-title">One sync with the relays<\/title>/);
   assert.match(fr, /<title id="sync-cycle-title">Une synchronisation avec les relais<\/title>/);
@@ -201,6 +249,6 @@ test("a figure comment renders its figure, in the page's language, revealed by d
 
 test("the docs home shows the route figure where docs.js reveals figures", async () => {
   const f = await site();
-  assert.match(f["en/docs"], /class="docs-home-figure docs-figure">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);
+  assert.match(f["en/docs"], /<figure class="docs-home-figure docs-figure" aria-labelledby="docs-route-title">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);
   assert.match(f["fr/docs"], /<title id="docs-route-title">Le trajet d’un message dans la documentation<\/title>/);
 });

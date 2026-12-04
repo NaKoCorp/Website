@@ -36,33 +36,38 @@ async function resolves(out, url) {
 
 test("every internal link and resource of the built pages resolves", async () => {
   // The homepage links the docs unconditionally: build them from the fixture.
+  const previous = process.env.BARKING_DOCS_DIR;
   process.env.BARKING_DOCS_DIR = "tests/fixtures/docs";
   const broken = [];
   let checked = 0;
-  await withSite(
-    files,
-    async (out) => {
-      const pages = (await readdir(out, { recursive: true })).filter((f) => f.endsWith(".html"));
-      assert.ok(pages.includes(join("en", "blog", "style-guide", "index.html")), "drafts are built");
-      // The homepage is copied, not built: check it from src/.
-      const sources = [
-        ...pages.map((f) => ({ file: f, path: join(out, f) })),
-        { file: "index.html", path: join("src", "index.html") },
-      ];
-      for (const { file, path } of sources) {
-        const html = await readFile(path, "utf8");
-        for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
-          if (!isInternal(raw)) continue;
-          // Relative links resolve against the page; the query and fragment go.
-          const url = new URL(raw, `https://site${pagePath(file.split("\\").join("/"))}`).pathname;
-          checked++;
-          if (!(await resolves(out, url))) broken.push(`${file}: ${raw}`);
+  try {
+    await withSite(
+      files,
+      async (out) => {
+        const pages = (await readdir(out, { recursive: true })).filter((f) => f.endsWith(".html"));
+        assert.ok(pages.includes(join("en", "blog", "style-guide", "index.html")), "drafts are built");
+        // The homepage is copied, not built: check it from src/.
+        const sources = [
+          ...pages.map((f) => ({ file: f, path: join(out, f) })),
+          { file: "index.html", path: join("src", "index.html") },
+        ];
+        for (const { file, path } of sources) {
+          const html = await readFile(path, "utf8");
+          for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+            if (!isInternal(raw)) continue;
+            // Relative links resolve against the page; the query and fragment go.
+            const url = new URL(raw, `https://site${pagePath(file.split("\\").join("/"))}`).pathname;
+            checked++;
+            if (!(await resolves(out, url))) broken.push(`${file}: ${raw}`);
+          }
         }
-      }
-    },
-    { drafts: true },
-  );
-  delete process.env.BARKING_DOCS_DIR;
+      },
+      { drafts: true },
+    );
+  } finally {
+    if (previous === undefined) delete process.env.BARKING_DOCS_DIR;
+    else process.env.BARKING_DOCS_DIR = previous;
+  }
   assert.ok(checked > 20, `only ${checked} links checked`);
   assert.deepEqual(broken, []);
 });

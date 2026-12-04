@@ -6,14 +6,16 @@ pagination:
 permalink: "{{ home.url }}"
 ---
 {#- The docs home of one version and language (lib/docs.js `homes`): four
-    task cards, then the start and contribute sections, then the route figure. -#}
+    task cards, then the start and contribute sections, then the route figure.
+    Each card lists three pages; Security has two of its own, so it borrows
+    the limits page ("know the limits before you rely on it"). -#}
 {%- set l = site.labels[lang] -%}
 {%- set sections = docs.toc[home.version] -%}
 {%- set tasks = [
   { id: "server", title: l.taskServer, blurb: l.taskServerBlurb },
   { id: "cli", title: l.taskCli, blurb: l.taskCliBlurb },
   { id: "app", title: l.taskApp, blurb: l.taskAppBlurb },
-  { id: "security", title: l.taskSecurity, blurb: l.taskSecurityBlurb }
+  { id: "security", title: l.taskSecurity, blurb: l.taskSecurityBlurb, fill: ["start/limits"] }
 ] -%}
 <div class="blog-wrap docs-home">
   <div class="docs-home-main">
@@ -30,7 +32,7 @@ permalink: "{{ home.url }}"
         <h2><a href="{{ home | docsUrl(s.id) }}">{{ task.title }}</a></h2>
         <p>{{ task.blurb }}</p>
         <ul>
-          {%- for p in s | docsLeadPages(3) %}
+          {%- for p in sections | docsLeadPages(s.id, 3, task.fill) %}
           <li><a href="{{ home | docsUrl(p.path) }}">{{ p.titles[lang] }}</a></li>
           {%- endfor %}
         </ul>
@@ -44,7 +46,7 @@ permalink: "{{ home.url }}"
       {%- endif %}{% endfor %}
     </ul>
   </div>
-  <div class="docs-home-figure docs-figure">
+  <figure class="docs-home-figure docs-figure" aria-labelledby="docs-route-title">
     {% include "docs/figures/docs-route.njk" ignore missing %}
-  </div>
+  </figure>
 </div>

@@ -7,6 +7,49 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
 
+  // Figures first, so an error further down cannot leave them hidden.
+  // Below the fold they settle in once as they enter the viewport; any
+  // other (already on screen, reduced motion, no observer) is revealed now.
+  // ("is-pending", not blog.js's "will-reveal": blog.css hides a
+  // .prose .will-reveal until it gets blog.js's "in".) Then the steps no
+  // longer need docs.njk's "docs-wait" hold: a revealed figure animates
+  // from its first frame, a pending one is hidden whole.
+  var figures = document.querySelectorAll(".docs-figure");
+  if (figures.length) {
+    if (reduce || !("IntersectionObserver" in window)) {
+      each(figures, function (f) { f.classList.add("is-revealed"); });
+    } else {
+      var reveal = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add("is-revealed"); reveal.unobserve(e.target); }
+        });
+      }, { rootMargin: "0px 0px -10% 0px" });
+      each(figures, function (f) {
+        if (f.getBoundingClientRect().top > window.innerHeight) { f.classList.add("is-pending"); reveal.observe(f); }
+        else f.classList.add("is-revealed");
+      });
+    }
+  }
+  root.classList.remove("docs-wait");
+
+  // A figure or table wider than its column scrolls sideways (phones):
+  // .is-scrollable shows a fade at its right edge, .at-end removes it once
+  // scrolled through, and only then is it a tab stop (to scroll with keys).
+  var scrollState = function (f) {
+    var over = f.scrollWidth - f.clientWidth;
+    var scrollable = over > 1;
+    f.classList.toggle("is-scrollable", scrollable);
+    f.classList.toggle("at-end", f.scrollLeft >= over - 1);
+    if (scrollable) f.setAttribute("tabindex", "0");
+    else f.removeAttribute("tabindex");
+  };
+  var scrollers = document.querySelectorAll(".docs-figure, .prose .docs-table");
+  each(scrollers, function (f) {
+    scrollState(f);
+    f.addEventListener("scroll", function () { scrollState(f); }, { passive: true });
+  });
+  window.addEventListener("resize", function () { each(scrollers, scrollState); });
+
   // Screenshots with a dark version (<picture> with <source data-theme-dark>):
   // without JS the picture follows the system setting; here it follows the
   // site's theme and its toggle. Same function as blog.js (duplicated: the
@@ -128,40 +171,6 @@
     }
     update();
   }
-
-  // Figures below the fold settle in once as they enter the viewport; any
-  // other (already on screen, reduced motion, no observer) is revealed now.
-  // ("is-pending", not blog.js's "will-reveal": blog.css hides a
-  // .prose .will-reveal until it gets blog.js's "in".)
-  var figures = document.querySelectorAll(".docs-figure");
-  if (figures.length) {
-    if (reduce || !("IntersectionObserver" in window)) {
-      each(figures, function (f) { f.classList.add("is-revealed"); });
-    } else {
-      var reveal = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { e.target.classList.add("is-revealed"); reveal.unobserve(e.target); }
-        });
-      }, { rootMargin: "0px 0px -10% 0px" });
-      each(figures, function (f) {
-        if (f.getBoundingClientRect().top > window.innerHeight) { f.classList.add("is-pending"); reveal.observe(f); }
-        else f.classList.add("is-revealed");
-      });
-    }
-  }
-
-  // A figure wider than its column scrolls sideways (phones): .is-scrollable
-  // shows a fade at its right edge, .at-end removes it once scrolled through.
-  var scrollState = function (f) {
-    var over = f.scrollWidth - f.clientWidth;
-    f.classList.toggle("is-scrollable", over > 1);
-    f.classList.toggle("at-end", f.scrollLeft >= over - 1);
-  };
-  each(figures, function (f) {
-    scrollState(f);
-    f.addEventListener("scroll", function () { scrollState(f); }, { passive: true });
-  });
-  window.addEventListener("resize", function () { each(figures, scrollState); });
 
   // Version menu: Escape closes it (focus back on its summary), and so does
   // a click or focus elsewhere.

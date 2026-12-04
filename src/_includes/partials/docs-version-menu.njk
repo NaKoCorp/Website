@@ -1,7 +1,9 @@
 {#- A list of links in a <details>: works without JS. Each entry opens the
     same page in that version, or that version's home when it has no such
-    page. -#}
+    page. With a single version there is nothing to choose: the release, as
+    plain text. -#}
 {%- set item = doc or home -%}
+{%- if item.versionLinks.length > 1 %}
 <details class="docs-version">
   <summary><span class="docs-version-label">{{ l.version }}</span> {{ item.version }}{% if item.latest %} <span class="docs-latest">{{ l.latestTag }}</span>{% endif %}</summary>
   <ul>
@@ -10,3 +12,6 @@
     {%- endfor %}
   </ul>
 </details>
+{%- else %}
+<span class="docs-version-single">Barking {{ item.release }}</span>
+{%- endif %}

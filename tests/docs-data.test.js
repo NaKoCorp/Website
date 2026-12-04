@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadDocs } from "../lib/docs.js";
+import { leadPages, loadDocs } from "../lib/docs.js";
 
 const FIXTURE = "tests/fixtures/docs";
 
@@ -118,6 +118,16 @@ test("a page without a title is an error", () => {
   );
 });
 
+test("invalid front matter names the page", () => {
+  run(
+    (dir) => {
+      const f = join(dir, "0.11/docs/fr/cli/sync.md");
+      writeFileSync(f, readFileSync(f, "utf8").replace(/^description: .*$/m, "description: L'app iPhone : votre nom"));
+    },
+    (load) => assert.throws(load, /docs 0\.11: fr\/cli\/sync\.md: invalid front matter/),
+  );
+});
+
 test("a release directory without release.json is an error", () => {
   run(
     (dir) => rmSync(join(dir, "0.11/release.json")),
@@ -208,4 +218,13 @@ test("homes: one per version and language, the latest also versioned", () => {
   const latest = homes.find((h) => h.url === "/en/docs/0.11/");
   assert.equal(latest.canonicalUrl, "/en/docs/");
   assert.equal(latest.robots, null);
+});
+
+test("a home card lists the pages after the index, filled up to the count", () => {
+  const toc = loadDocs(FIXTURE).toc["0.11"];
+  const paths = (list) => list.map((p) => p.path);
+  assert.deepEqual(paths(leadPages(toc, "cli", 3)), ["cli/sync"]);
+  assert.deepEqual(paths(leadPages(toc, "app", 3, ["cli/sync", "app/help", "nope"])), ["app/help", "cli/sync"]);
+  assert.deepEqual(paths(leadPages(toc, "app", 1, ["cli/sync"])), ["app/help"]);
+  assert.deepEqual(leadPages(toc, "security", 3, ["cli/sync"]), []);
 });

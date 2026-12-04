@@ -79,7 +79,17 @@ test("with docs, the support pages redirect to the help page and leave the sitem
       assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${help}">`));
       assert.ok(html.includes(`<link rel="canonical" href="${SITE}${help}">`));
       assert.ok(html.includes(`<a href="${help}">`));
-      assert.ok(html.includes('content="noindex"'));
+      assert.ok(html.includes('<meta name="robots" content="noindex">'));
+      assert.match(html, new RegExp(`<html lang="${lang}">`));
+      assert.ok(html.includes('<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">'));
+      // Dark visitors: the theme script, then Ink painted before any stylesheet.
+      const head = html.slice(0, html.indexOf('rel="stylesheet"'));
+      assert.ok(head.includes('root.dataset.theme = stored() || system();'));
+      assert.match(head, /@media \(prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \{ background: #120E19;/);
+      assert.match(head, /html\[data-theme="dark"\] \{ background: #120E19;/);
+      const tokens = await readFile("src/assets/blog/tokens.css", "utf8");
+      assert.match(tokens, /--ink: #120E19;/);
+      assert.match(tokens, /--paper: #FBFAFC;/);
       assert.ok(!sitemap.includes(`/${lang}/support/`));
       assert.ok(sitemap.includes(`/${lang}/privacy/`) || sitemap.includes(`/${lang}/confidentialite/`));
       assert.ok((await read(`${lang}/docs/app/help/index.html`)).length > 0);
