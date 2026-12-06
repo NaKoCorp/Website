@@ -7,6 +7,15 @@ tags: [barking, ios, privacy, push]
 barking: true
 draft: false
 cta: Lancez un nœud qui accepte les réveils, ou relisez le format du jeton scellé et dites-nous où il cède.
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Le jeton de réveil** est désormais scellé vers la clé hybride X25519 + ML-KEM-768 du relais, sous le contexte `barking/v3/push-seal`. Son en-tête en clair fait 1 122 octets, et non plus 34, et un jeton scellé peut atteindre 1 344 octets, et non plus 256. Le schéma du jeton montre l’ancien format ([`push.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/push.rs#L1-L43))."
+    - "**Un `Wake`** porte au plus 40 jetons, et seules les connexions qui présentent un certificat de nœud peuvent en envoyer. Le relais répond `NodeFull` quand il a perdu un jeton de son côté ; tout ce qui se passe côté appareil reçoit toujours `Ok`."
+    - "**Les budgets** se comptent par groupe d’adresses (adresse IPv4 et /24 ; /64, /56 et /48 en IPv6) et par nœud, et le plus strict s’applique. Le relais entier accepte 4 000 jetons par seconde, dont 1 000 réservés aux petits émetteurs ([`limit.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-push/src/limit.rs#L53-L74))."
+    - "**L’`apns-collapse-id`** ne vient plus de la boîte : chaque appareil le dérive d’une clé locale, par motif et par jour, si bien qu’Apple voit au plus 2 étiquettes par appareil et par jour. La contrepartie : une bannière récente peut en remplacer une d’une autre conversation."
+    - "**Côté opérateur,** la clé du relais se crée avec `barking-push seal-keygen --out <fichier>` et sa partie publique s’affiche avec `seal-public --key <fichier>`. Les identifiants de clé commencent à 3. Étapes : [doc du relais push](https://github.com/NaKoCorp/Barking/blob/v0.12.0/docs/fr/server/push.md)."
 ---
 ## Le seul réveil qu’iOS permet
 

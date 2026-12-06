@@ -6,6 +6,12 @@ translationKey: hiding-metadata
 tags: [barking, privacy, metadata]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**The initial message** is now sealed with a hybrid key. A relay sees a 32-byte ephemeral key, a 1,088-byte ML-KEM ciphertext, then the sealed block. The leak described below, where a future quantum attacker learns who opened the conversation, no longer applies ([`envelope.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/envelope.rs#L203-L213))."
+    - "**The introduction mailbox** now comes from the device's signing key, blinded for each day, as Tor v3 does for onion services. Anyone holding the card can still compute it, so that limit stands, but a node checking ownership sees only the blinded key ([`barking-packet`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L101-L123))."
 ---
 End-to-end encryption hides what you say. It says nothing about who you say it to, when, or how much. Those three facts are metadata, and they are often enough: two people who write to each other every night at 2 a.m. tell a story without a single word of content.
 

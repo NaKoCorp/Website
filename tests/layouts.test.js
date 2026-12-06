@@ -176,7 +176,7 @@ test("blog header matches the homepage header: lockup, sections, EN / FR, GitHub
       assert.match(n, new RegExp(`href="/#${id}"`), id);
     assert.match(n, /class="nav-gh" href="https:\/\/github.com\/nakocorp\/barking"/);
   }
-  assert.match(nav(fr), new RegExp(labels.fr.navNode));
+  assert.match(nav(fr), new RegExp(labels.fr.navSecurity));
   // EN always comes first, as on the homepage; the current language is not a link.
   assert.match(nav(frIndex), /<a href="\/en\/blog\/"[^>]*><span lang="en">EN<\/span><\/a><span aria-hidden="true">\/<\/span><span aria-current="true" lang="fr">FR<\/span>/);
   assert.match(nav(frIndex), /href="\/fr\/blog\/" aria-current="page"/);

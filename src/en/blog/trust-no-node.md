@@ -6,6 +6,11 @@ translationKey: trust-no-node
 tags: [barking, security, threat-model]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**The protocol version** is now 6, and v0.12.0 accepts nothing older. Every QUIC connection also uses the hybrid TLS group `X25519MLKEM768`, with no fallback ([`barking-proto`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/lib.rs#L30))."
 ---
 Barking does not ask you to trust its relays. It assumes each one is hostile, including the ones NakoCorp would run, and is built so that this does not matter for what you write. It does matter for other things, and this article lists them. Three questions, no adjectives: what a relay sees, what it cannot do, and what it can.
 
