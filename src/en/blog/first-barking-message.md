@@ -2,11 +2,16 @@
 title: Send your first Barking message in 5 minutes
 description: Build the Barking CLI, create two identities, check a safety code, then exchange an encrypted message and its receipt as plain files.
 date: 2026-11-20T00:23:17+01:00
-updated: 2026-11-27
 translationKey: first-message
 tags: [barking, tutorial, rust]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Cards** now start with `barking2:`, and an invitation writes 3 `.pkt` files per device. This tutorial pins v0.2.0, whose commands still run as written, but v0.2.0 cannot reach v0.12.0 relays or apps."
+    - "**With v0.12.0,** `barking add` needs `--out` (or `--no-invite`), and `barking sync` rotates the device's keys first. Current steps: [first conversation](https://github.com/NaKoCorp/Barking/blob/v0.12.0/docs/en/cli/first-conversation.md)."
 ---
 In five minutes and two directories, you create two identities, check a safety code, exchange an end-to-end encrypted message inside a `.pkt` file and get its receipt back. No server, no network, no account. Then, if you have a relay at hand, `barking sync` does the same trip over the internet.
 

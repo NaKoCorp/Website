@@ -6,6 +6,15 @@ translationKey: post-quantum
 tags: [barking, cryptography, post-quantum]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Le premier message** est désormais scellé par une clé hybride X25519 + ML-KEM-768 : qui garde le paquet et casse X25519 plus tard ne peut toujours pas savoir qui a ouvert la conversation ([`envelope.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/envelope.rs#L203-L213))."
+    - "**Le transport QUIC** ne propose que le groupe TLS hybride `X25519MLKEM768` (0x11EC), sans repli sur X25519 seul ([`tls/mod.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/tls/mod.rs#L54-L61))."
+    - "**Les préclés tournent.** Chaque appareil renouvelle sa préclé signée et sa clé ML-KEM tous les 7 jours, et détruit les anciennes au bout de 30 jours (5 au plus). Les contacts reçoivent les nouvelles clés dans un `BundleUpdate`, envoyé après un délai aléatoire de 72 heures au plus. Les cartes ne portent toujours pas de clé à usage unique."
+    - "Ouvrir une session ajoute désormais au plus **2 462 octets** au premier paquet, et non plus 1 340."
+    - "**Encore classique :** les signatures Ed25519 et les pas du ratchet, comme ci-dessous, plus trois éléments que la liste oublie : l’enveloppe P-256 de la clé de la base sur iPhone, les clés de secours (elles ne tournent pas), et les connexions au service push d’Apple et au fournisseur de GIF. Le schéma de couverture montre l’état antérieur. Liste à jour : [`SECURITY.md`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening)."
 ---
 Quelqu’un qui enregistre aujourd’hui votre trafic chiffré n’a pas besoin de le casser aujourd’hui. Il peut le stocker et attendre un ordinateur quantique assez grand pour faire tourner l’algorithme de Shor contre X25519. La menace a un nom : *harvest now, decrypt later* (« enregistrer maintenant, déchiffrer plus tard »).
 

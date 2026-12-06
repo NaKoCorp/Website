@@ -11,10 +11,7 @@
     </a>
     <nav class="nav-links" aria-label="{{ l.navSections }}">
       <a href="/#how">{{ l.navHow }}</a>
-      <a href="/#transparency">{{ l.navTransparency }}</a>
       <a href="/#security">{{ l.navSecurity }}</a>
-      <a href="/#node">{{ l.navNode }}</a>
-      <a href="/#roadmap">{{ l.navRoadmap }}</a>
       <a href="{{ l.networkUrl }}"{% if page.url == l.networkUrl %} aria-current="page"{% endif %}>{{ l.network }}</a>
       {%- if docs.versions.length %}
       <a href="/{{ lang }}/docs/"{% if (page.url | string).indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a>

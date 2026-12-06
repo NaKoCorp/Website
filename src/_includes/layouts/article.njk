@@ -24,6 +24,9 @@ layout: layouts/base.njk
   </header>
   <div class="blog-wrap article-layout">
     <div class="article">
+      {%- if release %}
+      {% include "partials/release-note.njk" %}
+      {%- endif %}
       {%- if barking %}
       {% include "partials/prototype-warning.njk" %}
       {%- endif %}

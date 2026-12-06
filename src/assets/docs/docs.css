@@ -32,8 +32,10 @@
 .skip-link:focus { transform: none; }
 #docs-content:focus { outline: none; }
 
-/* A docs page lines its nav and footer up with the wider docs columns. */
-body:has(.docs-bar) :is(.site-nav, .site-footer) .blog-wrap,
+/* A docs page lines its footer up with the wider docs columns; the site nav
+   keeps the width it has on the homepage and the blog, so the header does
+   not move from one part of the site to another. */
+body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-bar-inner,
 .docs-old .blog-wrap,
 .docs-grid,

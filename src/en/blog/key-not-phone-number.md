@@ -6,6 +6,13 @@ translationKey: key-not-phone-number
 tags: [barking, identity, security, multi-device]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Contact cards** now start with `barking2:`. A `barking1:` card is refused as an old format ([`contact.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/contact.rs#L14-L16))."
+    - "**A card older than 37 days** is no longer used to write to someone: ask for a fresh one. Devices renew their prekeys every week and tell their contacts on their own."
+    - "**An invitation** is now three large packets, so its shape reveals nothing, and data stored by a version older than v0.12.0 is wiped at first launch."
 ---
 Most messengers know you by your phone number. That number belongs to a carrier, which can reassign it after you leave, or hand it to whoever talks a shop assistant into a new SIM. It also turns your address book into a map: upload it, and the service learns who knows whom.
 

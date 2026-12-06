@@ -6,6 +6,12 @@ translationKey: hiding-metadata
 tags: [barking, privacy, metadata]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Le message initial** est désormais scellé par une clé hybride. Un relais voit une clé éphémère de 32 octets, un chiffré ML-KEM de 1 088 octets, puis le bloc scellé. La fuite décrite plus bas, où un futur attaquant quantique apprend qui a ouvert la conversation, ne s’applique plus ([`envelope.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/envelope.rs#L203-L213))."
+    - "**La boîte d’introduction** vient désormais de la clé de signature de l’appareil, aveuglée pour chaque jour, comme le fait Tor v3 pour les services onion. Qui détient la carte peut toujours la calculer, donc cette limite demeure, mais un nœud qui vérifie la propriété ne voit que la clé aveuglée ([`barking-packet`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L101-L123))."
 ---
 Le chiffrement de bout en bout cache ce que vous dites. Il ne dit rien de la personne à qui vous le dites, ni de quand, ni de combien. Ces trois faits sont des métadonnées, et ils suffisent souvent : deux personnes qui s’écrivent chaque nuit à 2 h du matin racontent une histoire sans un seul mot de contenu.
 

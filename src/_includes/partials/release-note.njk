@@ -1,0 +1,17 @@
+{#- What changed in Barking since the article was written (frontmatter
+    `release: { version, changes: [inline Markdown] }`). The article body stays
+    a dated snapshot; this box says what no longer holds. -#}
+{%- set l = site.labels[lang] -%}
+<aside class="release-note" aria-labelledby="release-note-title">
+  <p class="release-note-head">
+    <span class="release-tag">v{{ release.version }}</span>
+    <strong id="release-note-title">{{ l.releaseNoteTitle }}</strong>
+  </p>
+  <p class="release-note-intro">{{ l.releaseNoteIntro }}</p>
+  <ul>
+    {%- for change in release.changes %}
+    <li>{{ change | mdInline | safe }}</li>
+    {%- endfor %}
+  </ul>
+  <p class="release-note-foot"><a href="https://github.com/NaKoCorp/Barking/releases/tag/v{{ release.version }}" target="_blank" rel="noopener">{{ l.releaseNotes }} v{{ release.version }} <span aria-hidden="true">↗</span></a></p>
+</aside>

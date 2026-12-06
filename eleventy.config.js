@@ -7,6 +7,7 @@ import { checkTranslations } from "./lib/translations.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
+import MarkdownIt from "markdown-it";
 import { leadPages, loadDocs, urlFor } from "./lib/docs.js";
 import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
 
@@ -150,6 +151,10 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("isoDate", (date) => isoDay(new Date(date)));
   eleventyConfig.addFilter("isoTimestamp", (date) => new Date(date).toISOString());
   eleventyConfig.addFilter("readingTime", readingTime);
+  // Inline Markdown in frontmatter strings (the release notes of an article):
+  // code spans, emphasis and links, no block elements.
+  const inlineMd = new MarkdownIt({ html: false, linkify: false, typographer: false });
+  eleventyConfig.addFilter("mdInline", (text) => inlineMd.renderInline(String(text ?? "")));
   // Network page: a census time (Unix seconds), an uptime, a country name.
   eleventyConfig.addFilter("censusTime", (secs, lang) => formatDateTime(new Date(secs * 1000), lang));
   eleventyConfig.addFilter("isoDateTime", (secs) => new Date(secs * 1000).toISOString());

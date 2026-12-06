@@ -68,10 +68,7 @@
     </a>
     <nav class="nav-links" aria-label="Sections">
       <a href="#how" data-i18n="nav_how">How it works</a>
-      <a href="#transparency" data-i18n="nav_transparency">Transparency</a>
       <a href="#security" data-i18n="nav_security">Security</a>
-      <a href="#node" data-i18n="nav_node">Run a node</a>
-      <a href="#roadmap" data-i18n="nav_roadmap">Roadmap</a>
       <a href="/en/network/" data-i18n="nav_network" data-href-fr="/fr/reseau/">Network</a>
       <a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>
       <a href="/en/blog/" data-i18n="nav_blog" data-blog-link>Blog</a>
@@ -103,7 +100,7 @@
       </div>
       <div class="hero-facts">
         <span data-i18n="hero_fact1">End-to-end encrypted</span>
-        <span data-i18n="hero_fact2">Post-quantum key exchange</span>
+        <span data-i18n="hero_fact2">Hybrid post-quantum key exchange</span>
         <span data-i18n="hero_fact3">Written in Rust</span>
         <span data-i18n="hero_fact4">Reproducible builds</span>
       </div>
@@ -497,6 +494,77 @@
   <div class="wrap"><p class="concept-note" data-i18n="concept_note">App screens are design concepts: the mobile apps are in development.</p></div>
 </section>
 
+<!-- POST-QUANTUM (v0.12.0) -->
+<section class="section tint" id="post-quantum" aria-labelledby="pq-h2">
+  <div class="wrap">
+    <div class="pq-head reveal">
+      <div>
+        <div class="eyebrow" data-i18n="pq_eyebrow">// post-quantum · v0.12.0</div>
+        <h2 class="h2" id="pq-h2" data-i18n="pq_h2">Two locks on every key exchange.</h2>
+      </div>
+      <div class="pq-intro">
+        <p class="lead" data-i18n="pq_p1">In early December 2026, US agencies relayed a warning from Anthropic and OpenAI: their models had found weaknesses in some of the cryptography that protects the internet. The NSA asked everyone to move to post-quantum now. One reading of its advisory, by cryptographer Filippo Valsorda, points at 256-bit elliptic curves such as Curve25519, and at EdDSA. Nothing more has been confirmed.</p>
+        <p class="lead" data-i18n="pq_p2">Barking did not wait to find out. Since v0.12.0, every key exchange it runs between its own apps and relays mixes X25519 with ML-KEM-768. To read recorded traffic, an attacker has to break both.</p>
+      </div>
+    </div>
+
+    <figure class="pq-lock reveal" aria-labelledby="pq-lock-cap">
+      <div class="pq-parts">
+        <div class="pq-part">
+          <span class="pq-name">X25519</span>
+          <span class="pq-kind" data-i18n="pq_x_kind">elliptic curve · 20 years of analysis</span>
+          <span class="pq-flag is-warn" data-i18n="pq_x_flag">in the family the advisory names</span>
+        </div>
+        <span class="pq-plus" aria-hidden="true">+</span>
+        <div class="pq-part">
+          <span class="pq-name">ML-KEM-768</span>
+          <span class="pq-kind" data-i18n="pq_k_kind">lattice · NIST FIPS 203</span>
+          <span class="pq-flag is-ok" data-i18n="pq_k_flag">not affected, according to both labs</span>
+        </div>
+        <span class="pq-arrow" aria-hidden="true"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h34M30 3l6 5-6 5"/></svg></span>
+        <div class="pq-part pq-key">
+          <span class="pq-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <span class="pq-name" data-i18n="pq_key">one session key</span>
+          <span class="pq-kind">HKDF-SHA256</span>
+        </div>
+      </div>
+      <figcaption id="pq-lock-cap" data-i18n="pq_cap">Both secrets go into one derivation. Breaking one family leaves the other standing.</figcaption>
+    </figure>
+
+    <div class="pq-ledger">
+      <div class="pq-col reveal">
+        <h3 class="pq-col-t"><span class="pq-dot is-ok" aria-hidden="true"></span><span data-i18n="pq_ok_t">Hybrid since v0.12.0</span></h3>
+        <ul>
+          <li data-i18n="pq_ok1"><strong>Every QUIC connection</strong>, app to relay and relay to relay: the TLS group X25519MLKEM768 only, no fallback to X25519 alone.</li>
+          <li data-i18n="pq_ok2"><strong>Session opening</strong>: PQXDH, three X25519 exchanges and one ML-KEM-768 secret.</li>
+          <li data-i18n="pq_ok3"><strong>The first message</strong> is sealed with a hybrid key: relays cannot learn who wrote it, even once X25519 falls.</li>
+          <li data-i18n="pq_ok4"><strong>Wake-up tokens</strong> sent to the push relay, and the <strong>root seed</strong> stored on the iPhone.</li>
+          <li data-i18n="pq_ok5"><strong>Prekeys renewed every week.</strong> Retired keys are destroyed after 30 days.</li>
+        </ul>
+      </div>
+      <div class="pq-col pq-col-limit reveal">
+        <h3 class="pq-col-t"><span class="pq-dot is-warn" aria-hidden="true"></span><span data-i18n="pq_no_t">Still classical, said plainly</span></h3>
+        <ul>
+          <li data-i18n="pq_no1"><strong>Signatures use Ed25519</strong>, an EdDSA scheme: identity, cards, prekey bundles, relay certificates. They cannot unlock recorded traffic, but a broken EdDSA would let someone forge a card live. Moving to ML-DSA is the next piece of work. No date yet.</li>
+          <li data-i18n="pq_no2"><strong>The database key envelope uses P-256</strong>, the only curve the iPhone's Secure Enclave offers.</li>
+          <li data-i18n="pq_no3"><strong>Ratchet steps use X25519 alone.</strong> Recorded traffic stays behind ML-KEM, but recovering from a stolen session state is classical.</li>
+          <li data-i18n="pq_no4"><strong>Rescue keys</strong> do not rotate, and connections to Apple's push service and the GIF provider depend on what they accept.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pq-foot reveal">
+      <p data-i18n="pq_break"><strong>No fallback, on purpose.</strong> v0.12.0 refuses older apps, relays and contact cards: a network that still accepted X25519 alone would be only as strong as X25519.</p>
+      <p class="pq-links">
+        <a href="https://github.com/NaKoCorp/Barking/releases/tag/v0.12.0" target="_blank" rel="noopener"><span data-i18n="pq_l1">Release notes</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening" target="_blank" rel="noopener">SECURITY.md <span aria-hidden="true">↗</span></a>
+        <a href="/en/blog/post-quantum-from-day-one/" data-href-fr="/fr/blog/post-quantique-des-le-premier-jour/"><span data-i18n="pq_l3">How the hybrid handshake works</span> <span aria-hidden="true">→</span></a>
+      </p>
+      <p class="pq-src"><span data-i18n="pq_src">Sources:</span> <a href="https://www.numerama.com/cyberguerre/2390909-le-message-est-assez-clair-quand-on-lit-entre-les-lignes-apres-lalerte-relayee-par-anthropic-et-openai-des-cryptographes-deduisent-ce-que-lia-aurait-casse.html" target="_blank" rel="noopener">Numerama, 3 Dec 2026</a> · <a href="https://www.presse-citron.net/anthropic-openai-percee-nsa/" target="_blank" rel="noopener">Presse-citron, 5 Dec 2026</a></p>
+    </div>
+  </div>
+</section>
+
 <!-- SECURITY -->
 <section class="section dark" id="security">
   <div class="wrap">
@@ -645,6 +713,7 @@
           <li data-i18n="ph1_4">S/Kademlia discovery and replication</li>
           <li data-i18n="ph1_5">Multi-device, up to 8</li>
           <li data-i18n="ph1_6">Reproducible, attested release builds</li>
+          <li data-i18n="ph1_7">Hybrid post-quantum transport and sessions</li>
         </ul>
       </div>
       <div class="phase now reveal">
@@ -671,6 +740,7 @@
         <ul>
           <li data-i18n="ph4_1">Serverless groups up to 500</li>
           <li data-i18n="ph4_2">Photos and videos, chunked and encrypted</li>
+          <li data-i18n="ph4_4">Post-quantum signatures (ML-DSA)</li>
           <li data-i18n="ph4_3">External security audit</li>
         </ul>
       </div>
