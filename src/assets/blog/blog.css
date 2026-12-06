@@ -161,6 +161,31 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 }
 .warning b, .warning strong { color: var(--warn-strong); }
 
+/* RELEASE NOTE: what changed in Barking since the article. A full border
+   in the accent wash, so it reads apart from the prototype warning. */
+.release-note {
+  margin: 32px 0 0;
+  padding: 20px 24px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+.release-note + .warning { margin-top: 16px; }
+.release-note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 8px; color: var(--fg); }
+.release-note-head strong { font-family: var(--font-mono); font-size: 15px; font-weight: 600; }
+.release-tag, .release-mark { font-family: var(--font-mono); font-size: 13px; color: var(--accent); }
+.release-tag { padding: 2px 8px; border: 1px solid var(--accent); border-radius: 6px; }
+.release-note-intro { margin: 0 0 8px; }
+.release-note ul { margin: 0; padding: 0; list-style: none; }
+.release-note li { position: relative; padding: 10px 0 10px 20px; border-top: 1px solid var(--border); }
+.release-note li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.release-note li strong { color: var(--fg); }
+.release-note code { font-size: .9em; }
+.release-note-foot { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: 14px; }
+
 /* CALL TO ACTION */
 .cta-block {
   margin-top: 56px;
@@ -233,7 +258,7 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 .site-nav .brand:hover { color: var(--fg); }
 .site-nav .brand-name { font-family: var(--font-mono); font-weight: 600; font-size: 19px; }
 .site-nav .brand-by { font-family: var(--font-mono); font-size: 11px; color: var(--fg-muted); border-left: 1px solid var(--border); padding-left: 12px; margin-left: 2px; }
-.site-nav .nav-links { display: flex; align-items: center; gap: 16px; }
+.site-nav .nav-links { display: flex; align-items: center; gap: 24px; }
 .site-nav .nav-links a { font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
 .site-nav .nav-links a:hover, .site-nav .nav-links a[aria-current] { color: var(--fg); }
 .site-nav .nav-right { display: flex; align-items: center; gap: 20px; flex: none; white-space: nowrap; }
@@ -247,18 +272,8 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 .site-nav .theme-toggle { min-width: 36px; min-height: 36px; font-size: 16px; color: var(--fg-muted); border-color: var(--border-strong); }
 .site-nav .theme-toggle:hover { color: var(--fg); border-color: var(--accent); }
 
-@media (max-width: 1150px) {
-  .site-nav .nav-links a { font-size: 12px; }
-}
 @media (max-width: 1080px) {
   .site-nav .nav-links { display: none; }
-}
-/* The six French links are longer: set at 12px, they collapse at 1150px
-   instead of wrapping. Same rule in the homepage's site.css. */
-.site-nav .nav-links:lang(fr) { gap: 12px; }
-.site-nav .nav-links:lang(fr) a { font-size: 12px; }
-@media (max-width: 1150px) {
-  .site-nav .nav-links:lang(fr) { display: none; }
 }
 
 /* LOGO TILE: the NakoCorp mark, white, on the brand gradient (a brand-fixed
@@ -578,7 +593,9 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 
 /* ARTICLE BODY: the column keeps its measure; the table of contents sits in
    the right margin on wide screens. */
-.article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr); column-gap: 48px; }
+/* The right column never drops below 232px, so the table of contents keeps
+   its headings on one or two lines; the left margin gives way first. */
+.article-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(232px, 1fr); column-gap: 48px; }
 .article { grid-column: 2; min-width: 0; padding: 8px 0 var(--section-y); }
 .toc { grid-column: 3; align-self: start; position: sticky; top: 108px; margin-top: 48px; max-width: 240px; font-family: var(--font-mono); font-size: var(--size-caption); }
 .toc[hidden] { display: none; }

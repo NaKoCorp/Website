@@ -51,7 +51,7 @@ layout: layouts/base.njk
       <span class="pill">{{ l.latest }}</span>
       <h2>{{ lead.data.title }}</h2>
       <span class="feature-desc">{{ lead.data.description }}</span>
-      <span class="article-meta">{% set postDate = lead.date %}{% set postUpdated = lead.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span><span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></span>
+      <span class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span>{%- if lead.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></span>
       <span class="feature-cta">{{ l.readArticle }} <span aria-hidden="true">→</span></span>
     </span>
   </a>
@@ -68,7 +68,7 @@ layout: layouts/base.njk
       <a class="post-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{% include (post.data.translationKey | coverInclude) %}</a>
       <div>
         <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
-        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = post.data.updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span><span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
+        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = (false if post.data.release else post.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span>{%- if post.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ post.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
         <p>{{ post.data.description }}</p>
         {%- if postTags.length %}
         <p class="post-tags">{% for tag in postTags %}<span class="tag">#{{ tag }}</span>{% endfor %}</p>

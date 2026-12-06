@@ -156,7 +156,7 @@ p { margin: 0; }
 .brand:hover { color: var(--fg); }
 .brand-name { font-family: var(--mono); font-weight: 600; font-size: 19px; }
 .brand-by { font-family: var(--mono); font-size: 11px; color: var(--fg-muted); border-left: 1px solid var(--border); padding-left: 12px; }
-.nav-links { display: flex; align-items: center; gap: 16px; }
+.nav-links { display: flex; align-items: center; gap: 24px; }
 .nav-links a { font-family: var(--mono); font-size: 13px; color: var(--fg-muted); }
 .nav-links a:hover { color: var(--fg); }
 .nav-right { display: flex; align-items: center; gap: 20px; }
@@ -315,6 +315,59 @@ p { margin: 0; }
 .libs .lbl { font-family: var(--mono); font-size: 13px; color: var(--fg-muted); margin-right: 8px; }
 .libs code { font-size: 12.5px; color: var(--fg); background: var(--surface-card); border: 1px solid var(--border); padding: 6px 10px; border-radius: 6px; }
 
+/* POST-QUANTUM (v0.12.0): the two-lock figure is the section's one moment;
+   the ledger keeps what is hybrid and what is not side by side, the limits
+   in the warning tones the blog uses for its own limit lists. */
+.pq-head { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: start; }
+.pq-head .h2 { margin-bottom: 0; text-wrap: balance; }
+.pq-intro .lead + .lead { margin-top: 16px; color: var(--fg); }
+.pq-lock { margin: 56px 0 0; padding: 32px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.pq-parts { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 16px; align-items: stretch; }
+.pq-part { display: flex; flex-direction: column; gap: 4px; padding: 20px; background: var(--section-base); border: 1px solid var(--border); border-radius: 12px; }
+.pq-name { font-family: var(--mono); font-size: 18px; font-weight: 600; color: var(--fg); }
+.pq-kind { font-family: var(--mono); font-size: 13px; color: var(--fg-muted); }
+.pq-flag { align-self: flex-start; margin-top: 12px; font-size: 13px; line-height: 1.4; padding: 4px 8px; border-radius: 6px; border: 1px solid; }
+.pq-flag.is-warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-border); }
+.pq-flag.is-ok { color: var(--status-ok); background: var(--ok-bg); border-color: transparent; }
+.pq-plus, .pq-arrow { align-self: center; font-family: var(--mono); font-size: 24px; color: var(--fg-soft); }
+.pq-arrow svg { display: block; width: 40px; height: 16px; color: var(--accent); }
+.pq-key { justify-content: center; background: var(--wash); border-color: var(--accent); }
+.pq-key .pq-name { color: var(--accent); }
+.pq-ico svg { display: block; width: 24px; height: 24px; color: var(--accent); margin-bottom: 4px; }
+.pq-lock figcaption { margin-top: 20px; font-family: var(--mono); font-size: 13px; color: var(--fg-muted); }
+.pq-ledger { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+.pq-col { padding: 28px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.pq-col-t { display: flex; align-items: center; gap: 10px; font-size: 16px; margin-bottom: 12px; }
+.pq-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
+.pq-dot.is-ok { background: var(--status-ok); }
+.pq-dot.is-warn { background: var(--warn-fg); }
+.pq-col ul { list-style: none; margin: 0; padding: 0; }
+.pq-col li { padding: 12px 0; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.6; color: var(--fg-muted); }
+.pq-col li strong { color: var(--fg); font-weight: 600; }
+.pq-col-limit { background: var(--warn-bg); border-color: var(--warn-border); }
+.pq-col-limit .pq-col-t, .pq-col-limit li { color: var(--warn-fg); }
+.pq-col-limit li { border-color: var(--warn-border); }
+.pq-col-limit li strong { color: var(--warn-strong, var(--warn-fg)); }
+.pq-foot { display: grid; gap: 16px; margin-top: 32px; }
+.pq-foot > p:first-child { font-size: 15px; line-height: 1.6; color: var(--fg-muted); max-width: 760px; }
+.pq-foot strong { color: var(--fg); }
+.pq-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--mono); font-size: 14px; }
+.pq-links a { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.pq-links a:hover { text-decoration-color: currentColor; }
+.pq-src { font-family: var(--mono); font-size: 13px; color: var(--fg-soft); }
+.pq-src a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1080px) {
+  .pq-head { grid-template-columns: 1fr; gap: 24px; }
+  .pq-parts { grid-template-columns: 1fr; }
+  .pq-plus, .pq-arrow { justify-self: center; }
+  .pq-arrow svg { transform: rotate(90deg); }
+}
+@media (max-width: 720px) {
+  .pq-lock { padding: 20px; margin-top: 40px; }
+  .pq-ledger { grid-template-columns: 1fr; }
+  .pq-col { padding: 20px; }
+}
+
 /* IDENTITY */
 .idtree { background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
 .idtree svg { width: 100%; height: auto; display: block; }
@@ -394,16 +447,6 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) { .theme-toggle { transition: none; } }
 
 /* RESPONSIVE */
-@media (max-width: 1150px) {
-  .nav-links a { font-size: 12px; }
-}
-/* The six French links are longer: set at 12px, they collapse at 1150px
-   instead of wrapping onto two lines. Same rule in the blog's blog.css. */
-.nav-links:lang(fr) { gap: 12px; }
-.nav-links:lang(fr) a { font-size: 12px; }
-@media (max-width: 1150px) {
-  .nav-links:lang(fr) { display: none; }
-}
 @media (max-width: 1080px) {
   .nav-links { display: none; }
   .pillars { grid-template-columns: repeat(2, 1fr); }

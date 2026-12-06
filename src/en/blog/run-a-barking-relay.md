@@ -7,6 +7,13 @@ tags: [barking, self-hosting, tutorial]
 barking: true
 draft: false
 cta: Run a relay, then tell the other operators where to find it.
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Every QUIC connection** now requires the hybrid TLS group `X25519MLKEM768`, so a node built from v0.7.0 as below cannot join today's network. Deploy v0.12.0 with the [server docs](https://github.com/NaKoCorp/Barking/tree/v0.12.0/docs/en/server); the node configuration keys shown here did not change ([`SECURITY.md`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening))."
+    - "**Each wake subscription** now stores up to 1,344 bytes, about 1.3 GB at the default cap."
+    - "**Push relay:** `barking-push seal-keygen --out <file>` replaces `keygen-seal`, `seal-public --key <file>` prints the public key, and key ids start at 3."
 ---
 A Barking relay is one static binary, one SQLite file and one UDP port. Run `barking-node init`, then `barking-node run`, and your machine keeps encrypted packets it cannot read, for at most 7 days, without ever writing a client's IP address.
 

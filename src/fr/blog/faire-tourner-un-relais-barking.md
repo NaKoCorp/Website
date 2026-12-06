@@ -7,6 +7,13 @@ tags: [barking, self-hosting, tutorial]
 barking: true
 draft: false
 cta: Lancez un relais, puis dites aux autres opérateurs où le trouver.
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Chaque connexion QUIC** exige désormais le groupe TLS hybride `X25519MLKEM768` : un nœud construit en v0.7.0 comme ci-dessous ne peut pas rejoindre le réseau actuel. Déployez la v0.12.0 avec la [doc serveur](https://github.com/NaKoCorp/Barking/tree/v0.12.0/docs/fr/server) ; les clés de configuration du nœud montrées ici n’ont pas changé ([`SECURITY.md`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening))."
+    - "**Chaque abonnement de réveil** stocke désormais jusqu’à 1 344 octets, environ 1,3 Go au plafond par défaut."
+    - "**Relais push :** `barking-push seal-keygen --out <fichier>` remplace `keygen-seal`, `seal-public --key <fichier>` affiche la clé publique, et les identifiants de clé commencent à 3."
 ---
 Un relais Barking, c’est un binaire statique, une base SQLite et un port UDP. Lancez `barking-node init`, puis `barking-node run`, et votre machine garde des paquets chiffrés qu’elle ne peut pas lire, au plus 7 jours, sans jamais écrire l’adresse IP d’un client.
 

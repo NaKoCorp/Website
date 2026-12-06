@@ -6,6 +6,11 @@ translationKey: trust-no-node
 tags: [barking, security, threat-model]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**La version du protocole** est désormais 6, et la v0.12.0 n’accepte rien de plus ancien. Chaque connexion QUIC utilise aussi le groupe TLS hybride `X25519MLKEM768`, sans repli ([`barking-proto`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/lib.rs#L30))."
 ---
 Barking ne vous demande pas de faire confiance à ses relais. Il suppose que chacun est hostile, y compris ceux que NakoCorp ferait tourner, et il est construit pour que cela ne change rien à ce que vous écrivez. Cela change d’autres choses, et cet article les énumère. Trois questions, sans adjectif : ce qu’un relais voit, ce qu’il ne peut pas faire, et ce qu’il peut faire.
 

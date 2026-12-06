@@ -7,6 +7,15 @@ tags: [barking, ios, privacy, push]
 barking: true
 draft: false
 cta: Run a node that accepts wake-ups, or read the sealed token format and tell us where it breaks.
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**The wake-up token** is now sealed to the relay's hybrid X25519 + ML-KEM-768 key, under the context `barking/v3/push-seal`. Its clear header is 1,122 bytes, not 34, and a sealed token can reach 1,344 bytes, not 256. The token diagram shows the earlier format ([`push.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/push.rs#L1-L43))."
+    - "**A `Wake`** carries at most 40 tokens, and only connections that present a node certificate may send one. The relay answers `NodeFull` when it dropped a token on its own side; anything that happens on the device's side still gets `Ok`."
+    - "**Budgets** are counted per address group (IPv4 address and /24; IPv6 /64, /56 and /48) and per node, and the strictest applies. The whole relay allows 4,000 tokens per second, 1,000 of them kept for light senders ([`limit.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-push/src/limit.rs#L53-L74))."
+    - "**The `apns-collapse-id`** no longer comes from the mailbox: each device derives it from a local key, per reason and per day, so Apple sees at most 2 labels per device per day. The trade-off: a newer banner can replace one from another conversation."
+    - "**Operators** create the relay's key with `barking-push seal-keygen --out <file>` and print its public half with `seal-public --key <file>`. Key ids start at 3. Steps: [push relay docs](https://github.com/NaKoCorp/Barking/blob/v0.12.0/docs/en/server/push.md)."
 ---
 ## The one wake-up iOS allows
 

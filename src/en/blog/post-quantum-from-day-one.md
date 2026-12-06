@@ -6,6 +6,15 @@ translationKey: post-quantum
 tags: [barking, cryptography, post-quantum]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**The first message** is now sealed with a hybrid X25519 + ML-KEM-768 key: someone who keeps the packet and later breaks X25519 still cannot learn who opened the conversation ([`envelope.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/envelope.rs#L203-L213))."
+    - "**The QUIC transport** offers only the hybrid TLS group `X25519MLKEM768` (0x11EC), with no fallback to X25519 alone ([`tls/mod.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-proto/src/tls/mod.rs#L54-L61))."
+    - "**Prekeys rotate.** Each device renews its signed prekey and its ML-KEM key every 7 days and destroys retired ones after 30 days (5 at most). Contacts receive the new keys in a `BundleUpdate`, sent after a random delay of up to 72 hours. Cards still carry no one-time prekeys."
+    - "Opening a session now adds at most **2,462 bytes** to the first packet, not 1,340."
+    - "**Still classical:** Ed25519 signatures and the ratchet steps, as below, plus three items the list below misses: the P-256 envelope of the database key on iPhone, the rescue keys (they do not rotate), and connections to Apple's push service and the GIF provider. The coverage diagram shows the earlier state. Current list: [`SECURITY.md`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening)."
 ---
 Someone who records your encrypted traffic today does not need to break it today. They can store it and wait for a quantum computer large enough to run Shor's algorithm against X25519. The threat has a name: *harvest now, decrypt later*.
 

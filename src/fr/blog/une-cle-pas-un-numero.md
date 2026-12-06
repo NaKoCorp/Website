@@ -6,6 +6,13 @@ translationKey: key-not-phone-number
 tags: [barking, identity, security, multi-device]
 barking: true
 draft: false
+updated: 2026-12-06
+release:
+  version: "0.12.0"
+  changes:
+    - "**Les cartes de contact** commencent désormais par `barking2:`. Une carte `barking1:` est refusée comme ancien format ([`contact.rs`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/contact.rs#L14-L16))."
+    - "**Une carte de plus de 37 jours** ne sert plus à écrire à quelqu’un : demandez-en une nouvelle. Les appareils renouvellent leurs préclés chaque semaine et préviennent leurs contacts d’eux-mêmes."
+    - "**Une invitation** fait désormais trois grands paquets, pour que sa forme ne révèle rien, et les données d’une version antérieure à la v0.12.0 sont effacées au premier lancement."
 ---
 La plupart des messageries vous connaissent par votre numéro de téléphone. Ce numéro appartient à un opérateur, qui peut le réattribuer quand vous partez, ou le confier à quiconque obtient une nouvelle carte SIM en boutique à votre place. Il fait aussi de votre carnet d’adresses une carte : téléversez-le, et le service apprend qui connaît qui.
 
