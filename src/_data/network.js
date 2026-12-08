@@ -1,12 +1,13 @@
 // The last census of the Barking network (see lib/network.js), for the
 // network page and /network/nodes.json. The file comes from the Pages
-// workflow: a fresh `barking census`, else the census the live site
-// publishes. Without one, the page shows its empty state.
+// workflow (scripts/census.js): the merged census of the latest Barking
+// releases, empty when no relay answered. Without one, the page shows its
+// empty state.
 //
 // NETWORK_CENSUS overrides the path (tests use a fixture).
 
 import { readFileSync } from "node:fs";
-import { byCountry, cleanCensus, mapLayers, operatorCount } from "../../lib/network.js";
+import { byCountry, byVersion, cleanCensus, mapLayers, operatorCount } from "../../lib/network.js";
 
 const DEFAULT_PATH = "network/nodes.json";
 
@@ -24,6 +25,7 @@ export default function () {
   return {
     census,
     countries,
+    versions: census ? byVersion(census.nodes) : [],
     operators: census ? operatorCount(census.nodes) : 0,
     map: mapLayers(countries),
   };

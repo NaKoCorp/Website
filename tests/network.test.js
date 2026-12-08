@@ -5,11 +5,14 @@ import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 import {
   byCountry,
+  byVersion,
   cleanCensus,
   dotMap,
   cleanText,
+  emptyCensus,
   formatUptime,
   mapLayers,
+  mergeCensuses,
   operatorCount,
   spreadMarkers,
 } from "../lib/network.js";
@@ -54,6 +57,49 @@ test("countries, operators and uptimes", async () => {
   assert.equal(formatUptime(90000, "fr"), "1 j 1 h");
   assert.equal(formatUptime(7200, "en"), "2 h");
   assert.equal(formatUptime(30, "en"), "1 min");
+});
+
+const node = (id, software, protocol, extra = {}) => ({
+  id, in_table: false, country: "FR", ip_country: "FR", asn: 64496, as_name: null, origin: "matches",
+  software, protocol, uptime_secs: 60, storage: "low", wake: null, ...extra,
+});
+const census = (nodes, extra = {}) => cleanCensus({ schema: 1, generated_at: 100, ipdb: null, truncated: false, unreachable: 0, nodes, ...extra });
+
+test("censuses of several releases merge into one list of relays", () => {
+  const newest = census([node("AAAAAAAA", "0.12.0", 6), node("BBBBBBBB", "0.12.0", 6)], { generated_at: 200, ipdb: "2026-12", unreachable: 3 });
+  const older = census([node("CCCCCCCC", "0.9.0", 5, { in_table: true }), node("AAAAAAAA", "0.9.0", 5, { in_table: true })], { unreachable: 2, truncated: true });
+  const m = mergeCensuses([newest, null, older]);
+  assert.deepEqual(m.nodes.map((n) => [n.id, n.software]), [["AAAAAAAA", "0.12.0"], ["BBBBBBBB", "0.12.0"], ["CCCCCCCC", "0.9.0"]]);
+  assert.equal(m.nodes[0].in_table, true, "in the table if any census says so");
+  assert.equal(m.generated_at, 200);
+  assert.equal(m.ipdb, "2026-12");
+  assert.equal(m.truncated, true);
+  // The newest census found 5 relays, 3 of them now listed: at least 2 did not answer.
+  assert.equal(m.unreachable, 2);
+  assert.equal(mergeCensuses([null, null]), null);
+});
+
+test("a relay that answers no census is not listed", () => {
+  const before = census([node("AAAAAAAA", "0.12.0", 6), node("BBBBBBBB", "0.12.0", 6)]);
+  const now = mergeCensuses([census([node("AAAAAAAA", "0.12.0", 6)], { unreachable: 1 })]);
+  assert.equal(before.nodes.length, 2);
+  assert.deepEqual(now.nodes.map((n) => n.id), ["AAAAAAAA"]);
+  assert.equal(now.unreachable, 1);
+  const empty = cleanCensus(emptyCensus(300));
+  assert.deepEqual(empty.nodes, []);
+  assert.equal(empty.generated_at, 300);
+});
+
+test("relays are counted per version, newest protocol and version first", () => {
+  const v = byVersion([
+    node("AAAAAAAA", "0.9.0", 5), node("BBBBBBBB", "0.12.0", 6), node("CCCCCCCC", "0.10.1", 5),
+    node("DDDDDDDD", "0.12.0", 6), node("EEEEEEEE", null, 6),
+  ]);
+  assert.deepEqual(v, [
+    { software: "0.12.0", protocol: 6, count: 2 },
+    { software: "0.10.1", protocol: 5, count: 1 },
+    { software: "0.9.0", protocol: 5, count: 1 },
+  ]);
 });
 
 test("the map lights only the countries holding relays", () => {
@@ -112,6 +158,8 @@ for (const p of [
     assert.ok(html.includes(p.mismatch), p.mismatch);
     assert.ok(html.includes('href="#country-FR"') && html.includes('id="country-FR"'));
     assert.ok(html.includes('data-generated="1795818646"'));
+    assert.ok(html.includes(p.lang === "en" ? "protocol 5" : "protocole 5"), "each relay shows its protocol");
+    assert.match(html, /class="net-versions">Versions/);
     assert.doesNotMatch(html, IPV4);
     assert.ok(!html.includes("2001:db8"));
   });
