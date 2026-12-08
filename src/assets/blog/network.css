@@ -148,6 +148,7 @@
   color: var(--fg-soft);
 }
 .net-summary { color: var(--fg-muted); }
+.net-versions { color: var(--fg-muted); }
 .net-num { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg); }
 
 /* LIST */
