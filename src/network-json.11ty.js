@@ -1,6 +1,6 @@
 // /network/nodes.json: the census as the page shows it (validated, no
-// address), for anyone who wants the raw data and as the Pages workflow's
-// fallback when a fresh census fails. Not written without a census.
+// address), for anyone who wants the raw data, and for pull request builds,
+// which run no census. Not written without a census.
 export const data = {
   eleventyExcludeFromCollections: true,
   eleventyComputed: {

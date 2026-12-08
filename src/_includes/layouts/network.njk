@@ -23,6 +23,9 @@ scripts: ["/assets/blog/network.js"]
     mapEmpty: "World map. No relay to place yet.",
     mapLegend: "A lit country holds at least one relay; the number counts them.",
     markerLabel: "{name}: {n}",
+    versions: "Versions:",
+    versionCount: "{n} on {v}",
+    protocol: "protocol {n}",
     listTitle: "Every relay",
     listEmpty: "No relay answered the last census.",
     listNoCensus: "The list appears here after the first census.",
@@ -55,6 +58,9 @@ scripts: ["/assets/blog/network.js"]
     mapEmpty: "Carte du monde. Aucun relais à placer pour l’instant.",
     mapLegend: "Un pays allumé héberge au moins un relais ; le nombre les compte.",
     markerLabel: "{name} : {n}",
+    versions: "Versions :",
+    versionCount: "{n} en {v}",
+    protocol: "protocole {n}",
     listTitle: "Tous les relais",
     listEmpty: "Aucun relais n’a répondu au dernier recensement.",
     listNoCensus: "La liste apparaîtra ici après le premier recensement.",
@@ -120,6 +126,11 @@ scripts: ["/assets/blog/network.js"]
       <figcaption>
         {%- if c and c.nodes.length %}
         <span class="net-summary">{{ t.summary | replace("{r}", count(c.nodes.length, t.relay)) | replace("{c}", count(network.countries.length, t.country)) | replace("{o}", count(network.operators, t.operator)) | safe }}</span>
+        {%- if network.versions.length %}
+        <span class="net-versions">{{ t.versions }}
+          {%- for v in network.versions %} {{ t.versionCount | replace("{n}", '<b class="net-num">' + v.count + '</b>') | replace("{v}", '<span class="net-code">' + v.software + '</span>' + ((" (" + (t.protocol | replace("{n}", v.protocol)) + ")") if v.protocol != null else "")) | safe }}{{ "," if not loop.last }}{% endfor -%}
+        </span>
+        {%- endif %}
         <span>{{ t.mapLegend }}</span>
         {%- else %}
         <span>{{ t.mapEmpty }}</span>
@@ -151,7 +162,7 @@ scripts: ["/assets/blog/network.js"]
             {%- elif n.origin == "mismatch" %}<span class="net-check is-warn">{% if n.ip_country and n.ip_country != n.country %}{{ t.mismatchCountry | replace("{name}", n.ip_country | countryName(lang)) }}{% else %}{{ t.mismatchOperator }}{% endif %}</span>
             {%- else %}<span class="net-check">{{ t.unverifiable }}</span>{% endif -%}
           </span></td>
-          <td data-label="{{ t.cols[4] }}"><span class="net-v">{% if n.software %}<span class="net-code">{{ n.software }}</span>{% else %}<span class="net-muted">—</span>{% endif %}</span></td>
+          <td data-label="{{ t.cols[4] }}"><span class="net-v">{% if n.software %}<span class="net-code">{{ n.software }}</span>{% if n.protocol != null %} <span class="net-muted">{{ t.protocol | replace("{n}", n.protocol) }}</span>{% endif %}{% else %}<span class="net-muted">—</span>{% endif %}</span></td>
           <td data-label="{{ t.cols[5] }}" class="net-figure"><span class="net-v">{{ (n.uptime_secs | uptime(lang)) or "—" }}</span></td>
           <td data-label="{{ t.cols[6] }}" class="net-tier"><span class="net-v">{{ t.tiers[n.storage] if n.storage else "—" }}</span></td>
         </tr>
