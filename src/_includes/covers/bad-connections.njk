@@ -1,0 +1,67 @@
+{#- Cover of article 13, drawn with the theme's colours. Decorative: the title
+    sits next to it. Left, the client (barking-net) with its signal bars;
+    right, a node; between them the internet link (transport-coloured: it
+    carries the fetch). Below, the fetch as a track of pages. The story:
+    three 1 MiB pages land; the link breaks (bolt, gap, bars drop); the
+    saved position, the marker, stays where the fetch stopped; the link
+    comes back and the fetch resumes from the marker, with small pages
+    first, then larger ones as the link proves itself. The resting state is
+    the end of the story: a full track, the link up, the marker still
+    showing where it resumed. Motion, once, only without reduced motion.
+    No loop. No ids: the cover appears several times on the blog index.
+    Text: crate names, plus the page sizes in the page's units (MiB/Mio). -#}
+<svg class="cover-art cover-cut" viewBox="0 0 640 360" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)">
+<rect width="640" height="360" fill="var(--cover-bg)"/>
+<g fill="none" stroke="var(--cover-grid)" stroke-width="1" opacity=".6">
+<path d="M0 60H640M0 120H640M0 180H640M0 240H640M0 300H640"/>
+<path d="M80 0V360M160 0V360M240 0V360M320 0V360M400 0V360M480 0V360M560 0V360"/>
+</g>
+<g stroke="var(--transport-net)" stroke-width="2.5" stroke-linecap="round">
+<path d="M176 120H298"/>
+<path class="cut-gap" d="M298 120H342"/>
+<path d="M342 120H464"/>
+</g>
+<path class="cut-bolt" d="M326 86L310 118H330L314 152" fill="none" stroke="var(--cover-threat)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="40" y="72" width="136" height="96" rx="14" fill="var(--cover-node)" stroke="var(--accent)" stroke-width="2"/>
+<g fill="var(--accent)">
+<rect x="60" y="116" width="8" height="10" rx="2"/>
+<rect class="cut-bar" x="72" y="108" width="8" height="18" rx="2"/>
+<rect class="cut-bar" x="84" y="100" width="8" height="26" rx="2"/>
+<rect class="cut-bar" x="96" y="92" width="8" height="34" rx="2"/>
+</g>
+<text x="60" y="152" font-size="13" fill="var(--cover-line)">barking-net</text>
+<rect x="464" y="72" width="136" height="96" rx="14" fill="var(--cover-node)" stroke="var(--cover-line)" stroke-width="1.5"/>
+<g fill="var(--cover-chip)">
+<rect x="484" y="92" width="96" height="10" rx="5"/>
+<rect x="484" y="110" width="72" height="10" rx="5"/>
+</g>
+<text x="484" y="152" font-size="13" fill="var(--cover-line)">barking-node</text>
+<rect x="40" y="232" width="560" height="40" rx="10" fill="var(--cover-node)" stroke="var(--cover-chip)" stroke-width="1.5"/>
+<g fill="var(--transport-net)">
+<rect class="cut-cell" style="--t:.4" x="46" y="238" width="76" height="28" rx="5"/>
+<rect class="cut-cell" style="--t:1" x="126" y="238" width="76" height="28" rx="5"/>
+<rect class="cut-cell" style="--t:1.6" x="206" y="238" width="76" height="28" rx="5"/>
+</g>
+<g fill="var(--transport-net)" opacity=".7">
+<rect class="cut-cell" style="--t:5.2" x="286" y="238" width="16" height="28" rx="4"/>
+<rect class="cut-cell" style="--t:5.45" x="306" y="238" width="16" height="28" rx="4"/>
+<rect class="cut-cell" style="--t:5.7" x="326" y="238" width="16" height="28" rx="4"/>
+<rect class="cut-cell" style="--t:5.95" x="346" y="238" width="16" height="28" rx="4"/>
+<rect class="cut-cell" style="--t:6.3" x="366" y="238" width="36" height="28" rx="5"/>
+<rect class="cut-cell" style="--t:6.7" x="406" y="238" width="36" height="28" rx="5"/>
+</g>
+<g fill="var(--transport-net)">
+<rect class="cut-cell" style="--t:7.1" x="446" y="238" width="72" height="28" rx="5"/>
+<rect class="cut-cell" style="--t:7.6" x="522" y="238" width="72" height="28" rx="5"/>
+</g>
+<g class="cut-mark">
+<path d="M276 208L284 220L292 208Z" fill="var(--accent)"/>
+<path d="M284 222V282" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+</g>
+{%- set fr = lang == "fr" %}
+<g fill="var(--cover-line)" font-size="11">
+<text x="46" y="300">1 {{ "Mio" if fr else "MiB" }}</text>
+<text x="286" y="300">64 {{ "Kio" if fr else "KiB" }}</text>
+<text x="594" y="300" text-anchor="end">1 {{ "Mio" if fr else "MiB" }}</text>
+</g>
+</svg>

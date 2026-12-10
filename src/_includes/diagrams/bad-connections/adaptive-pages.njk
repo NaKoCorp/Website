@@ -1,0 +1,78 @@
+{#- Article 13: the page size the client keeps for one node, sync after
+    sync, from crates/barking-proto/src/client.rs and
+    crates/barking-net/src/state.rs (recover_page_bytes) at v0.12.0.
+    Log scale, 30 px per doubling: 1 MiB at y = 52, 16 KiB at y = 232; one
+    column of 64 px per sync from x = 96. Sync 1: instant resets bring the
+    size down, but what is kept stops at the 64 KiB floor; the end of the
+    sync doubles it (128 KiB). Sync 2: a page times out at a measured low
+    throughput: 16 KiB, confirmed, so it stays. Syncs 3 to 8 end without a
+    slow timeout: it doubles each time, back to 1 MiB. Steps (--i) play in
+    order when the figure scrolls into view. No transport colours. ids are
+    prefixed with the diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Page size kept for one node, sync after sync",
+    desc: "A staircase on a scale from 16 KiB to 1 MiB, over nine syncs with one node. In sync 1, instant resets bring the page size down, but the size kept stops at the 64 KiB floor, and the end of the sync doubles it to 128 KiB. In sync 2, a page times out at a measured low throughput: the kept size drops to 16 KiB, below the floor, and stays there because the timeout confirmed it. From sync 3 on, no slow timeout: the size doubles at the end of each sync, 32, 64, 128, 256 and 512 KiB, back to 1 MiB in sync 9.",
+    sizes: ["1 MiB", "256 KiB", "64 KiB", "16 KiB"],
+    reset: "instant resets",
+    floor: "floor after a reset",
+    slow: ["timeout at a low", "measured throughput"],
+    grow: "doubles at the end of each sync",
+    axis: "syncs with this node"
+  },
+  fr: {
+    title: "Taille de page gardée pour un nœud, synchro après synchro",
+    desc: "Un escalier sur une échelle de 16 Kio à 1 Mio, sur neuf synchros avec un nœud. À la synchro 1, des coupures instantanées font descendre la taille de page, mais la taille gardée s’arrête au plancher de 64 Kio, et la fin de la synchro la double à 128 Kio. À la synchro 2, une page dépasse son délai à un débit mesuré faible : la taille gardée tombe à 16 Kio, sous le plancher, et y reste parce que le délai l’a confirmée. À partir de la synchro 3, plus de délai lent : la taille double à la fin de chaque synchro, 32, 64, 128, 256 et 512 Kio, jusqu’à revenir à 1 Mio à la synchro 9.",
+    sizes: ["1 Mio", "256 Kio", "64 Kio", "16 Kio"],
+    reset: "coupures instantanées",
+    floor: "plancher après une coupure",
+    slow: ["délai dépassé à", "débit mesuré faible"],
+    grow: "double à la fin de chaque synchro",
+    axis: "synchros avec ce nœud"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 296" role="img" aria-labelledby="adaptive-pages-title adaptive-pages-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="adaptive-pages-title">{{ t.title }}</title>
+<desc id="adaptive-pages-desc">{{ t.desc }}</desc>
+<g class="step" style="--i:0">
+<g stroke="var(--border)" stroke-width="1">
+{%- for y in [52, 112, 172, 232] %}
+<path d="M96 {{ y }}H672"/>
+{%- endfor %}
+</g>
+<g fill="var(--fg-soft)" text-anchor="end">
+{%- for y in [52, 112, 172, 232] %}
+<text x="86" y="{{ y + 4 }}">{{ t.sizes[loop.index0] }}</text>
+{%- endfor %}
+</g>
+<g fill="var(--fg-soft)" text-anchor="middle">
+{%- for i in range(1, 10) %}
+<text x="{{ 64 + 64 * i }}" y="262">{{ i }}</text>
+{%- endfor %}
+</g>
+<g stroke="var(--border)" stroke-width="1">
+{%- for i in range(0, 10) %}
+<path d="M{{ 96 + 64 * i }} 244V250"/>
+{%- endfor %}
+</g>
+<text x="384" y="286" text-anchor="middle" fill="var(--fg-muted)">{{ t.axis }}</text>
+<path d="M96 172H672" stroke="var(--fg-muted)" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="672" y="164" text-anchor="end" fill="var(--fg-muted)">{{ t.floor }}</text>
+</g>
+<g class="step" style="--i:1">
+<path d="M96 52H124V172H160V142" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M124 74L118 92H128L122 110" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="136" y="92" fill="var(--danger)">{{ t.reset }}</text>
+</g>
+<g class="step" style="--i:2">
+<path d="M160 142H188V232H224" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="188" cy="200" r="7" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.5"/>
+<path d="M188 196V200L191 202" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+<text x="176" y="200" text-anchor="end" fill="currentColor">{{ t.slow[0] }}</text>
+<text x="176" y="214" text-anchor="end" fill="currentColor">{{ t.slow[1] }}</text>
+</g>
+<g class="step" style="--i:3">
+<path d="M224 232H288V202H352V172H416V142H480V112H544V82H608V52H672" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="300" y="104" fill="var(--accent)">{{ t.grow }}</text>
+</g>
+</svg>
