@@ -1,5 +1,6 @@
-{#- Every blog page. `data-theme="light"` is the no-JS default; the theme
-    script replaces it before the first paint. -#}
+{#- Every page but the homepage builds on this layout. Without JS the page
+    follows the system theme (tokens.css); the theme script sets
+    `data-theme` before the first paint. -#}
 {%- set l = site.labels[lang] -%}
 {#- A standalone page (privacy, support) belongs to the site, not the blog. -#}
 {#- A docs page names its own site (`siteTitle`), canonical URL, robots rule
@@ -27,10 +28,13 @@
   {%- set alternates = [{ lang: "en", url: "/en/blog/" }, { lang: "fr", url: "/fr/blog/" }] -%}
 {%- endif -%}
 <!doctype html>
-<html lang="{{ lang }}" data-theme="light">
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FBFAFC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#120E19" media="(prefers-color-scheme: dark)">
 {% include "partials/theme-script.njk" %}
 {#- The homepage and the blog share the language choice: a blog page records
     its language under the homepage's key, so "/" opens in the same language. -#}
@@ -62,6 +66,17 @@
 {%- if updated %}
 <meta property="article:modified_time" content="{{ updated | isoTimestamp }}">
 {%- endif %}
+{%- for tag in tags or [] %}
+<meta property="article:tag" content="{{ tag }}">
+{%- endfor %}
+{#- An article, for search engines: the shared og image, NakoCorp as author
+    and publisher. `dump` writes JSON; "<" is escaped so no text can close
+    the script. -#}
+{%- set published = page.date | isoTimestamp %}
+{%- set modified = (updated | isoTimestamp) if updated else published %}
+{%- set org = { "@type": "Organization", "name": "NakoCorp", "url": site.url, "logo": site.url + "/assets/nakocorp-logo.svg" } %}
+{%- set ld = { "@context": "https://schema.org", "@type": "BlogPosting", "headline": title, "description": pageDescription, "datePublished": published, "dateModified": modified, "inLanguage": lang, "image": ogImage, "url": canonical, "mainEntityOfPage": canonical, "keywords": tags or [], "author": org, "publisher": org } %}
+<script type="application/ld+json">{{ ld | dump | replace("<", "\\u003c") | safe }}</script>
 {%- endif %}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -70,7 +85,11 @@
 <meta name="twitter:description" content="{{ pageDescription }}">
 <meta name="twitter:image" content="{{ ogImage }}">
 <link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
+{#- Headings are set in Fira Code 600: fetched with the stylesheets, so the
+    h1 does not reflow late. -#}
+<link rel="preload" href="/assets/blog/fonts/fira-code-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/blog/tokens.css">
+<link rel="stylesheet" href="/assets/blog/chrome.css">
 <link rel="stylesheet" href="/assets/blog/blog.css">
 {%- for href in styles %}
 <link rel="stylesheet" href="{{ href }}">
@@ -80,13 +99,11 @@
 {%- endfor %}
 </head>
 <body>
-{#- A page that names `skipTo` (docs pages) opens with a link past the nav to
-    that element: the first thing a keyboard reaches. -#}
-{%- if skipTo %}
-<a class="skip-link" href="#{{ skipTo }}">{{ l.skipToContent }}</a>
-{%- endif %}
+{#- Every page opens with a link past the nav: the first thing a keyboard
+    reaches. A docs page points it at its content column (`skipTo`). -#}
+<a class="skip-link" href="#{{ skipTo or 'main' }}">{{ l.skipToContent }}</a>
 {% include "partials/nav.njk" %}
-<main id="main">
+<main id="main" tabindex="-1">
 {{ content | safe }}
 </main>
 {% include "partials/footer.njk" %}

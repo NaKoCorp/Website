@@ -93,7 +93,8 @@
   color-scheme: light;
 }
 
-/* Semantic colours: Ink. */
+/* Semantic colours: Ink. Chosen with the toggle, or, without JS or before
+   any choice, by the system preference. */
 [data-theme="dark"] {
   --surface: var(--ink);
   --surface-alt: var(--ink-2);
@@ -124,26 +125,58 @@
   --warn-strong: var(--on-dark);
   color-scheme: dark;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: var(--ink);
+    --surface-alt: var(--ink-2);
+    --surface-card: var(--ink-2);
+    --fg: var(--on-dark);
+    --fg-muted: var(--on-dark-muted);
+    --fg-soft: var(--on-dark-soft);
+    --border: var(--ink-line);
+    --border-strong: var(--muted);
+    --transport-net: var(--net);
+    --accent: var(--purple-l);
+    --field: var(--ink-3);
+    --segment: var(--ink-2);
+    --fill-disabled: var(--ink-3);
+    --fg-disabled: var(--on-dark-soft);
+    --border-disabled: var(--ink-line);
+    --toggle-on: var(--purple);
+    --focus-ring: var(--purple-l);
+    --terminal-bg: var(--ink-3);
+    --terminal-fg: var(--term-fg);
+    --status-ok: var(--ok);
+    --danger: var(--threat);
+    /* purple-d on ink fails contrast: hover brightens Ink text to on-dark instead. */
+    --accent-hover: var(--on-dark);
+    --warn-bg: var(--ink-3);
+    --warn-border: var(--warning-fg);
+    --warn-fg: var(--warning-border);
+    --warn-strong: var(--on-dark);
+    color-scheme: dark;
+  }
+}
 
 /* Type, space and shape. */
 :root {
   --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
 
-  --size-display-hero: 50px;
-  --size-display-cta: 40px;
-  --size-heading-section: 38px;
-  --size-heading-feature: 22px;
-  --size-heading-card: 16px;
-  --size-heading-mobile: 28px;
-  --size-lead: 18px;
-  --size-body: 15px;
-  --size-body-sm: 14px;
-  --size-eyebrow: 13px;
-  --size-code: 12.5px;
-  --size-caption: 12px;
-  --size-tag: 11px;
-  --size-reading: 17px;
+  --size-display-hero: 3.125rem; /* 50px */
+  --size-display-cta: 2.5rem; /* 40px */
+  --size-heading-section: 2.375rem; /* 38px */
+  --size-heading-feature: 1.375rem; /* 22px */
+  --size-heading-card: 1rem; /* 16px */
+  --size-heading-mobile: 1.75rem; /* 28px */
+  --size-lead: 1.125rem; /* 18px */
+  --size-body: 0.9375rem; /* 15px */
+  --size-body-sm: 0.875rem; /* 14px */
+  --size-eyebrow: 0.8125rem; /* 13px */
+  --size-code: 0.78125rem; /* 12.5px */
+  --size-caption: 0.75rem; /* 12px */
+  --size-tag: 0.6875rem; /* 11px */
+  --size-reading: 1.0625rem; /* 17px */
 
   --leading-display: 1.2;
   --leading-feature: 1.3;

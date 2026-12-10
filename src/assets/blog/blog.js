@@ -1,5 +1,6 @@
 // Reading aids for article pages: progress bar, table of contents with the
-// current section, and the one-time reveal of figures. Everything here is an
+// current section, copy buttons on code blocks, and the one-time reveal of
+// figures. Everything here is an
 // enhancement: without JS the article reads the same, minus these aids.
 (function () {
   var article = document.querySelector("[data-article]");
@@ -85,6 +86,62 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   onScroll();
+
+  // Copy buttons on code blocks, as in the docs: in the bar of a terminal
+  // block, else over the block's corner. The labels come from the page
+  // (data-copy-label / data-copied-label); a status region says "Copied".
+  // Without the Clipboard API there is no button.
+  var copyLabel = article.getAttribute("data-copy-label");
+  var copiedLabel = article.getAttribute("data-copied-label");
+  var codes = article.querySelectorAll(".prose pre");
+  if (copyLabel && codes.length && navigator.clipboard && window.isSecureContext !== false) {
+    var status = document.createElement("span");
+    status.className = "visually-hidden";
+    status.setAttribute("role", "status");
+    document.body.appendChild(status);
+    var ICON_COPY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
+    var ICON_DONE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+    var setLabel = function (button, done) {
+      // The icons are constants; the label goes in as text.
+      button.innerHTML = (done ? ICON_DONE : ICON_COPY) + "<span></span>";
+      button.lastChild.textContent = done ? copiedLabel : copyLabel;
+      button.classList.toggle("is-copied", done);
+    };
+    Array.prototype.forEach.call(codes, function (pre) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      setLabel(button, false);
+      var bar = pre.parentNode.classList.contains("term") && pre.parentNode.querySelector(".term-bar");
+      if (bar) {
+        bar.appendChild(button);
+      } else {
+        var wrap = document.createElement("div");
+        wrap.className = "code-wrap";
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        wrap.appendChild(button);
+      }
+      var timer;
+      button.addEventListener("click", function () {
+        navigator.clipboard.writeText(pre.textContent.replace(/\n$/, "")).then(function () {
+          setLabel(button, true);
+          status.textContent = "";
+          // A new text node each time, so a second copy is announced too.
+          setTimeout(function () { status.textContent = copiedLabel; }, 50);
+          clearTimeout(timer);
+          timer = setTimeout(function () { setLabel(button, false); status.textContent = ""; }, 1500);
+        }, function () {
+          // Refused (permissions): select the code so it can be copied by hand.
+          var range = document.createRange();
+          range.selectNodeContents(pre);
+          var sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        });
+      });
+    });
+  }
 
   // Figures below the fold settle in once, as they enter the viewport.
   if (!reduce && "IntersectionObserver" in window) {

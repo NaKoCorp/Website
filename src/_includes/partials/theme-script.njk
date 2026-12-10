@@ -1,9 +1,13 @@
 {#- Inline, in <head>, before any stylesheet: sets <html data-theme> before the
-    first paint, then wires every .theme-toggle once the DOM is ready. -#}
+    first paint, then wires every .theme-toggle once the DOM is ready.
+    A stored theme is an override of the system preference: choosing the
+    theme the system already asks for removes it, so the page follows the
+    system again. Other tabs follow through the storage event. -#}
 <script>
 (function () {
   var root = document.documentElement;
   var KEY = "theme";
+  var query = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function stored() {
     try {
       var value = localStorage.getItem(KEY);
@@ -13,24 +17,40 @@
     }
   }
   function system() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return query && query.matches ? "dark" : "light";
   }
-  root.dataset.theme = stored() || system();
+  function apply() {
+    root.dataset.theme = stored() || system();
+  }
+  apply();
+  var buttons = [];
+  function sync() {
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false");
+    }
+  }
+  function refresh() {
+    apply();
+    sync();
+  }
+  if (query) {
+    if (query.addEventListener) query.addEventListener("change", refresh);
+    else if (query.addListener) query.addListener(refresh);
+  }
+  window.addEventListener("storage", function (event) {
+    if (event.key === KEY || event.key === null) refresh();
+  });
+  function toggle() {
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    try {
+      if (next === system()) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, next);
+    } catch (e) {}
+    root.dataset.theme = next;
+    sync();
+  }
   function wire() {
-    var buttons = document.querySelectorAll(".theme-toggle");
-    function sync() {
-      for (var i = 0; i < buttons.length; i++) {
-        buttons[i].setAttribute("aria-pressed", root.dataset.theme === "dark" ? "true" : "false");
-      }
-    }
-    function toggle() {
-      var next = root.dataset.theme === "dark" ? "light" : "dark";
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem(KEY, next);
-      } catch (e) {}
-      sync();
-    }
+    buttons = document.querySelectorAll(".theme-toggle");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].addEventListener("click", toggle);
       buttons[i].removeAttribute("hidden");

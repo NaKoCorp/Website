@@ -43,3 +43,8 @@ test("throws naming both files when a translationKey is duplicated in one langua
 test("checks the French-to-English direction too", () => {
   assert.throws(() => checkTranslations([page("fr", "a", "src/fr/blog/a.md")]), /src\/fr\/blog\/a\.md/);
 });
+
+test("the homepage strings have the same keys in English and French", async () => {
+  const { default: home } = await import("../src/_data/home.js");
+  assert.deepEqual(Object.keys(home.fr).sort(), Object.keys(home.en).sort());
+});

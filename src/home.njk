@@ -1,0 +1,11 @@
+---
+# The homepage, once per language: / in English, /fr/ in French. Same markup
+# (_includes/home.njk), strings from _data/home.js; the rest of the page data
+# is in home.11tydata.js.
+pagination:
+  data: site.languages
+  size: 1
+  alias: lang
+---
+{%- set t = home[lang] -%}
+{% include "home.njk" %}

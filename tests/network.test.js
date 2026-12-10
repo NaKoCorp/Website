@@ -15,6 +15,7 @@ import {
   mergeCensuses,
   operatorCount,
   spreadMarkers,
+  MARKER_GAP,
 } from "../lib/network.js";
 
 const FIXTURE = "tests/fixtures/census.json";
@@ -127,7 +128,7 @@ test("no country spans a whole row of the map (antimeridian rings)", () => {
 
 test("close markers are pushed apart, far ones stay", () => {
   const [a, b, c] = spreadMarkers([[500, 100], [510, 100], [100, 100]]);
-  assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) >= 55.9);
+  assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) >= MARKER_GAP - 0.1);
   assert.deepEqual(c, [100, 100]);
 });
 
@@ -162,6 +163,26 @@ for (const p of [
     assert.match(html, /class="net-versions">Versions/);
     assert.doesNotMatch(html, IPV4);
     assert.ok(!html.includes("2001:db8"));
+  });
+
+  test(`${p.url} names its table, its rows and its markers in words`, async () => {
+    const html = await page(p.url);
+    const main = html.slice(html.indexOf('<article class="net"'), html.indexOf("</article>"));
+    assert.ok(main.includes(`<p class="eyebrow">// ${p.lang === "en" ? "network" : "réseau"}</p>`));
+    assert.ok(main.includes('<table class="net-table" aria-labelledby="relays">'));
+    assert.ok(main.includes('<th scope="row"><code class="net-id">AAAABBBB</code>'));
+    const one = p.lang === "en" ? "France: 1 relay" : "France\u00a0: 1 relais";
+    assert.ok(main.includes(`aria-label="${one}"`), one);
+    assert.ok(main.includes(`>${one}</a>`), "the narrow-map list links the same countries");
+    assert.ok(main.includes(p.lang === "en" ? "census every hour" : "recensement toutes les heures"));
+    // The relay outside the table is explained in the page, not in a tooltip.
+    assert.ok(main.includes(p.lang === "en" ? "Not in the table: the relay answered as a seed" : "Hors de la table"));
+    assert.ok(!main.includes("title="), "no explanation hidden in a tooltip");
+    // An empty cell says so in words; no em dash stands in for it.
+    assert.ok(main.includes(`<span class="net-muted">${p.lang === "en" ? "unknown" : "inconnu"}</span>`));
+    assert.ok(!main.includes("\u2014"), "no em dash in the interface");
+    assert.ok(!main.includes("net-ring") && !main.includes("net-dot"), "no pulse, no status LED");
+    assert.ok(!main.includes("<section") || !/<section[^>]*aria-label/.test(main), "plain sections, no extra landmarks");
   });
 }
 

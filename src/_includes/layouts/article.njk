@@ -7,7 +7,7 @@ layout: layouts/base.njk
 {%- set older = posts | getNextCollectionItem(page) -%}
 {%- set newer = posts | getPreviousCollectionItem(page) -%}
 <div class="reading-progress" aria-hidden="true"><span data-progress></span></div>
-<article data-article data-key="{{ translationKey }}">
+<article data-article data-key="{{ translationKey }}" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}">
   <header class="article-hero">
     <div class="blog-wrap article-hero-grid">
       <div class="article-head">
@@ -16,7 +16,7 @@ layout: layouts/base.njk
         <p class="article-lead">{{ description }}</p>
         <p class="article-meta">
           {%- set postDate = page.date %}{% set postUpdated = updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ content | readingTime }} {{ l.minRead }}</span>
-          {%- if tags and tags.length %}<span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<span class="tag">#{{ tag }}</span>{% endfor %}</span>{% endif %}
+          {%- if tags and tags.length %}<span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</span>{% endif %}
         </p>
       </div>
       <div class="article-cover">{% include (translationKey | coverInclude) %}</div>
@@ -31,7 +31,7 @@ layout: layouts/base.njk
       {% include "partials/prototype-warning.njk" %}
       {%- endif %}
       <div class="prose">
-{{ content | safe }}
+{{ content | scrollRegions(lang) | safe }}
       </div>
       {% include "partials/cta.njk" %}
       {%- if older or newer %}

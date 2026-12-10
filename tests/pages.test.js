@@ -41,16 +41,12 @@ test("the blog footer links both pages in its language", async () => {
   for (const url of ["/fr/confidentialite/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
 });
 
-test("the homepage links the docs in the nav and the footer, and no support page", async () => {
-  const html = await readFile("src/index.html", "utf8");
-  assert.ok(html.includes('href="/en/privacy/" data-i18n="footer_privacy" data-href-fr="/fr/confidentialite/"'));
-  const footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
-  const nav = /<nav[\s\S]*?<\/nav>/.exec(html)[0];
-  for (const part of [nav, footer]) assert.ok(part.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
-  // Support is gone: help lives in the documentation.
-  assert.ok(!html.includes("footer_support") && !html.includes("/support/"));
-  const js = await readFile("src/assets/js/site.js", "utf8");
-  assert.ok(js.includes("footer_privacy") && !js.includes("footer_support") && js.includes("[data-docs-link]"));
+test("the homepage footer links privacy in its language", async () => {
+  const en = await readFile(join(await site(), "index.html"), "utf8");
+  const fr = await readFile(join(await site(), "fr/index.html"), "utf8");
+  const footer = (html) => /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  assert.ok(footer(en).includes('href="/en/privacy/"'));
+  assert.ok(footer(fr).includes('href="/fr/confidentialite/"'));
 });
 
 test("the sitemap lists both pages with their alternates", async () => {
@@ -118,10 +114,15 @@ test("without docs, the support pages keep their content", async () => {
   });
 });
 
-test("the homepage links the docs and switches the link to French", async () => {
-  const html = await readFile("src/index.html", "utf8");
-  assert.ok(html.includes('<a href="/en/docs/" data-i18n="nav_docs" data-docs-link>Docs</a>'));
-  assert.ok(html.indexOf("data-docs-link") < html.indexOf("data-blog-link"));
-  const js = await readFile("src/assets/js/site.js", "utf8");
-  assert.ok(js.includes('nav_docs: "Docs"') && js.includes('"/docs/"'));
+test("with docs, the homepage links them in its language from the nav and the footer, and not support", async () => {
+  await buildDocs(join(process.cwd(), "tests/fixtures/docs"), async (read) => {
+    for (const [file, lang] of [["index.html", "en"], ["fr/index.html", "fr"]]) {
+      const html = await read(file);
+      const nav = /<nav[\s\S]*?<\/nav>/.exec(html)[0];
+      const footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
+      for (const part of [nav, footer]) assert.ok(part.includes(`href="/${lang}/docs/"`), lang);
+      assert.ok(nav.indexOf(`/${lang}/docs/`) < nav.indexOf(`/${lang}/blog/`));
+      assert.ok(!html.includes("/support/"));
+    }
+  });
 });
