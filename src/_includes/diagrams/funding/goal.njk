@@ -1,0 +1,59 @@
+{#- Sponsor page: the monthly goal as one bar. Its three parts are what the
+    goal pays for, in order (src/_data/sponsor.js): the 6-relay core, the
+    relays beyond it today, the backups. Over them, in the accent, what
+    sponsors paid in the ledger's latest month (finances/ledger.csv),
+    converted at the page's own rate. The parts grow in order as the figure
+    scrolls into view (blog.js); without JS or with reduced motion the bar
+    is drawn at once. -#}
+{%- set t = {
+  en: {
+    received: "Received in " , goalLabel: "Monthly goal",
+    nothing: "No sponsorship has been paid out yet.",
+    some: "of the goal",
+    core: "The 6-relay core: 2 relays in each of 3 zones",
+    network: "Today's 8 relays, 2 beyond the core",
+    backups: "With the backups, once their promotion ends",
+    caption: "GitHub Sponsors shows the live total; payouts appear in the ledger on the transparency page.",
+    bar: "Monthly goal of $50: $35 covers the 6-relay core, $45 today's 8 relays, $50 the backups as well."
+  },
+  fr: {
+    received: "Reçu en ", goalLabel: "Objectif mensuel",
+    nothing: "Aucun don n’a encore été versé.",
+    some: "de l’objectif",
+    core: "Le socle de 6 relais : 2 relais dans chacune des 3 zones",
+    network: "Les 8 relais d’aujourd’hui, 2 au-delà du socle",
+    backups: "Avec les sauvegardes, à la fin de leur promotion",
+    caption: "GitHub Sponsors affiche le total en direct ; les versements apparaissent dans le registre de la page transparence.",
+    bar: "Objectif mensuel de 50 $ : 35 $ couvrent le socle de 6 relais, 45 $ les 8 relais d’aujourd’hui, 50 $ aussi les sauvegardes."
+  }
+}[lang] -%}
+{%- set latest = finances.months[0] -%}
+{%- set receivedCents = latest.received if latest else 0 -%}
+{%- set share = (receivedCents / 100 * sponsor.usdPerEur / sponsor.goal * 100) -%}
+{%- if share > 100 %}{% set share = 100 %}{% endif -%}
+<figure class="goal">
+  <div class="goal-head">
+    <p><span class="goal-label">{{ t.received }}{{ latest.month | monthName(lang) if latest }}</span><strong class="goal-value">{{ receivedCents | euros(lang) }}</strong></p>
+    <p class="goal-target"><span class="goal-label">{{ t.goalLabel }}</span><strong class="goal-value">{{ sponsor.goal | dollars(lang) }}</strong></p>
+  </div>
+  <div class="goal-bar diagram-steps" role="img" aria-label="{{ t.bar }}">
+    {%- for s in sponsor.steps %}
+    {%- set start = sponsor.steps[loop.index0 - 1].usd if loop.index0 > 0 else 0 %}
+    <span class="goal-part grow goal-{{ s.key }}" style="--from:{{ start / sponsor.goal * 100 }}%;--to:{{ s.usd / sponsor.goal * 100 }}%;--i:{{ loop.index0 }}"></span>
+    {%- endfor %}
+    {%- if share > 0 %}
+    <span class="goal-fill" style="--to:{{ share }}%"></span>
+    {%- endif %}
+  </div>
+  <ol class="goal-ticks" aria-hidden="true">
+    {%- for s in sponsor.steps %}
+    <li style="--at:{{ s.usd / sponsor.goal * 100 }}%">{{ s.usd | dollars(lang) }}</li>
+    {%- endfor %}
+  </ol>
+  <dl class="goal-legend">
+    {%- for s in sponsor.steps %}
+    <div class="goal-{{ s.key }}"><dt><span class="goal-swatch" aria-hidden="true"></span>{{ s.usd | dollars(lang) }}</dt><dd>{{ t[s.key] }}</dd></div>
+    {%- endfor %}
+  </dl>
+  <figcaption>{% if not receivedCents %}{{ t.nothing }} {% endif %}{{ t.caption }}</figcaption>
+</figure>

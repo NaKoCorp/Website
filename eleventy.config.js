@@ -5,7 +5,7 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { checkTranslations } from "./lib/translations.js";
 import { scrollRegions } from "./lib/blog-data.js";
-import { formatEuros, formatMonth, formatOriginal } from "./lib/finances.js";
+import { formatDollars, formatEuros, formatMonth, formatOriginal } from "./lib/finances.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
@@ -155,6 +155,7 @@ export default function (eleventyConfig) {
   // tags, never shown.
   eleventyConfig.addFilter("isoDate", (date) => isoDay(new Date(date)));
   eleventyConfig.addFilter("euros", (cents, lang) => formatEuros(cents, lang));
+  eleventyConfig.addFilter("dollars", (usd, lang) => formatDollars(usd, lang));
   eleventyConfig.addFilter("monthName", (month, lang) => formatMonth(month, lang));
   eleventyConfig.addFilter("originalAmount", (original, lang) => formatOriginal(original, lang));
   eleventyConfig.addFilter("isoTimestamp", (date) => new Date(date).toISOString());

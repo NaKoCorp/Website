@@ -1,0 +1,82 @@
+---
+title: Sponsor Barking
+description: What Barking costs to run, what sponsorships pay for next, and the tiers on GitHub Sponsors. Every figure on this page can be checked.
+lang: en
+altUrl: /fr/soutenir/
+eyebrow: sponsor
+layout: layouts/page.njk
+permalink: /en/sponsor/
+updated: 2026-12-10
+fundingTabs: true
+styles: ["/assets/blog/funding.css"]
+scripts: ["/assets/blog/blog.js"]
+---
+{%- set check -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>{%- endset -%}
+{%- set cross -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>{%- endset -%}
+<p>Barking is free software under AGPL-3.0, built in the open by NakoCorp and paid for out of pocket. Sponsorships go through <a href="{{ sponsor.url }}">GitHub Sponsors</a>: GitHub takes no fee on sponsorships from personal accounts, and nothing on this site tracks whether you give.</p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>
+
+<h2>What it costs today</h2>
+<p>The public network rests on a core of at least 6 relays: 2 per zone, in at least three zones, one of them in Europe and one in North America. Each zone keeps a relay if the other one goes down, and the network survives losing a whole zone. That core costs about €32 a month.</p>
+<figure>{% include "diagrams/funding/zones.njk" %}</figure>
+<p>When the budget allows, we add relays beyond the core. There are 8 today, with two providers in four countries. The <a href="/en/network/">network map</a> shows every relay online right now.</p>
+<table>
+  <thead><tr><th scope="col">Relays</th><th scope="col">Where</th><th scope="col" style="text-align:right">Per month</th></tr></thead>
+  <tbody>
+    <tr><td>5 × OVHcloud VPS-1</td><td>Europe</td><td style="text-align:right">€26.95</td></tr>
+    <tr><td>2 × OVHcloud VPS-1</td><td>Canada</td><td style="text-align:right">€10.78</td></tr>
+    <tr><td>1 × netcup VPS nano</td><td>Germany</td><td style="text-align:right">€3.72</td></tr>
+    <tr><td><strong>8 relays</strong></td><td></td><td style="text-align:right"><strong>€41.45 (about $45)</strong></td></tr>
+  </tbody>
+</table>
+<p>VAT included: €5.39 per OVHcloud relay, and €22.32 for six months of the netcup one. That is about €500 a year. The OVHcloud backups are free during a promotion and will add about €3 a month when it ends.</p>
+{% include "partials/ledger-link.njk" %}
+
+<h2>Goal: $50 a month</h2>
+<p>The first goal is to cover the current network, backups included, so it no longer depends on one person's card. The 6-relay core is covered from about $35 a month, and every $6 above that pays for one more relay. Progress is shown live on the <a href="{{ sponsor.url }}">GitHub Sponsors page</a>.</p>
+{% include "diagrams/funding/goal.njk" %}
+<p>Once the relays are covered, sponsorships go, in this order, to:</p>
+<ol class="route">
+  <li class="route-now"><p class="route-title">The relays <span class="route-tag">first goal</span></p><p>The current network and its backups, paid by sponsors instead of one person.</p></li>
+  <li><p class="route-title">An independent security audit</p><p>Of the cryptography: PQXDH with ML-KEM, the Double Ratchet, sealed packets. Barking should not be relied on before outside experts have checked it.</p></li>
+  <li><p class="route-title">The mobile apps</p><p>The iPhone app first, then Android. The store accounts alone cost €99 a year for Apple and $25 once for Google Play.</p></li>
+  <li><p class="route-title">Maintenance time</p><p>Fixing bugs, writing documentation, answering issues.</p></li>
+</ol>
+
+<h2>Monthly tiers</h2>
+<p>Each tier includes the ones above it.</p>
+{% set kind = "monthly" %}{% include "partials/sponsor-tiers.njk" %}
+
+<h2>One-time tiers</h2>
+{% set kind = "once" %}{% include "partials/sponsor-tiers.njk" %}
+<p>You can also give a custom amount, once or every month.</p>
+
+<h2>What a sponsorship does not buy</h2>
+<div class="buys">
+  <div class="buys-yes">
+    <p class="buys-title">It pays for</p>
+    <ul>
+      <li>{{ check | safe }}The relays and their backups</li>
+      <li>{{ check | safe }}The security audit</li>
+      <li>{{ check | safe }}The mobile apps</li>
+      <li>{{ check | safe }}Maintenance time</li>
+    </ul>
+  </div>
+  <div class="buys-no">
+    <p class="buys-title">It does not buy</p>
+    <ul>
+      <li>{{ cross | safe }}Features built to order</li>
+      <li>{{ cross | safe }}Priority on issues</li>
+      <li>{{ cross | safe }}Any say in the cryptography or the protocol</li>
+    </ul>
+  </div>
+</div>
+<p>Barking stays open, and every relay operator stays equal. A sponsorship is support, not a contract.</p>
+
+<h2>Other ways to help</h2>
+<ul>
+  <li><a href="https://github.com/nakocorp/barking/tree/main/deploy">Run a relay</a>: one binary on a small VPS or a Raspberry Pi.</li>
+  <li>Review the cryptography and <a href="https://github.com/nakocorp/barking/issues">open an issue</a>.</li>
+  <li><a href="https://github.com/nakocorp/barking">Star Barking on GitHub</a> so more people find it.</li>
+</ul>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>

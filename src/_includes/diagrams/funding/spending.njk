@@ -1,0 +1,40 @@
+{#- Transparency page: spending per month, one bar each, split by category,
+    on the scale of the largest month; then each category's share of all
+    spending. Built from finances/ledger.csv (src/_data/finances.js). Every
+    figure is in the text of the chart, so it reads without the bars. Relay
+    servers, what sponsorships pay for first, take the accent; other
+    categories stay neutral. The bars grow in order as the figure scrolls
+    into view (blog.js). -#}
+{%- set t = {
+  en: { title: "Spending per month, by category", received: "received", share: "of all spending",
+        infrastructure: "Relay servers", "app-stores": "App stores", sponsorships: "Sponsorships" },
+  fr: { title: "Dépenses par mois, par catégorie", received: "reçu", share: "de toutes les dépenses",
+        infrastructure: "Serveurs relais", "app-stores": "Boutiques d’applications", sponsorships: "Dons" }
+}[lang] -%}
+<figure class="spend">
+  <p class="spend-title">{{ t.title }}</p>
+  <ol class="spend-months diagram-steps">
+    {%- for m in finances.months %}
+    {%- set row = loop.index0 %}
+    <li>
+      <a class="spend-month" href="#{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</a>
+      <span class="spend-bar" style="--w:{{ (m.spent / finances.largest * 100) if finances.largest else 0 }}%">
+        {%- for c in m.byCategory %}
+        <span class="spend-seg grow" data-category="{{ c.category }}" style="--share:{{ c.spent / m.spent * 100 }}%;--i:{{ row * 2 + loop.index0 }}"><span class="visually-hidden">{{ t[c.category] or c.category }}: {{ c.spent | euros(lang) }}</span></span>
+        {%- endfor %}
+      </span>
+      <span class="spend-total"><strong>{{ m.spent | euros(lang) }}</strong><span>{{ t.received }} {{ m.received | euros(lang) }}</span></span>
+    </li>
+    {%- endfor %}
+  </ol>
+  <ul class="spend-legend">
+    {%- for c in finances.categories %}
+    <li data-category="{{ c.category }}">
+      <span class="spend-swatch" aria-hidden="true"></span>
+      <span class="spend-name">{{ t[c.category] or c.category }}</span>
+      <span class="spend-amount">{{ c.spent | euros(lang) }}</span>
+      <span class="spend-share" style="--share:{{ c.spent / finances.spent * 100 }}%"><span class="visually-hidden">{{ (c.spent / finances.spent * 100) | round }}&#8239;% {{ t.share }}</span></span>
+    </li>
+    {%- endfor %}
+  </ul>
+</figure>
