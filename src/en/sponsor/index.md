@@ -15,7 +15,9 @@ Barking is free software under AGPL-3.0, built in the open by NakoCorp and paid 
 
 ## What it costs today
 
-The public relay network runs on 8 small servers with two providers in four countries, so one location or one provider can go down without taking the network with it. The [network map](/en/network/) shows every relay online right now.
+The public network rests on a core of at least 6 relays: 2 per zone, in at least three zones, one of them in Europe and one in North America. Each zone keeps a relay if the other one goes down, and the network survives losing a whole zone. That core costs about €32 a month.
+
+When the budget allows, we add relays beyond the core. There are 8 today, with two providers in four countries. The [network map](/en/network/) shows every relay online right now.
 
 | Relays | Where | Per month |
 |---|---|---:|
@@ -28,7 +30,7 @@ VAT included: €5.39 per OVHcloud relay, and €22.32 for six months of the net
 
 ## Goal: $50 a month
 
-The first goal is to cover the whole relay network, backups included, so it no longer depends on one person's card. Progress is shown live on the [GitHub Sponsors page](https://github.com/sponsors/NaKoCorp).
+The first goal is to cover the current network, backups included, so it no longer depends on one person's card. The 6-relay core is covered from about $35 a month, and every $6 above that pays for one more relay. Progress is shown live on the [GitHub Sponsors page](https://github.com/sponsors/NaKoCorp).
 
 Once the relays are covered, sponsorships go, in this order, to:
 
@@ -54,7 +56,7 @@ Each tier includes the ones above it.
 | Tier | Once | What it pays for |
 |---|---:|---|
 | Buy us a bone | $5 | One relay for almost a month |
-| The whole network | $40 | Nearly every relay for a month |
+| The whole network | $40 | The 6-relay core for a month |
 | Audit fund | $250 | Part of the security audit, with your name in `BACKERS.md` and the release notes |
 
 You can also give a custom amount, once or every month.

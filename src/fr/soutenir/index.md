@@ -15,7 +15,9 @@ Barking est un logiciel libre sous AGPL-3.0, développé en public par NakoCorp 
 
 ## Ce que ça coûte aujourd’hui
 
-Le réseau public de relais tourne sur 8 petits serveurs, chez deux hébergeurs et dans quatre pays : un site ou un hébergeur peut tomber sans emporter le réseau. La [carte du réseau](/fr/reseau/) montre tous les relais en ligne en ce moment.
+Le réseau public repose sur un socle d’au moins 6 relais : 2 par zone, dans trois zones au minimum, dont une en Europe et une en Amérique du Nord. Chaque zone garde un relais si l’autre tombe, et le réseau survit à la perte d’une zone entière. Ce socle coûte environ 32 € par mois.
+
+Quand le budget le permet, on ajoute des relais au-delà du socle. Il y en a 8 aujourd’hui, chez deux hébergeurs et dans quatre pays. La [carte du réseau](/fr/reseau/) montre tous les relais en ligne en ce moment.
 
 | Relais | Où | Par mois |
 |---|---|---:|
@@ -28,7 +30,7 @@ TVA comprise : 5,39 € par relais OVHcloud, et 22,32 € pour six mois du re
 
 ## Objectif : 50 $ par mois
 
-Le premier objectif est de couvrir tout le réseau de relais, sauvegardes comprises, pour qu’il ne dépende plus de la carte bancaire d’une seule personne. La progression s’affiche en direct sur la [page GitHub Sponsors](https://github.com/sponsors/NaKoCorp).
+Le premier objectif est de couvrir le réseau actuel, sauvegardes comprises, pour qu’il ne dépende plus de la carte bancaire d’une seule personne. Le socle de 6 relais est couvert dès 35 $ par mois environ, et chaque tranche de 6 $ au-delà finance un relais de plus. La progression s’affiche en direct sur la [page GitHub Sponsors](https://github.com/sponsors/NaKoCorp).
 
 Une fois les relais couverts, les dons financent, dans cet ordre :
 
@@ -56,7 +58,7 @@ Chaque palier inclut ceux du dessus.
 | Palier | Une fois | Ce que ça finance |
 |---|---:|---|
 | Buy us a bone | 5 $ | Un relais pendant presque un mois |
-| The whole network | 40 $ | Presque tous les relais pendant un mois |
+| The whole network | 40 $ | Le socle de 6 relais pendant un mois |
 | Audit fund | 250 $ | Une part de l’audit de sécurité, avec votre nom dans `BACKERS.md` et les notes de version |
 
 Vous pouvez aussi donner le montant de votre choix, une fois ou chaque mois.
