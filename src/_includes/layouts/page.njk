@@ -1,14 +1,20 @@
 ---
 layout: layouts/base.njk
 ---
-{#- A standalone page in one language (privacy policy, support): no cover, no
-    reading time, no call to action. `altUrl` is its translation; `updated` is
-    the date shown under the title. -#}
+{#- A standalone page in one language (privacy policy, support, sponsor,
+    transparency): no cover, no reading time, no call to action. `altUrl` is
+    its translation; `updated` is the date shown under the title;
+    `fundingTabs` puts the sponsor and transparency tabs above the title.
+    blog.js, when a page loads it (`scripts`), plays its figures as they
+    scroll into view (data-article). -#}
 {%- set l = site.labels[lang] -%}
-<article>
+<article data-article>
   <header class="article-hero">
     <div class="blog-wrap">
       <div class="article-head">
+        {%- if fundingTabs %}
+        {% include "partials/funding-tabs.njk" %}
+        {%- endif %}
         <p class="eyebrow">// {{ eyebrow }}</p>
         <h1>{{ title }}</h1>
         <p class="article-lead">{{ description }}</p>

@@ -1,35 +1,11 @@
-{#- The ledger tables of the transparency page, in the page language: totals
-    per month, spending per category, then every line with its invoice. Data:
+{#- The ledger tables of the transparency page, in the page language: every
+    line with its invoice, one table per month (the totals per month and per
+    category are in the chart above, diagrams/funding/spending.njk). Data:
     src/_data/finances.js. -#}
 {%- set t = {
-  en: { month: "Month", spent: "Spent", received: "Received", category: "Category", total: "Total",
-        date: "Date", vendor: "Vendor", what: "What", amount: "Paid", invoice: "Invoice",
-        byMonth: "Spending and income per month", byCategory: "Spending per category",
-        infrastructure: "Relay servers", "app-stores": "App stores", sponsorships: "Sponsorships" },
-  fr: { month: "Mois", spent: "Dépensé", received: "Reçu", category: "Catégorie", total: "Total",
-        date: "Date", vendor: "Fournisseur", what: "Objet", amount: "Payé", invoice: "Facture",
-        byMonth: "Dépenses et recettes par mois", byCategory: "Dépenses par catégorie",
-        infrastructure: "Serveurs relais", "app-stores": "Boutiques d’applications", sponsorships: "Dons" }
+  en: { date: "Date", vendor: "Vendor", what: "What", amount: "Paid", invoice: "Invoice" },
+  fr: { date: "Date", vendor: "Fournisseur", what: "Objet", amount: "Payé", invoice: "Facture" }
 }[lang] -%}
-<table>
-  <caption>{{ t.byMonth }}</caption>
-  <thead><tr><th scope="col">{{ t.month }}</th><th scope="col" style="text-align:right">{{ t.spent }}</th><th scope="col" style="text-align:right">{{ t.received }}</th></tr></thead>
-  <tbody>
-    {%- for m in finances.months %}
-    <tr><th scope="row"><a href="#{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</a></th><td style="text-align:right">{{ m.spent | euros(lang) }}</td><td style="text-align:right">{{ m.received | euros(lang) }}</td></tr>
-    {%- endfor %}
-    <tr><th scope="row"><strong>{{ t.total }}</strong></th><td style="text-align:right"><strong>{{ finances.spent | euros(lang) }}</strong></td><td style="text-align:right"><strong>{{ finances.received | euros(lang) }}</strong></td></tr>
-  </tbody>
-</table>
-<table>
-  <caption>{{ t.byCategory }}</caption>
-  <thead><tr><th scope="col">{{ t.category }}</th><th scope="col" style="text-align:right">{{ t.spent }}</th></tr></thead>
-  <tbody>
-    {%- for c in finances.categories %}
-    <tr><th scope="row">{{ t[c.category] or c.category }}</th><td style="text-align:right">{{ c.spent | euros(lang) }}</td></tr>
-    {%- endfor %}
-  </tbody>
-</table>
 {%- for m in finances.months %}
 <h3 id="{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</h3>
 {#- Explicit roles keep the table semantics when the narrow layout stacks the

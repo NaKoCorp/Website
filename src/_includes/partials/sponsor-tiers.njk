@@ -1,0 +1,28 @@
+{#- Sponsor page: the GitHub Sponsors tiers (src/_data/sponsor.js). Monthly
+    tiers on a rail, cheapest first, each one including those above it;
+    one-time tiers with what they pay for, drawn in relays where they pay for
+    relays. Call with `kind` set to "monthly" or "once". -#}
+{%- set t = {
+  en: { month: "a month", once: "once", relay: "relay", relays: "relays", audit: "audit fund" },
+  fr: { month: "par mois", once: "une fois", relay: "relais", relays: "relais", audit: "fonds d’audit" }
+}[lang] -%}
+{%- macro relayIcons(n) -%}
+<span class="tier-relays"><span class="tier-glyphs" aria-hidden="true">{% for i in range(0, n) %}<svg viewBox="0 0 22 12" width="22" height="12"><rect x=".6" y=".6" width="20.8" height="10.8" rx="2.4" fill="var(--surface-alt)" stroke="currentColor" stroke-width="1.2"/><circle cx="5.5" cy="6" r="1.8" fill="var(--status-ok)"/><path d="M9.5 4.5h7M9.5 7.5h4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>{% endfor %}</span>{{ n }} {{ t.relay if n == 1 else t.relays }}</span>
+{%- endmacro -%}
+{%- set list = sponsor.monthly if kind == "monthly" else sponsor.once -%}
+<ol class="tiers tiers-{{ kind }}">
+  {%- for tier in list %}
+  <li class="tier">
+    <p class="tier-price"><span class="tier-usd">{{ tier.usd | dollars(lang) }}</span> <span class="tier-per">{{ t.month if kind == "monthly" else t.once }}</span></p>
+    <div class="tier-body">
+      <p class="tier-name">{{ tier.name }}</p>
+      <p class="tier-perk">{{ tier[lang] | safe }}</p>
+      {%- if tier.relays %}
+      {{ relayIcons(tier.relays) }}
+      {%- elif tier.audit %}
+      <span class="tier-relays"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5l5 2v4c0 3.2-2.2 5.6-5 7-2.8-1.4-5-3.8-5-7v-4z"/><path d="M5.8 8l1.6 1.6 3-3.2"/></svg>{{ t.audit }}</span>
+      {%- endif %}
+    </div>
+  </li>
+  {%- endfor %}
+</ol>
