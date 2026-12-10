@@ -32,20 +32,40 @@
   }
   root.classList.remove("docs-wait");
 
-  // A table wider than its column scrolls sideways (phones): .is-scrollable
-  // shows a fade at its right edge, .at-end removes it once scrolled
-  // through, and only then is it a tab stop (to scroll with keys). Figures
-  // fit their column (a portrait drawing on phones); they are here only so
-  // one that ever overflowed would still be reachable from the keyboard.
+  // A table or code block wider than its column scrolls sideways (phones):
+  // only then is it a tab stop (to scroll with keys), named as a region by
+  // the heading it sits under. A table's .is-scrollable shows a fade at its
+  // right edge, .at-end removes it once scrolled through. Figures fit their
+  // column (a portrait drawing on narrow columns) and are named by their
+  // title; they are here only so one that ever overflowed would still be
+  // reachable from the keyboard.
+  var article = document.querySelector(".docs-main");
+  var labelOf = function (f) {
+    if (f.classList.contains("docs-figure") || !article) return null;
+    var kind = article.getAttribute(f.tagName === "PRE" ? "data-code-label" : "data-table-label") || "";
+    // The heading this block sits under: the closest one before it among
+    // the prose's children.
+    var el = f;
+    while (el.parentElement && !el.parentElement.classList.contains("prose")) el = el.parentElement;
+    while (el && !/^H[2-4]$/.test(el.tagName)) el = el.previousElementSibling;
+    var heading = el ? el.textContent.trim() : "";
+    return heading ? kind + ", " + heading : kind;
+  };
   var scrollState = function (f) {
     var over = f.scrollWidth - f.clientWidth;
     var scrollable = over > 1;
     f.classList.toggle("is-scrollable", scrollable);
     f.classList.toggle("at-end", f.scrollLeft >= over - 1);
-    if (scrollable) f.setAttribute("tabindex", "0");
-    else f.removeAttribute("tabindex");
+    var label = labelOf(f);
+    if (scrollable) {
+      f.setAttribute("tabindex", "0");
+      if (label) { f.setAttribute("role", "region"); f.setAttribute("aria-label", label); }
+    } else {
+      f.removeAttribute("tabindex");
+      if (label) { f.removeAttribute("role"); f.removeAttribute("aria-label"); }
+    }
   };
-  var scrollers = document.querySelectorAll(".docs-figure, .prose .docs-table");
+  var scrollers = document.querySelectorAll(".docs-figure, .prose .docs-table, .prose pre");
   each(scrollers, function (f) {
     scrollState(f);
     f.addEventListener("scroll", function () { scrollState(f); }, { passive: true });
@@ -53,8 +73,9 @@
   window.addEventListener("resize", function () { each(scrollers, scrollState); });
 
   // Screenshots with a dark version (<picture> with <source data-theme-dark>):
-  // without JS the picture follows the system setting; here it follows the
-  // site's theme and its toggle. Same function as blog.js (duplicated: the
+  // without JS the page and the picture both follow the system setting;
+  // here the picture follows the site's theme (which may be a stored
+  // override of it) and its toggle. Same function as blog.js (duplicated: the
   // two scripts load on different pages and share no module).
   var darkSources = document.querySelectorAll("source[data-theme-dark]");
   function syncShots() {
@@ -69,24 +90,35 @@
   }
 
   // Copy buttons in the head of each shell block. The labels come from the
-  // page (data-copy-label / data-copied-label); a polite live region says
-  // "Copied" once. Without the Clipboard API there is no button.
+  // page (data-copy-label, data-copied-label, data-copy-failed-label, and
+  // data-copy-name, the button's name); a polite live region says "Copied"
+  // or "Copy failed". The command is the block's innerText, so its line
+  // breaks are kept. Without the Clipboard API there is no button.
   var labelled = document.querySelector("[data-copy-label]");
   var blocks = document.querySelectorAll(".code-block[data-copy]");
   if (labelled && blocks.length && navigator.clipboard && window.isSecureContext !== false) {
     var copyLabel = labelled.getAttribute("data-copy-label");
     var copiedLabel = labelled.getAttribute("data-copied-label");
+    var failedLabel = labelled.getAttribute("data-copy-failed-label") || copyLabel;
+    var copyName = labelled.getAttribute("data-copy-name");
     var live = document.createElement("span");
     live.className = "visually-hidden";
-    live.setAttribute("aria-live", "polite");
+    live.setAttribute("role", "status");
     document.body.appendChild(live);
     var ICON_COPY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
     var ICON_DONE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
-    var label = function (button, done) {
+    // state: "copied", "failed" or none.
+    var label = function (button, state) {
       // The icons are constants; the label goes in as text.
-      button.innerHTML = (done ? ICON_DONE : ICON_COPY) + "<span></span>";
-      button.lastChild.textContent = done ? copiedLabel : copyLabel;
-      button.classList.toggle("is-copied", done);
+      button.innerHTML = (state === "copied" ? ICON_DONE : ICON_COPY) + "<span></span>";
+      button.lastChild.textContent = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : copyLabel;
+      button.classList.toggle("is-copied", state === "copied");
+      button.classList.toggle("is-failed", state === "failed");
+    };
+    // The same message twice in a row differs by a no-break space, so it is
+    // announced again.
+    var announce = function (message) {
+      live.textContent = live.textContent === message ? message + "\u00a0" : message;
     };
     each(blocks, function (block) {
       var head = block.querySelector(".code-head");
@@ -95,18 +127,22 @@
       var button = document.createElement("button");
       button.type = "button";
       button.className = "code-copy";
-      label(button, false);
+      if (copyName) button.setAttribute("aria-label", copyName);
+      label(button);
       var timer;
+      var report = function (state) {
+        label(button, state);
+        announce(state === "copied" ? copiedLabel : failedLabel);
+        clearTimeout(timer);
+        timer = setTimeout(function () { label(button); }, state === "copied" ? 1500 : 3000);
+      };
       button.addEventListener("click", function () {
-        navigator.clipboard.writeText(code.textContent.replace(/\n$/, "")).then(function () {
-          label(button, true);
-          live.textContent = "";
-          // A new text node each time, so a second copy is announced too.
-          setTimeout(function () { live.textContent = copiedLabel; }, 50);
-          clearTimeout(timer);
-          timer = setTimeout(function () { label(button, false); }, 1500);
+        navigator.clipboard.writeText(code.innerText.replace(/\n+$/, "")).then(function () {
+          report("copied");
         }, function () {
-          // Refused (permissions): select the command so it can be copied by hand.
+          // Refused (permissions): say so, and select the command so it can
+          // be copied by hand.
+          report("failed");
           var range = document.createRange();
           range.selectNodeContents(code);
           var sel = window.getSelection();

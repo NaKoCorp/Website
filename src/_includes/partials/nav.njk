@@ -1,26 +1,33 @@
-{#- Same header as the homepage (src/index.html): Ink bar in both themes,
-    Barking lockup, section links, EN / FR, GitHub button. The blog adds its
-    theme toggle at the end. -#}
+{#- The site header, on every page: Barking lockup, section links, EN / FR,
+    GitHub, theme toggle. One list of links: inline when the row has room
+    (chrome.css, from 1081px), else a native popover opened by the Menu
+    button, which works without JS. The lockup and the section links go to
+    the homepage of the page's language. -#}
 {%- set l = site.labels[lang] -%}
+{%- set gh = "https://github.com/nakocorp/barking" -%}
 <header class="site-nav">
   <div class="blog-wrap nav-inner">
-    <a class="brand" href="/" aria-label="Barking">
+    <a class="brand" href="{{ l.homeUrl }}" aria-label="Barking"{% if page.url == l.homeUrl %} aria-current="page"{% endif %}>
       <span class="logo-tile"><img src="/assets/nakocorp-logo.svg" alt="" width="48" height="45"></span>
       <span class="brand-name">Barking</span>
       <span class="brand-by">by NakoCorp</span>
     </a>
     <nav class="nav-links" aria-label="{{ l.navSections }}">
-      <a href="/#how">{{ l.navHow }}</a>
-      <a href="/#security">{{ l.navSecurity }}</a>
-      <a href="{{ l.networkUrl }}"{% if page.url == l.networkUrl %} aria-current="page"{% endif %}>{{ l.network }}</a>
-      {%- if docs.versions.length %}
-      <a href="/{{ lang }}/docs/"{% if (page.url | string).indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a>
-      {%- endif %}
-      <a href="/{{ lang }}/blog/"{% if (page.url | string).indexOf("/" + lang + "/blog/") == 0 %} aria-current="page"{% endif %}>{{ l.blog }}</a>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>{{ l.navMenu }}</span></button>
+      <ul id="site-menu" class="nav-list" popover>
+        <li><a href="{{ l.homeUrl }}#how">{{ l.navHow }}</a></li>
+        <li><a href="{{ l.homeUrl }}#security">{{ l.navSecurity }}</a></li>
+        <li><a href="{{ l.networkUrl }}"{% if page.url == l.networkUrl %} aria-current="page"{% endif %}>{{ l.network }}</a></li>
+        {%- if docs.versions.length %}
+        <li><a href="/{{ lang }}/docs/"{% if (page.url | string).indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a></li>
+        {%- endif %}
+        <li><a href="/{{ lang }}/blog/"{% if (page.url | string).indexOf("/" + lang + "/blog/") == 0 %} aria-current="page"{% endif %}>{{ l.blog }}</a></li>
+        <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+      </ul>
     </nav>
     <div class="nav-right">
       {% include "partials/lang-switch.njk" %}
-      <a class="nav-gh" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-gh" href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
       {% include "partials/theme-toggle.njk" %}
     </div>
   </div>

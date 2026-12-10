@@ -62,7 +62,7 @@ test("two articles of the same day keep the order of their times, and no time is
     const read = (p) => readFile(join(out, p), "utf8");
     const index = await read("en/blog/index.html");
     // The evening post is the latest: it leads, and comes before the morning one.
-    assert.match(index, /<a class="feature-card" href="\/en\/blog\/evening\/"/);
+    assert.match(index, /<a class="feature-link" href="\/en\/blog\/evening\/"/);
     assert.ok(index.indexOf('href="/en/blog/evening/"') < index.indexOf('href="/en/blog/morning/"'));
     // The list rows carry the full timestamp for index.js to sort on.
     assert.match(index, /data-date="2027-01-05T17:40:00.000Z"/);

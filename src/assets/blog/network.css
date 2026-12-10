@@ -1,7 +1,7 @@
 /* Network map page (layouts/network.njk). Builds on tokens.css and blog.css.
    One authored moment: the census sweep. A line crosses the map west to
-   east and each country holding relays lights up as it passes, then its
-   count lands with a single ring. Nothing loops. */
+   east once and each country holding relays lights up as it passes, then
+   its count lands. Nothing loops; without motion, everything is simply there. */
 
 .net { --ease-out: cubic-bezier(.16, 1, .3, 1); --sweep: 900ms; }
 
@@ -28,20 +28,10 @@
   color: var(--fg-soft);
 }
 .net-status time { color: var(--fg-muted); }
-.net-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--status-ok);
-  transition: background-color .3s var(--ease-out);
-}
-.net-status.is-stale .net-dot { background: var(--lora-dot); }
 .net-status.is-stale .net-stale { color: var(--warn-fg); }
-[data-theme="dark"] .net-status.is-stale .net-stale { color: var(--lora); }
-.net-status.is-empty .net-dot { background: var(--fg-soft); }
 
 /* MAP */
-.net-map { margin: 0; }
+.net-map { margin: 0; container-type: inline-size; }
 .net-canvas {
   position: relative;
   overflow: hidden;
@@ -52,88 +42,102 @@
 }
 .net-canvas svg { display: block; width: 100%; height: 100%; }
 .net-land, .net-lit { fill: none; stroke-linecap: round; }
-.net-land { stroke: var(--border-strong); stroke-width: 3.2; }
-[data-theme="dark"] .net-land { stroke: var(--ink-line); }
-.net-lit {
-  stroke: var(--accent);
-  stroke-width: 3.8;
-  transition: opacity .2s var(--ease-out);
-  animation: net-light .5s var(--ease-out) both;
-  animation-delay: calc(var(--d) + 120ms);
-}
+/* Land at about 2:1 against the canvas in both themes: a quiet ground the
+   lit countries stand out of. */
+.net-land { stroke: color-mix(in srgb, var(--fg-soft) 50%, var(--surface-alt)); stroke-width: 3.2; }
+.net-lit { stroke: var(--accent); stroke-width: 3.8; transition: opacity .2s linear; }
 .net-canvas[data-focus] .net-lit:not(.is-focus) { opacity: .3; }
 
+/* A 28px target around a 24px pin; lib/network.js keeps their centres apart
+   enough that no two targets meet on the narrowest map that shows them. */
 .net-marker {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  min-inline-size: 28px;
+  min-block-size: 28px;
   transform: translate(-50%, -50%);
-  border-radius: 50%;
+  border-radius: 14px;
   color: var(--surface);
   text-decoration: none;
 }
 .net-marker:hover { color: var(--surface); }
 .net-pin {
-  position: relative;
   display: grid;
   place-items: center;
-  min-width: 24px;
-  height: 24px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   padding: 0 6px;
   border-radius: 12px;
   background: var(--accent);
-  box-shadow: 0 0 0 3px var(--surface-alt);
+  box-shadow: 0 0 0 2px var(--surface-alt);
   font-family: var(--font-mono);
   font-size: var(--size-caption);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  transition: transform .15s var(--ease-out), opacity .2s var(--ease-out);
-  animation: net-pin .42s var(--ease-out) both;
-  animation-delay: calc(var(--d) + 240ms);
+  transition: opacity .2s linear;
 }
-.net-marker:hover .net-pin, .net-marker.is-focus .net-pin { transform: scale(1.12); }
 .net-canvas[data-focus] .net-marker:not(.is-focus) .net-pin { opacity: .45; }
 .net-marker:focus-visible { outline: none; }
 .net-marker:focus-visible .net-pin { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-.net-ring {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-  animation: net-ring 1.2s var(--ease-out) 1 both;
-  animation-delay: calc(var(--d) + 420ms);
-}
 
-/* The sweep: a hairline with a faint wake, crossing once at constant speed
-   so it meets each country at the delay lib/network.js gave it. */
+/* The sweep: a hairline crossing the map once, meeting each country at the
+   delay lib/network.js gave it. Invisible at rest, and absent without motion. */
 .net-scan {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(to right,
-    transparent calc(100% - 64px),
-    color-mix(in srgb, var(--accent) 10%, transparent) calc(100% - 2px),
-    var(--accent) calc(100% - 2px));
+  background: linear-gradient(to right, transparent calc(100% - 1px), var(--accent) calc(100% - 1px));
   transform: translateX(-100%);
   opacity: 0;
-  animation: net-scan var(--sweep) linear 120ms 1 both;
+}
+
+/* The same links as the pins, for a map too narrow to hold them apart. */
+.net-places {
+  display: none;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.net-places a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  font-size: var(--size-body-sm);
+  color: var(--fg);
+  text-decoration: none;
+}
+.net-places a:hover { border-color: var(--accent); color: var(--accent); }
+
+@container (width < 480px) {
+  .net-marker, .net-scan { display: none; }
+  .net-places { display: flex; }
+  .net-land { stroke-width: 4.2; }
+  .net-lit { stroke-width: 6; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .net-lit { animation: net-light .5s var(--ease-out) calc(var(--d) + 120ms) both; }
+  .net-pin {
+    transition: transform .15s var(--ease-out), opacity .2s linear;
+    animation: net-pin .42s var(--ease-out) calc(var(--d) + 240ms) both;
+  }
+  .net-marker:hover .net-pin, .net-marker.is-focus .net-pin { transform: scale(1.12); }
+  .net-scan { animation: net-scan var(--sweep) linear 120ms 1 none; }
+  .net-table tr { transition: background-color .15s var(--ease-out); }
 }
 
 @keyframes net-light { from { opacity: 0; } }
 @keyframes net-pin { from { opacity: 0; transform: scale(.6); } }
-@keyframes net-ring {
-  0% { opacity: .7; transform: scale(1); }
-  100% { opacity: 0; transform: scale(2.6); }
-}
 @keyframes net-scan {
-  0% { opacity: 1; transform: translateX(-100%); }
-  92% { opacity: 1; }
+  0% { opacity: .9; transform: translateX(-100%); }
+  90% { opacity: .9; }
   100% { opacity: 0; transform: translateX(0); }
 }
 
@@ -159,8 +163,11 @@
   line-height: var(--leading-feature);
   letter-spacing: var(--tracking-display);
 }
+/* The table's own width decides when it stacks (responsive-table pattern). */
+.net-table-wrap { container-type: inline-size; overflow-x: auto; }
+.net-table-wrap:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 4px; }
 .net-table { width: 100%; border-collapse: collapse; font-size: var(--size-body-sm); }
-.net-table th {
+.net-table thead th {
   padding: 0 16px 10px 0;
   border-bottom: 1px solid var(--border-strong);
   font-family: var(--font-mono);
@@ -170,14 +177,16 @@
   text-align: left;
   white-space: nowrap;
 }
-.net-table td {
+.net-table tbody th, .net-table td {
   padding: 14px 16px 14px 0;
   border-bottom: 1px solid var(--border);
   vertical-align: baseline;
+  font-weight: 400;
+  text-align: left;
   color: var(--fg-muted);
 }
-.net-table td:first-child, .net-table th:first-child { padding-left: 12px; }
-.net-table tr { scroll-margin-top: 96px; transition: background-color .15s var(--ease-out); }
+.net-table tr > :first-child { padding-left: 12px; }
+.net-table tr { scroll-margin-top: 96px; }
 .net-table tbody tr:hover, .net-table tr.is-focus { background: var(--surface-alt); }
 .net-table tr:target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .net-id { font-family: var(--font-mono); font-size: var(--size-body-sm); font-weight: 500; color: var(--fg); letter-spacing: .02em; }
@@ -191,31 +200,23 @@
 .net-check.is-ok { color: var(--status-ok); }
 .net-check.is-ok::before { border-color: currentColor; background: currentColor; }
 .net-check.is-warn { color: var(--warn-fg); }
-[data-theme="dark"] .net-check.is-warn { color: var(--lora); }
 .net-check.is-warn::before { border-color: currentColor; border-radius: 1px; transform: rotate(45deg); }
 .net-note { margin: 16px 0 0; font-size: var(--size-body-sm); color: var(--fg-soft); }
 
-/* NOTES */
-.net-how { padding-block: 64px var(--section-y); }
-.net-how .prose { max-width: var(--measure); }
-
-@media (prefers-reduced-motion: reduce) {
-  .net-scan, .net-ring { display: none; }
-  .net-lit { animation: net-light .3s linear both; animation-delay: 0ms; }
-  .net-pin { animation: net-light .3s linear both; animation-delay: 0ms; transition: opacity .2s linear; }
-  .net-marker:hover .net-pin, .net-marker.is-focus .net-pin { transform: none; }
-}
-
-@media (max-width: 900px) {
-  .net-table, .net-table tbody, .net-table tr, .net-table td { display: block; }
-  .net-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@container (width < 600px) {
+  .net-table, .net-table tbody, .net-table tr, .net-table th, .net-table td { display: block; }
+  /* Hidden from layout and from screen readers: each cell carries its label. */
+  .net-table thead { display: none; }
   .net-table tr { padding: 12px 0; border-bottom: 1px solid var(--border); }
-  .net-table td, .net-table td:first-child {
+  .net-table tbody th, .net-table td, .net-table tr > :first-child {
+    padding: 4px 12px;
+    border: 0;
+  }
+  .net-table tbody th { padding-bottom: 8px; }
+  .net-table td {
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 4px 12px;
-    border: 0;
     text-align: right;
   }
   .net-table .net-v { min-width: 0; }
@@ -228,14 +229,14 @@
     text-align: left;
   }
 }
+
+/* NOTES */
+.net-how { padding-block: 64px var(--section-y); }
+.net-how .prose { max-width: var(--measure); }
+
 @media (max-width: 720px) {
   .net-hero { padding: 40px 0 24px; }
   .net-hero h1 { font-size: var(--size-heading-mobile); letter-spacing: -0.5px; }
-  .net-marker { width: 28px; height: 28px; }
-  .net-pin { min-width: 20px; height: 20px; padding: 0 5px; font-size: var(--size-tag); }
-  .net-ring { width: 20px; height: 20px; }
-  .net-land { stroke-width: 4; }
-  .net-lit { stroke-width: 4.6; }
   .net-list { padding-block: 48px 0; }
   .net-how { padding-block: 48px var(--section-y-mobile); }
 }

@@ -1,10 +1,11 @@
-{#- The sections of this version: the current one open, the others folded. -#}
+{#- The sections of this version: the current one open, the others folded.
+    A section's own page is its "Overview": the summary already names it. -#}
 {%- for s in docs.toc[doc.version] %}
 <details class="docs-section"{% if s.id == doc.section %} open{% endif %}>
   <summary>{{ s.titles[lang] }}</summary>
   <ul>
     {%- for p in s.pages %}
-    <li><a href="{{ doc | docsUrl(p.path) }}"{% if p.path == doc.path %} aria-current="page"{% endif %}>{{ p.titles[lang] }}</a></li>
+    <li><a href="{{ doc | docsUrl(p.path) }}"{% if p.path == doc.path %} aria-current="page"{% endif %}>{{ l.docsOverview if p.path == s.id else p.titles[lang] }}</a></li>
     {%- endfor %}
   </ul>
 </details>

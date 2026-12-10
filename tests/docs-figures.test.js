@@ -67,8 +67,8 @@ for (const name of ANIMATED) {
 }
 
 // Every figure in a page comes twice: the wide drawing, and a portrait one
-// (.diagram-narrow, 360 wide) that docs.css shows instead under 560px, so
-// no figure scrolls sideways on a phone. docs-route is the home's figure,
+// (.diagram-narrow, 360 wide) that docs.css shows instead in a column under
+// 600px, so no figure scrolls sideways on a phone or a tablet. docs-route is the home's figure,
 // drawn for its own column: it fits a phone as it is.
 const NARROW = [...ANIMATED, ...STILL].filter((name) => name !== "docs-route");
 const svgs = (html) => [...html.matchAll(/<svg [\s\S]*?<\/svg>/g)].map((m) => m[0]);
@@ -99,10 +99,13 @@ for (const name of NARROW) {
   });
 }
 
-test("under 560px the portrait drawing replaces the wide one, and no figure scrolls", () => {
-  const phone = /@media \(max-width: 560px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
-  assert.match(phone, /\.docs-figure:has\(> \.diagram-narrow\) > \.diagram:not\(\.diagram-narrow\) \{ display: none; \}/);
-  assert.match(phone, /\.prose \.docs-figure > \.diagram-narrow \{ display: block; \}/);
+test("in a column under 600px the portrait drawing replaces the wide one, and no figure scrolls", () => {
+  // By the column's width (a container), not the viewport's: on a tablet
+  // the column beside the section tree is narrow too.
+  assert.match(css, /\.docs-main \{[^}]*container: docs-main \/ inline-size;/);
+  const narrow = /@container docs-main \(max-width: 599px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? "";
+  assert.match(narrow, /\.docs-figure:has\(> \.diagram-narrow\) > \.diagram:not\(\.diagram-narrow\) \{ display: none; \}/);
+  assert.match(narrow, /\.prose \.docs-figure > \.diagram-narrow \{ display: block;/);
   // No minimum width that would make a figure scroll, and no edge fade.
   assert.match(css, /\.prose \.docs-figure > \.diagram \{ min-width: 0; \}/);
   assert.doesNotMatch(css, /docs-figure[^{]*\{[^}]*min-width: [1-9]/);

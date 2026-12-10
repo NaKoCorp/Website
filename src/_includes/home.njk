@@ -1,0 +1,651 @@
+{#- The homepage body, shared by / and /fr/ (src/home.njk). `t` holds the
+    strings of the page language (src/_data/home.js). -#}
+{#- Scroll reveals hide their sections only once this has run (site.css,
+    REVEAL): without JS, or without IntersectionObserver, all is visible. -#}
+<script>if ("IntersectionObserver" in window) document.documentElement.classList.add("js");</script>
+<!-- HERO -->
+<section class="hero dark">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-pill"><span class="pill-dot"></span><span>{{ t.hero_pill | safe }}</span></span>
+      <h1>{{ t.hero_h1 | safe }}</h1>
+      <p class="lead">{{ t.hero_p | safe }}</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#how">{{ t.hero_cta_primary | safe }}</a>
+        <a class="btn btn-ghost" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">{{ t.hero_cta_secondary | safe }}</a>
+      </div>
+      <div class="hero-facts">
+        <span>{{ t.hero_fact1 | safe }}</span>
+        <span>{{ t.hero_fact2 | safe }}</span>
+        <span>{{ t.hero_fact3 | safe }}</span>
+        <span>{{ t.hero_fact4 | safe }}</span>
+      </div>
+    </div>
+
+    <div class="hero-art" role="img" aria-label="{{ t.hero_art }}">
+      <svg class="radar" viewBox="0 0 560 560" aria-hidden="true">
+        <circle cx="280" cy="280" r="110"/><circle cx="280" cy="280" r="190"/><circle cx="280" cy="280" r="270"/>
+              </svg>
+
+      <div class="chip chip-1"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><div><span>{{ t.chip1_t | safe }}</span><small>{{ t.chip1_s | safe }}</small></div></div>
+      <div class="chip chip-2"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/></svg></span><div><span>{{ t.chip2_t | safe }}</span><small>{{ t.chip2_s | safe }}</small></div></div>
+      <div class="chip chip-3"><span class="chip-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div><span>{{ t.chip3_t | safe }}</span><small>{{ t.chip3_s | safe }}</small></div></div>
+
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-status"><span>18:06</span><span class="phone-notch"></span><span>✕ 4G</span></div>
+          <div class="app-bar">
+            <span class="app-back" aria-hidden="true">‹</span>
+            <span class="avatar avatar-coral">M</span>
+            <div>
+              <div class="app-bar-title">Maya</div>
+              <div class="app-bar-sub"><span class="verified">●</span> <span>{{ t.ui_verified | safe }}</span></div>
+            </div>
+          </div>
+          <div class="banner"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/></svg><span>{{ t.ui_banner | safe }}</span></div>
+          <div class="chat">
+            <div class="bubble in"><span>{{ t.ui_msg1 | safe }}</span>
+              <div class="meta">18:02 <span class="route-tag">LoRa · 2 hops</span></div></div>
+            <div class="bubble out"><span>{{ t.ui_msg2 | safe }}</span>
+              <div class="meta"><span class="route-tag">BLE · 3 hops</span> 18:04 ✓✓</div></div>
+            <div class="bubble in"><span>{{ t.ui_msg3 | safe }}</span>
+              <div class="meta">18:05 <span class="route-tag">mesh</span></div></div>
+            <div class="bubble out"><span>{{ t.ui_msg4 | safe }}</span>
+              <div class="meta meta-queued"><svg class="meta-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>{{ t.ui_queued | safe }}</span></div></div>
+          </div>
+          <div class="composer"><span class="composer-input">{{ t.ui_composer | safe }}</span><span class="composer-send">↑</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PILLARS -->
+<section class="section" id="why">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">{{ t.why_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.why_h2 | safe }}</h2>
+      <p class="lead">{{ t.why_p | safe }}</p>
+    </div>
+    <div class="pillars">
+      <div class="pillar reveal">
+        <h3><svg class="pillar-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>{{ t.p1_t | safe }}</h3>
+        <p>{{ t.p1_p | safe }}</p>
+      </div>
+      <div class="pillar reveal">
+        <h3><svg class="pillar-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a14.5 14.5 0 0 1 20 0"/><circle cx="12" cy="19.5" r="1"/></svg>{{ t.p2_t | safe }}</h3>
+        <p>{{ t.p2_p | safe }}</p>
+      </div>
+      <div class="pillar reveal">
+        <h3><svg class="pillar-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M10.8 7.2 6.3 15.8M13.2 7.2l4.5 8.6M7.5 18h9"/></svg>{{ t.p3_t | safe }}</h3>
+        <p>{{ t.p3_p | safe }}</p>
+      </div>
+      <div class="pillar reveal">
+        <h3><svg class="pillar-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>{{ t.p4_t | safe }}</h3>
+        <p>{{ t.p4_p | safe }}</p>
+      </div>
+      <div class="pillar reveal">
+        <h3><svg class="pillar-ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ t.p5_t | safe }}</h3>
+        <p>{{ t.p5_p | safe }}</p>
+      </div>
+    </div>
+
+    <div class="compare reveal">
+      <table>
+        <caption class="visually-hidden">{{ t.cmp_caption }}</caption>
+        <thead>
+          <tr><td></td><th scope="col">{{ t.cmp_h1 | safe }}</th><th scope="col" class="col-barking">Barking</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">{{ t.cmp_r1 | safe }}</th><td class="no">{{ t.cmp_no | safe }}</td><td class="col-barking"><span class="yes">{{ t.cmp_yes | safe }}</span> <span class="plan">{{ t.cmp_roadmap | safe }}</span></td></tr>
+          <tr><th scope="row">{{ t.cmp_r2 | safe }}</th><td class="no">{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
+          <tr><th scope="row">{{ t.cmp_r3 | safe }}</th><td class="no">{{ t.cmp_no | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
+          <tr><th scope="row">{{ t.cmp_r4 | safe }}</th><td class="no">{{ t.cmp_varies | safe }}</td><td class="col-barking"><span class="no">{{ t.cmp_partly | safe }}</span> <span class="plan">{{ t.cmp_r4_note | safe }}</span></td></tr>
+          <tr><th scope="row">{{ t.cmp_r5 | safe }}</th><td class="no">{{ t.cmp_varies | safe }}</td><td class="col-barking yes">AGPL-3.0</td></tr>
+          <tr><th scope="row">{{ t.cmp_r6 | safe }}</th><td class="no">{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- HOW: MESH DIAGRAM -->
+<section class="section dark" id="how">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">{{ t.how_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.how_h2 | safe }}</h2>
+      <p class="lead">{{ t.how_p | safe }}</p>
+    </div>
+
+    <figure class="figure reveal">
+      <div class="scroll-hint">{{ t.scroll_hint | safe }}</div>
+      <div class="figure-scroll">
+        <svg id="mesh" viewBox="0 0 1100 500" role="img" aria-labelledby="mesh-title">
+          <title id="mesh-title">{{ t.mesh_title }}</title>
+          <defs>
+            <symbol id="i-phone" viewBox="0 0 28 46"><rect x="1" y="1" width="26" height="44" rx="6" fill="var(--surface-card)" stroke="var(--net)" stroke-width="1.5"/><rect x="5" y="7" width="18" height="28" rx="2" fill="var(--wash)"/><circle cx="14" cy="40" r="2" fill="var(--border-strong)"/></symbol>
+            <symbol id="i-station" viewBox="0 0 54 60"><path d="M27 2v18" stroke="var(--lora)" stroke-width="2"/><circle cx="27" cy="4" r="3" fill="var(--lora)"/><path d="M19 10a11 11 0 0 1 16 0M15 6a17 17 0 0 1 24 0" fill="none" stroke="var(--lora)" stroke-width="1.5" opacity=".6"/><rect x="5" y="20" width="44" height="34" rx="6" fill="var(--surface-card)" stroke="var(--lora)" stroke-width="1.5"/><rect x="11" y="27" width="14" height="10" rx="2" fill="var(--wash)"/><circle cx="36" cy="32" r="2.5" fill="var(--wifi)"/><circle cx="43" cy="32" r="2.5" fill="var(--ble)"/><path d="M11 45h32" stroke="var(--border-strong)" stroke-width="3" stroke-linecap="round"/></symbol>
+            <symbol id="i-node" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="var(--surface-card)" stroke="var(--net)" stroke-width="1.5"/><rect x="10" y="11" width="16" height="5" rx="1.5" fill="var(--wash)"/><rect x="10" y="19" width="16" height="5" rx="1.5" fill="var(--wash)"/><circle cx="23" cy="13.5" r="1.2" fill="var(--status-ok)"/><circle cx="23" cy="21.5" r="1.2" fill="var(--status-ok)"/></symbol>
+            <symbol id="i-node-on" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="var(--ok-bg)" stroke="var(--status-ok)" stroke-width="2"/><rect x="10" y="11" width="16" height="5" rx="1.5" fill="var(--status-ok)" fill-opacity=".3"/><rect x="10" y="19" width="16" height="5" rx="1.5" fill="var(--status-ok)" fill-opacity=".3"/><circle cx="23" cy="13.5" r="1.2" fill="var(--status-ok)"/><circle cx="23" cy="21.5" r="1.2" fill="var(--status-ok)"/></symbol>
+            <g id="packet"><circle r="10" fill="var(--packet-core)" stroke="var(--surface-card)" stroke-width="2"/><rect x="-5" y="-3" width="10" height="8" rx="1.5" fill="var(--packet-lock)"/><path d="M-3 -3v-1.5a3 3 0 0 1 6 0V-3" fill="none" stroke="var(--packet-lock)" stroke-width="1.5"/></g>
+          </defs>
+
+          <!-- zones -->
+          <rect class="z" x="20" y="40" width="380" height="440" rx="18"/>
+          <text class="zl" x="40" y="68">{{ t.mz_a | safe }}</text>
+          <rect class="z" x="445" y="250" width="200" height="230" rx="18"/>
+          <text class="zl" x="460" y="278">{{ t.mz_b | safe }}</text>
+          <rect class="z" x="670" y="40" width="410" height="310" rx="18"/>
+          <text class="zl" x="690" y="68">{{ t.mz_c | safe }}</text>
+
+          <!-- links -->
+          <line class="link flow" x1="90" y1="170" x2="250" y2="250" stroke="var(--ble)"/>
+          <line class="link" x1="90" y1="170" x2="110" y2="370" stroke="var(--ble)" opacity=".5"/>
+          <line class="link" x1="110" y1="370" x2="250" y2="250" stroke="var(--wifi)" opacity=".5"/>
+          <line class="link flow" x1="250" y1="250" x2="330" y2="400" stroke="var(--wifi)"/>
+          <path class="link flow" d="M330 400 Q432 300 535 390" stroke="var(--lora)"/>
+          <path class="link flow" d="M535 390 C640 390 700 205 790 205" stroke="var(--net)"/>
+          <circle cx="875" cy="205" r="85" fill="none" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <path class="link flow" d="M917.5 278.6 L985 420" stroke="var(--net)"/>
+
+          <text class="ll c-ble" x="150" y="196">BLE</text>
+          <text class="ll c-wifi" x="300" y="315">Wi-Fi P2P</text>
+          <text class="ll c-lora" x="412" y="334" text-anchor="middle">LoRa</text>
+          <text class="ll c-net" x="628" y="296">QUIC</text>
+          <text class="ll c-net" x="962" y="352">{{ t.m_fetch | safe }}</text>
+
+          <!-- mesh devices -->
+          <use href="#i-phone" x="76" y="147" width="28" height="46"/>
+          <text class="nl" x="90" y="124" text-anchor="middle">Alice</text>
+          <text class="ns" x="90" y="139" text-anchor="middle">{{ t.m_sends | safe }}</text>
+          <use href="#i-phone" x="96" y="347" width="28" height="46"/>
+          <text class="ns" x="110" y="412" text-anchor="middle">{{ t.m_neighbor | safe }}</text>
+          <use href="#i-phone" x="236" y="227" width="28" height="46"/>
+          <text class="ns" x="272" y="236">{{ t.m_neighbor | safe }}</text>
+          <use href="#i-station" x="303" y="372" width="54" height="60"/>
+          <text class="nl" x="330" y="452" text-anchor="middle">{{ t.m_roof | safe }}</text>
+          <text class="ns" x="330" y="467" text-anchor="middle">Raspberry Pi + LoRa</text>
+
+          <use href="#i-station" x="508" y="362" width="54" height="60"/>
+          <text class="nl" x="535" y="442" text-anchor="middle">{{ t.m_gateway | safe }}</text>
+          <text class="ns" x="535" y="457" text-anchor="middle">{{ t.m_gateway_s | safe }}</text>
+
+          <!-- relay ring -->
+          <use href="#i-node" x="772" y="187" width="36" height="36"/>
+          <use href="#i-node" x="814.5" y="113.4" width="36" height="36"/>
+          <use href="#i-node" x="899.5" y="113.4" width="36" height="36"/>
+          <use href="#i-node-on" x="942" y="187" width="36" height="36"/>
+          <use href="#i-node-on" x="899.5" y="260.6" width="36" height="36"/>
+          <use href="#i-node-on" x="814.5" y="260.6" width="36" height="36"/>
+          <text class="ns" x="875" y="200" text-anchor="middle">{{ t.m_ring1 | safe }}</text>
+          <text class="ns" x="875" y="216" text-anchor="middle">{{ t.m_ring2 | safe }}</text>
+          <text class="ns" x="1060" y="100" text-anchor="end">{{ t.m_dht | safe }}</text>
+
+          <use href="#i-phone" x="971" y="410" width="28" height="46"/>
+          <text class="nl" x="1015" y="430">Bob</text>
+          <text class="ns" x="1015" y="446">{{ t.m_bob | safe }}</text>
+
+          <!-- The packet rests at Bob: the final frame, also what a reader
+               without motion (or without JS) sees. site.js plays the trip
+               twice when the figure is first in view, then it stays there. -->
+          <use class="packet-rest" href="#packet" x="985" y="420"/>
+          <g class="packet-move" visibility="hidden">
+            <use href="#packet"/>
+            <animateMotion dur="10s" begin="indefinite" repeatCount="2" fill="freeze" path="M90 170 L250 250 L330 400 Q432 300 535 390 C640 390 700 205 790 205 A85 85 0 0 0 832.5 278.6 A85 85 0 0 0 917.5 278.6 L985 420"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption class="figure-caption">
+        <span class="legend c-ble"><i></i>Bluetooth LE</span>
+        <span class="legend c-wifi"><i></i>Wi-Fi P2P</span>
+        <span class="legend c-lora"><i></i>LoRa</span>
+        <span class="legend c-net"><i></i>Internet (QUIC)</span>
+        <span class="legend legend-store c-ok">● <span>{{ t.m_legend_store | safe }}</span></span>
+      </figcaption>
+    </figure>
+
+    <div class="transports">
+      <div class="transport reveal c-ble">
+        <h3><i aria-hidden="true"></i>Bluetooth LE</h3>
+        <div class="range">~10–50 m</div>
+        <p>{{ t.t_ble | safe }}</p>
+      </div>
+      <div class="transport reveal c-wifi">
+        <h3><i aria-hidden="true"></i>Wi-Fi P2P</h3>
+        <div class="range">~50–100 m</div>
+        <p>{{ t.t_wifi | safe }}</p>
+      </div>
+      <div class="transport reveal c-lora">
+        <h3><i aria-hidden="true"></i>LoRa</h3>
+        <div class="range">2–15 km+</div>
+        <p>{{ t.t_lora | safe }}</p>
+      </div>
+      <div class="transport reveal c-net">
+        <h3><i aria-hidden="true"></i>{{ t.t_net_t | safe }}</h3>
+        <div class="range">{{ t.t_net_r | safe }}</div>
+        <p>{{ t.t_net | safe }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNEY -->
+<section class="section tint" id="journey">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">{{ t.j_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.j_h2 | safe }}</h2>
+      <p class="lead">{{ t.j_p | safe }}</p>
+    </div>
+    <div class="journey">
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">01</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="20" height="40" rx="4"/><rect x="19" y="20" width="10" height="9" rx="1.5" fill="var(--wash)"/><path d="M21 20v-2.5a3 3 0 0 1 6 0V20"/></svg></div>
+        <h3>{{ t.j1_t | safe }}</h3>
+        <p>{{ t.j1_p | safe }}</p>
+        <div class="tech">double ratchet · X25519 + ML-KEM-768</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">02</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="8" rx="2"/><rect x="8" y="22" width="32" height="8" rx="2" fill="var(--wash)"/><rect x="8" y="34" width="32" height="8" rx="2"/><circle cx="34" cy="26" r="1.5" fill="var(--accent)"/></svg></div>
+        <h3>{{ t.j2_t | safe }}</h3>
+        <p>{{ t.j2_p | safe }}</p>
+        <div class="tech">SQLCipher · persistent outbox</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">03</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="34" r="4"/><circle cx="24" cy="14" r="4" fill="var(--wash)"/><circle cx="40" cy="34" r="4"/><path d="M11 31l10-14M27 17l10 14" stroke-dasharray="3 3"/></svg></div>
+        <h3>{{ t.j3_t | safe }}</h3>
+        <p>{{ t.j3_p | safe }}</p>
+        <div class="tech">planned · hop limit + expiry</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">04</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36a9 9 0 0 1-1-18 12 12 0 0 1 23 3 7.5 7.5 0 0 1-1 15z" fill="var(--wash)"/><path d="M24 22v10M20 28l4 4 4-4"/></svg></div>
+        <h3>{{ t.j4_t | safe }}</h3>
+        <p>{{ t.j4_p | safe }}</p>
+        <div class="tech">QUIC · S/Kademlia · proof of work</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">05</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="4" width="20" height="40" rx="4"/><rect x="17" y="16" width="14" height="16" rx="2" fill="var(--wash)"/><path d="M20 22h8M20 26h5"/></svg></div>
+        <h3>{{ t.j5_t | safe }}</h3>
+        <p>{{ t.j5_p | safe }}</p>
+        <div class="tech">resumable fetch · wake-up push</div>
+      </div>
+      <div class="step reveal">
+        <div class="step-top"><span class="step-num">06</span>
+          <svg class="step-ico" aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18" fill="var(--wash)"/><path d="M15 24l6 6 12-12"/></svg></div>
+        <h3>{{ t.j6_t | safe }}</h3>
+        <p>{{ t.j6_p | safe }}</p>
+        <div class="tech">id = hash(secret)</div>
+      </div>
+    </div>
+
+    <div class="receipt reveal">
+      <div>
+        <div class="eyebrow">{{ t.r_eyebrow | safe }}</div>
+        <h3>{{ t.r_h3 | safe }}</h3>
+        <p>{{ t.r_p | safe }}</p>
+      </div>
+      <div class="svg-scroll"><svg viewBox="0 0 560 250" role="img" aria-labelledby="rc-title">
+        <title id="rc-title">{{ t.rc_title }}</title>
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+        <rect x="10" y="75" width="120" height="100" rx="12" fill="var(--wash)" stroke="var(--accent)"/>
+        <text class="rt" x="70" y="108" text-anchor="middle">Bob</text>
+        <text class="rs" x="70" y="128" text-anchor="middle">{{ t.rc_reveals | safe }}</text>
+        <rect x="38" y="138" width="64" height="22" rx="5" fill="var(--brand)"/>
+        <text x="70" y="153" text-anchor="middle" class="ron">{{ t.rc_secret | safe }}</text>
+        <g stroke="var(--accent)" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+          <path d="M132 125 C200 125 210 35 278 35"/>
+          <path d="M132 125 C200 125 210 95 278 95"/>
+          <path d="M132 125 C200 125 210 155 278 155"/>
+          <path d="M132 125 C200 125 210 215 278 215"/>
+        </g>
+        <rect x="282" y="14" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <text class="rt" x="298" y="40">{{ t.rc_h1 | safe }}</text>
+        <text class="rok" x="536" y="40" text-anchor="end">{{ t.rc_del | safe }}</text>
+        <rect x="282" y="74" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <text class="rt" x="298" y="100">{{ t.rc_h2 | safe }}</text>
+        <text class="rok" x="536" y="100" text-anchor="end">{{ t.rc_del | safe }}</text>
+        <rect x="282" y="134" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <text class="rt" x="298" y="160">{{ t.rc_h3 | safe }}</text>
+        <text class="rok" x="536" y="160" text-anchor="end">{{ t.rc_del | safe }}</text>
+        <rect x="282" y="194" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <text class="rt" x="298" y="220">{{ t.rc_h4 | safe }}</text>
+        <text class="rok" x="536" y="220" text-anchor="end">{{ t.rc_del | safe }}</text>
+        <text class="rs" x="10" y="246">{{ t.rc_check | safe }}</text>
+      </svg></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSPARENCY -->
+<section class="section" id="transparency">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">{{ t.tr_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.tr_h2 | safe }}</h2>
+      <p class="lead">{{ t.tr_p | safe }}</p>
+      <ul class="checks">
+        <li><span>{{ t.tr_c1 | safe }}</span></li>
+        <li><span>{{ t.tr_c2 | safe }}</span></li>
+        <li><span>{{ t.tr_c3 | safe }}</span></li>
+      </ul>
+    </div>
+    <div class="phones-pair reveal">
+      <div class="phone light">
+        <div class="phone-screen">
+          <div class="phone-status"><span>18:47</span><span class="phone-notch"></span><span>●●● 5G</span></div>
+          <div class="app-bar">
+            <span class="app-back" aria-hidden="true">‹</span>
+            <div>
+              <div class="app-bar-title">{{ t.ui_details | safe }}</div>
+              <div class="app-bar-sub">{{ t.ui_details_sub | safe }}</div>
+            </div>
+          </div>
+          <div class="tl">
+            <div class="tl-title">{{ t.ui_path | safe }}</div>
+            <div class="tl-item"><span class="tl-dot dot-you" aria-hidden="true">✎</span>
+              <div><div class="tl-name">{{ t.ui_s1 | safe }}</div><div class="tl-sub">{{ t.ui_s1s | safe }}</div></div></div>
+            <div class="tl-item"><span class="tl-dot c-ble" aria-hidden="true">ᛒ</span>
+              <div><div class="tl-name">{{ t.ui_s2 | safe }}</div><div class="tl-sub">Bluetooth LE · 18:04:09</div>
+                <div class="seen">{{ t.ui_s2w | safe }}</div></div></div>
+            <div class="tl-item"><span class="tl-dot c-lora" aria-hidden="true">≋</span>
+              <div><div class="tl-name">{{ t.ui_s3 | safe }}</div><div class="tl-sub">LoRa 868 MHz · 12 km</div>
+                <div class="seen">{{ t.ui_s3w | safe }}</div></div></div>
+            <div class="tl-item"><span class="tl-dot c-net" aria-hidden="true">◎</span>
+              <div><div class="tl-name">{{ t.ui_s4 | safe }}</div><div class="tl-sub">{{ t.ui_s4s | safe }}</div>
+                <div class="seen">{{ t.ui_s4w | safe }}</div></div></div>
+            <div class="tl-item"><span class="tl-dot dot-ok" aria-hidden="true">✓</span>
+              <div><div class="tl-name">{{ t.ui_s5 | safe }}</div><div class="tl-sub">{{ t.ui_s5s | safe }}</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap"><p class="concept-note">{{ t.concept_note | safe }}</p></div>
+</section>
+
+<!-- POST-QUANTUM (v0.12.0) -->
+<section class="section tint" id="post-quantum" aria-labelledby="pq-h2">
+  <div class="wrap">
+    <div class="pq-head reveal">
+      <div>
+        <div class="eyebrow">{{ t.pq_eyebrow | safe }}</div>
+        <h2 class="h2" id="pq-h2">{{ t.pq_h2 | safe }}</h2>
+      </div>
+      <div class="pq-intro">
+        <p class="lead">{{ t.pq_p1 | safe }}</p>
+        <p class="lead">{{ t.pq_p2 | safe }}</p>
+      </div>
+    </div>
+
+    <figure class="pq-lock reveal" aria-labelledby="pq-lock-cap">
+      <div class="pq-parts">
+        <div class="pq-part">
+          <span class="pq-name">X25519</span>
+          <span class="pq-kind">{{ t.pq_x_kind | safe }}</span>
+          <span class="pq-flag is-warn">{{ t.pq_x_flag | safe }}</span>
+        </div>
+        <span class="pq-plus" aria-hidden="true">+</span>
+        <div class="pq-part">
+          <span class="pq-name">ML-KEM-768</span>
+          <span class="pq-kind">{{ t.pq_k_kind | safe }}</span>
+          <span class="pq-flag is-ok">{{ t.pq_k_flag | safe }}</span>
+        </div>
+        <span class="pq-arrow" aria-hidden="true"><svg viewBox="0 0 40 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h34M30 3l6 5-6 5"/></svg></span>
+        <div class="pq-part pq-key">
+          <span class="pq-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <span class="pq-name">{{ t.pq_key | safe }}</span>
+          <span class="pq-kind">HKDF-SHA256</span>
+        </div>
+      </div>
+      <figcaption id="pq-lock-cap">{{ t.pq_cap | safe }}</figcaption>
+    </figure>
+
+    <div class="pq-ledger">
+      <div class="pq-col reveal">
+        <h3 class="pq-col-t"><span class="pq-dot is-ok" aria-hidden="true"></span><span>{{ t.pq_ok_t | safe }}</span></h3>
+        <ul>
+          <li>{{ t.pq_ok1 | safe }}</li>
+          <li>{{ t.pq_ok2 | safe }}</li>
+          <li>{{ t.pq_ok3 | safe }}</li>
+          <li>{{ t.pq_ok4 | safe }}</li>
+          <li>{{ t.pq_ok5 | safe }}</li>
+        </ul>
+      </div>
+      <div class="pq-col pq-col-limit reveal">
+        <h3 class="pq-col-t"><span class="pq-dot is-warn" aria-hidden="true"></span><span>{{ t.pq_no_t | safe }}</span></h3>
+        <ul>
+          <li>{{ t.pq_no1 | safe }}</li>
+          <li>{{ t.pq_no2 | safe }}</li>
+          <li>{{ t.pq_no3 | safe }}</li>
+          <li>{{ t.pq_no4 | safe }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="pq-foot reveal">
+      <p>{{ t.pq_break | safe }}</p>
+      <p class="pq-links">
+        <a href="https://github.com/NaKoCorp/Barking/releases/tag/v0.12.0" target="_blank" rel="noopener"><span>{{ t.pq_l1 | safe }}</span> <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/NaKoCorp/Barking/blob/v0.12.0/SECURITY.md#post-quantum-hardening" target="_blank" rel="noopener">SECURITY.md <span aria-hidden="true">↗</span></a>
+        <a href="{{ t.pq_l3_url }}"><span>{{ t.pq_l3 | safe }}</span> <span aria-hidden="true">→</span></a>
+      </p>
+      <p class="pq-src"><span>{{ t.pq_src | safe }}</span> <a href="https://www.numerama.com/cyberguerre/2390909-le-message-est-assez-clair-quand-on-lit-entre-les-lignes-apres-lalerte-relayee-par-anthropic-et-openai-des-cryptographes-deduisent-ce-que-lia-aurait-casse.html" target="_blank" rel="noopener">Numerama, 3 Dec 2026</a> · <a href="https://www.presse-citron.net/anthropic-openai-percee-nsa/" target="_blank" rel="noopener">Presse-citron, 5 Dec 2026</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- SECURITY -->
+<section class="section dark" id="security">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">{{ t.sec_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.sec_h2 | safe }}</h2>
+      <p class="lead">{{ t.sec_p | safe }}</p>
+    </div>
+    <div class="layers">
+      <div class="reveal">
+        <div class="onion">
+          <div class="onion-label"><b class="c-ble">{{ t.on_1 | safe }}</b><span>{{ t.on_1s | safe }}</span></div>
+          <div class="l2">
+            <div class="onion-label"><b class="c-net">{{ t.on_2 | safe }}</b><span>{{ t.on_2s | safe }}</span></div>
+            <div class="hdr">
+              <span>{{ t.on_h1 | safe }}</span><span>{{ t.on_h2 | safe }}</span><span>{{ t.on_h3 | safe }}</span><span>{{ t.on_h4 | safe }}</span><span>{{ t.on_h5 | safe }}</span><span>{{ t.on_h6 | safe }}</span>
+            </div>
+            <div class="l3">
+              <div class="onion-label"><b class="c-ok">{{ t.on_3 | safe }}</b><span>{{ t.on_3s | safe }}</span></div>
+              <div class="core">
+                <span>{{ t.on_c1 | safe }}</span><span>{{ t.on_c2 | safe }}</span><span>{{ t.on_c3 | safe }}</span><span>{{ t.on_c4 | safe }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="onion-note">{{ t.on_p | safe }}</p>
+      </div>
+      <div class="threats reveal">
+        <div class="threat"><div class="threat-q">{{ t.th1_q | safe }}</div><div class="threat-a">{{ t.th1_a | safe }}</div></div>
+        <div class="threat"><div class="threat-q">{{ t.th2_q | safe }}</div><div class="threat-a">{{ t.th2_a | safe }}</div></div>
+        <div class="threat"><div class="threat-q">{{ t.th3_q | safe }}</div><div class="threat-a">{{ t.th3_a | safe }}</div></div>
+        <div class="threat"><div class="threat-q">{{ t.th4_q | safe }}</div><div class="threat-a">{{ t.th4_a | safe }}</div></div>
+        <div class="threat"><div class="threat-q">{{ t.th5_q | safe }}</div><div class="threat-a">{{ t.th5_a | safe }}</div></div>
+        <div class="threat"><div class="threat-q">{{ t.th6_q | safe }}</div><div class="threat-a">{{ t.th6_a | safe }}</div></div>
+      </div>
+    </div>
+    <div class="libs reveal">
+      <span class="lbl">{{ t.libs_lbl | safe }}</span>
+      <code>ed25519-dalek</code><code>x25519-dalek</code><code>chacha20poly1305</code><code>ml-kem</code><code>hkdf</code><code>SQLCipher</code>
+    </div>
+  </div>
+</section>
+
+<!-- IDENTITY -->
+<section class="section" id="identity">
+  <div class="wrap split">
+    <div class="idtree reveal">
+      <div class="svg-scroll"><svg viewBox="0 0 560 340" role="img" aria-labelledby="id-title">
+        <title id="id-title">{{ t.id_title }}</title>
+        <rect x="150" y="14" width="260" height="84" rx="14" fill="var(--brand)"/>
+        <text x="280" y="44" text-anchor="middle" class="ion">{{ t.id_root | safe }}</text>
+        <text x="280" y="64" text-anchor="middle" class="ion-s">{{ t.id_root_s | safe }}</text>
+        <text x="280" y="84" text-anchor="middle" class="ion-s">{{ t.id_phrase | safe }}</text>
+        <g stroke="var(--accent)" stroke-width="1.8" fill="none" stroke-dasharray="5 5">
+          <path d="M280 98 C280 140 100 130 100 182"/>
+          <path d="M280 98 L280 182"/>
+          <path d="M280 98 C280 140 460 130 460 182"/>
+        </g>
+        <text class="iw" x="160" y="140" text-anchor="middle">{{ t.id_signs | safe }}</text>
+        <text class="iw" x="400" y="140" text-anchor="middle">{{ t.id_signs | safe }}</text>
+        <rect x="20" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)"/>
+        <text class="it" x="100" y="210" text-anchor="middle">{{ t.id_d1 | safe }}</text>
+        <text class="is" x="100" y="230" text-anchor="middle">{{ t.id_dk | safe }}</text>
+        <text class="is" x="100" y="246" text-anchor="middle">{{ t.id_dc | safe }}</text>
+        <rect x="200" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)"/>
+        <text class="it" x="280" y="210" text-anchor="middle">{{ t.id_d2 | safe }}</text>
+        <text class="is" x="280" y="230" text-anchor="middle">{{ t.id_dk | safe }}</text>
+        <text class="is" x="280" y="246" text-anchor="middle">{{ t.id_dc | safe }}</text>
+        <rect x="380" y="182" width="160" height="80" rx="12" fill="var(--danger)" fill-opacity=".08" stroke="var(--danger)" stroke-opacity=".6" stroke-dasharray="5 4"/>
+        <text class="it it-danger" x="460" y="210" text-anchor="middle">{{ t.id_d3 | safe }}</text>
+        <text class="is" x="460" y="230" text-anchor="middle">{{ t.id_rev | safe }}</text>
+        <text class="is" x="460" y="246" text-anchor="middle">{{ t.id_rev2 | safe }}</text>
+        <rect x="20" y="284" width="520" height="42" rx="10" fill="var(--wash)"/>
+        <text x="280" y="310" text-anchor="middle" class="iw">{{ t.id_list | safe }}</text>
+      </svg></div>
+    </div>
+    <div class="reveal">
+      <div class="eyebrow">{{ t.id_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.id_h2 | safe }}</h2>
+      <p class="lead">{{ t.id_p | safe }}</p>
+      <div class="feature-list">
+        <div><h3>{{ t.if1_t | safe }}</h3><p>{{ t.if1_p | safe }}</p></div>
+        <div><h3>{{ t.if2_t | safe }}</h3><p>{{ t.if2_p | safe }}</p></div>
+        <div><h3>{{ t.if3_t | safe }}</h3><p>{{ t.if3_p | safe }}</p></div>
+        <div><h3>{{ t.if4_t | safe }}</h3><p>{{ t.if4_p | safe }}</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RUN A NODE -->
+<section class="section dark" id="node">
+  <div class="wrap split">
+    <div class="reveal">
+      <div class="eyebrow">{{ t.node_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.node_h2 | safe }}</h2>
+      <p class="lead">{{ t.node_p | safe }}</p>
+      <div class="node-facts">
+        <div><h3>{{ t.nf1_t | safe }}</h3><p>{{ t.nf1_p | safe }}</p></div>
+        <div><h3>{{ t.nf2_t | safe }}</h3><p>{{ t.nf2_p | safe }}</p></div>
+        <div><h3>{{ t.nf3_t | safe }}</h3><p>{{ t.nf3_p | safe }}</p></div>
+        <div><h3>{{ t.nf4_t | safe }}</h3><p>{{ t.nf4_p | safe }}</p></div>
+      </div>
+    </div>
+    <div class="term reveal">
+      <div class="term-bar"><i></i><i></i><i></i><span>~/barking</span></div>
+<pre><span class="c"># build the relay</span>
+<span class="p">$</span> cargo build --release -p barking-node
+
+<span class="c"># create its key and database, then start it</span>
+<span class="p">$</span> barking-node init --config barking-node.toml
+<span class="p">$</span> barking-node run --config barking-node.toml
+
+<span class="c"># meanwhile, on a laptop: the CLI client</span>
+<span class="p">$</span> barking init --name laptop
+<span class="p">$</span> barking card --display-name Alice
+<span class="p">$</span> barking add '&lt;contact-card&gt;' --alias bob
+<span class="p">$</span> barking node add &lt;IP:port&gt; &lt;node-id&gt;
+<span class="p">$</span> barking send bob 'Hello!' --out ./packets
+<span class="p">$</span> barking sync</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="section tint" id="roadmap">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">{{ t.rm_eyebrow | safe }}</div>
+      <h2 class="h2">{{ t.rm_h2 | safe }}</h2>
+      <p class="lead">{{ t.rm_p | safe }}</p>
+    </div>
+    <div class="roadmap">
+      <div class="phase done reveal">
+        <span class="phase-tag">{{ t.ph1_tag | safe }}</span>
+        <h3>{{ t.ph1_t | safe }}</h3>
+        <ul>
+          <li>{{ t.ph1_1 | safe }}</li>
+          <li>{{ t.ph1_2 | safe }}</li>
+          <li>{{ t.ph1_3 | safe }}</li>
+          <li>{{ t.ph1_4 | safe }}</li>
+          <li>{{ t.ph1_5 | safe }}</li>
+          <li>{{ t.ph1_6 | safe }}</li>
+          <li>{{ t.ph1_7 | safe }}</li>
+        </ul>
+      </div>
+      <div class="phase now reveal">
+        <span class="phase-tag">{{ t.ph2_tag | safe }}</span>
+        <h3>{{ t.ph2_t | safe }}</h3>
+        <ul>
+          <li>{{ t.ph2_1 | safe }}</li>
+          <li>{{ t.ph2_2 | safe }}</li>
+          <li>{{ t.ph2_3 | safe }}</li>
+        </ul>
+      </div>
+      <div class="phase next reveal">
+        <span class="phase-tag">{{ t.ph3_tag | safe }}</span>
+        <h3>{{ t.ph3_t | safe }}</h3>
+        <ul>
+          <li>{{ t.ph3_1 | safe }}</li>
+          <li>{{ t.ph3_2 | safe }}</li>
+          <li>{{ t.ph3_3 | safe }}</li>
+        </ul>
+      </div>
+      <div class="phase later reveal">
+        <span class="phase-tag">{{ t.ph4_tag | safe }}</span>
+        <h3>{{ t.ph4_t | safe }}</h3>
+        <ul>
+          <li>{{ t.ph4_1 | safe }}</li>
+          <li>{{ t.ph4_2 | safe }}</li>
+          <li>{{ t.ph4_4 | safe }}</li>
+          <li>{{ t.ph4_3 | safe }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="warning reveal">
+      <span aria-hidden="true">⚠︎</span>
+      <span>{{ t.rm_warn | safe }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section dark cta" id="contribute">
+  <div class="wrap">
+    <div class="eyebrow">{{ t.cta_eyebrow | safe }}</div>
+    <h2>{{ t.cta_h2 | safe }}</h2>
+    <p class="lead">{{ t.cta_p | safe }}</p>
+    <div class="cta-grid">
+      <a class="cta-card reveal" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">
+        <svg class="cta-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <h3>{{ t.cc1_t | safe }}</h3>
+        <p>{{ t.cc1_p | safe }}</p>
+      </a>
+      <a class="cta-card reveal" href="#node">
+        <svg class="cta-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 13v8"/><circle cx="12" cy="11" r="2"/><path d="M8.5 7.5a5 5 0 0 0 0 7M15.5 7.5a5 5 0 0 1 0 7M5.6 4.6a9 9 0 0 0 0 12.8M18.4 4.6a9 9 0 0 1 0 12.8"/></svg>
+        <h3>{{ t.cc2_t | safe }}</h3>
+        <p>{{ t.cc2_p | safe }}</p>
+      </a>
+      <a class="cta-card reveal" href="https://github.com/nakocorp/barking/issues" target="_blank" rel="noopener">
+        <svg class="cta-ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+        <h3>{{ t.cc3_t | safe }}</h3>
+        <p>{{ t.cc3_p | safe }}</p>
+      </a>
+    </div>
+    <a class="btn btn-primary" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">{{ t.cta_btn | safe }}</a>
+  </div>
+</section>
+

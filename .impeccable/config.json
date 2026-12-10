@@ -110,6 +110,42 @@
         ],
         "createdAt": "2026-12-03T22:34:49.238Z",
         "reason": "agent decided: line 114 is .article-cover wrapping a full-bleed SVG cover; its text is SVG artwork inside a framed illustration, same frame as every article cover"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "_site/index.html"
+        ],
+        "createdAt": "2026-12-10T09:59:58.269Z",
+        "reason": "Claude: computed in browser, .hdr span is #C59BFF on Ink and #4A4356 on Paper tint; detector read the unresolved --net-dot alias"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "_site/fr/index.html"
+        ],
+        "createdAt": "2026-12-10T09:59:58.282Z",
+        "reason": "Claude: computed in browser, .hdr span is #C59BFF on Ink and #4A4356 on Paper tint; detector read the unresolved --net-dot alias"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/index.html"
+        ],
+        "createdAt": "2026-12-10T10:00:11.438Z",
+        "reason": "Claude: .compare is a bordered table frame whose cells carry 16px 20px padding (site.css:217); verified rendered"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "_site/fr/index.html"
+        ],
+        "createdAt": "2026-12-10T10:00:11.451Z",
+        "reason": "Claude: .compare is a bordered table frame whose cells carry 16px 20px padding (site.css:217); verified rendered"
       }
     ]
   }

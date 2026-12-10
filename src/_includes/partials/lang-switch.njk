@@ -1,12 +1,13 @@
-{#- Shown as "EN / FR" in that order, like the homepage, the current language
-    in bold. The other language links the translation of this article when
-    the current build has one, else the other language's list. The link is
-    named in the page's language ("Read in French"); its visible text is the
-    other language's code, marked with that language. -#}
+{#- Shown as "EN / FR" in that order, the current language in bold. The other
+    language links the translation of this page when there is one (an
+    article's, a docs page's `twinUrl`, a standalone page's or the homepage's
+    `altUrl`), else the other language's blog list. The link's name starts
+    with its visible code, marked with that language, then says where it goes
+    in the page's language: "FR (Read in French)". Both codes are at least
+    24 by 24 px (WCAG 2.5.8). -#}
 {%- set otherLang = "fr" if lang == "en" else "en" -%}
 {%- set translation = ({ data: { translationKey: translationKey, lang: lang } } | translationOf(collections.posts)) if translationKey else undefined -%}
-{#- A docs page gives its twin (same path and version) as `twinUrl`. -#}
 {%- set otherUrl = twinUrl or (translation.url if translation else (altUrl or "/" + otherLang + "/blog/")) -%}
 {%- set current %}<span aria-current="true" lang="{{ lang }}">{{ lang | upper }}</span>{% endset -%}
-{%- set other %}<a href="{{ otherUrl }}" hreflang="{{ otherLang }}" aria-label="{{ site.labels[lang].readIn }}"><span lang="{{ otherLang }}">{{ otherLang | upper }}</span></a>{% endset -%}
+{%- set other %}<a href="{{ otherUrl }}" hreflang="{{ otherLang }}"><span lang="{{ otherLang }}">{{ otherLang | upper }}</span><span class="visually-hidden"> ({{ site.labels[lang].readIn }})</span></a>{% endset -%}
 <span class="lang-switch">{{ (current if lang == "en" else other) | safe }}<span aria-hidden="true">/</span>{{ (other if lang == "en" else current) | safe }}</span>

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { withSite } from "./helpers/site.js";
 import { labels } from "../lib/i18n.js";
+import { scrollRegions } from "../lib/blog-data.js";
 
 const SITE = "https://www.nakocorp.com";
 
@@ -73,12 +74,12 @@ test("the head carries Open Graph, Twitter and the language's feed", async () =>
   assert.match(head(fr), new RegExp(`og-fr\\.png`));
 });
 
-test("<head> opens with charset and viewport, then the theme script, before the stylesheets", async () => {
+test("<head> opens with charset, viewport and colour scheme, then the theme script, before the stylesheets", async () => {
   const h = head((await pages()).en);
   const first = h.replace(/^<head>\s*/, "");
   assert.ok(
-    /^<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<script>/.test(first),
-    "charset, viewport, then the theme script must open <head>",
+    /^<meta charset="utf-8">\s*<meta name="viewport"[^>]*>\s*<meta name="color-scheme" content="light dark">\s*(<meta name="theme-color"[^>]*>\s*){2}<script>/.test(first),
+    "charset, viewport, color-scheme and theme-color, then the theme script must open <head>",
   );
   assert.ok(h.indexOf("<script>") < h.indexOf('rel="stylesheet"'), "theme script before every stylesheet");
   assert.ok(h.indexOf("tokens.css") < h.indexOf("blog.css"), "tokens.css before blog.css");
@@ -138,11 +139,11 @@ test("the language switch link is named in the page's language, its code in the 
   const link = (html) => /<a [^>]*hreflang[^>]*>[\s\S]*?<\/a>/.exec(langSwitch(html))?.[0] ?? "";
   for (const [html, lang, other] of [[en, "en", "fr"], [fr, "fr", "en"]]) {
     const a = link(html);
-    assert.ok(a.includes(`aria-label="${labels[lang].readIn}"`), a);
-    // The label is in the page's language, so the <a> itself carries no lang;
+    // The name starts with the visible code (WCAG 2.5.3, label in name), then
+    // says where it goes in the page's language. The <a> carries no lang;
     // only the visible code is marked as the other language.
-    assert.doesNotMatch(/<a [^>]*>/.exec(a)[0], /\slang=/);
-    assert.ok(a.includes(`<span lang="${other}">${other.toUpperCase()}</span>`), a);
+    assert.doesNotMatch(/<a [^>]*>/.exec(a)[0], /\s(lang|aria-label)=/);
+    assert.ok(a.includes(`<span lang="${other}">${other.toUpperCase()}</span><span class="visually-hidden"> (${labels[lang].readIn})</span>`), a);
   }
 });
 
@@ -163,22 +164,27 @@ test("the footer carries the FrenchMark with both coqs, swapped by theme", async
   assert.match(footer(en), /coq-dark\.svg/);
 });
 
-test("blog header matches the homepage header: lockup, sections, EN / FR, GitHub", async () => {
+test("blog header is the site header: lockup, sections, EN / FR, GitHub, in the page's language", async () => {
   const { en, fr, frIndex } = await pages();
-  const home = await readFile("src/index.html", "utf8");
   const nav = (html) => /<header class="site-nav">[\s\S]*?<\/header>/.exec(html)[0];
-  for (const html of [en, fr]) {
+  for (const [html, lang] of [[en, "en"], [fr, "fr"]]) {
     const n = nav(html);
+    const home = labels[lang].homeUrl;
+    assert.match(n, new RegExp(`<a class="brand" href="${home}"`));
     assert.match(n, /<span class="brand-name">Barking<\/span>/);
     assert.match(n, /<span class="brand-by">by NakoCorp<\/span>/);
-    // Every homepage section anchor is linked from the blog header.
-    for (const [, id] of home.matchAll(/<a href="#(\w+)" data-i18n="nav_/g))
-      assert.match(n, new RegExp(`href="/#${id}"`), id);
+    // The homepage sections, in the homepage of the page's language.
+    for (const id of ["how", "security"]) assert.match(n, new RegExp(`href="${home}#${id}"`), id);
     assert.match(n, /class="nav-gh" href="https:\/\/github.com\/nakocorp\/barking"/);
+    // One list of links: a native popover under the Menu button (inline from
+    // 1081px in chrome.css), which needs no script.
+    assert.match(n, new RegExp(`<button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu">[\\s\\S]*?<span>${labels[lang].navMenu}</span></button>`));
+    assert.match(n, /<ul id="site-menu" class="nav-list" popover(="")?>/);
+    assert.equal((n.match(/<ul /g) || []).length, 1);
   }
   assert.match(nav(fr), new RegExp(labels.fr.navSecurity));
   // EN always comes first, as on the homepage; the current language is not a link.
-  assert.match(nav(frIndex), /<a href="\/en\/blog\/"[^>]*><span lang="en">EN<\/span><\/a><span aria-hidden="true">\/<\/span><span aria-current="true" lang="fr">FR<\/span>/);
+  assert.match(nav(frIndex), /<a href="\/en\/blog\/"[^>]*><span lang="en">EN<\/span><span class="visually-hidden">[^<]*<\/span><\/a><span aria-hidden="true">\/<\/span><span aria-current="true" lang="fr">FR<\/span>/);
   assert.match(nav(frIndex), /href="\/fr\/blog\/" aria-current="page"/);
 });
 
@@ -188,7 +194,8 @@ test("articles carry the reading aids and a cover; the list features the latest 
   assert.match(en, /<nav class="toc" aria-label="On this page" data-toc[^>]* hidden/);
   assert.match(en, /<script src="\/assets\/blog\/blog.js" defer[^>]*><\/script>/);
   assert.match(en, /<div class="article-cover">\s*<svg class="cover-art"/);
-  assert.match(enIndex, /<a class="feature-card" href="\/en\/blog\/[^"]+\/"[^>]*>/);
+  // The feature card's one link is its title's (stretched over the card).
+  assert.match(enIndex, /<div class="feature-card"[^>]*>[\s\S]*?<h2[^>]*><a class="feature-link" href="\/en\/blog\/[^"]+\/">/);
 });
 
 test("the list carries its tools hidden until index.js shows them, and every article once in the list", async () => {
@@ -200,7 +207,7 @@ test("the list carries its tools hidden until index.js shows them, and every art
   assert.match(enIndex, /data-topic="security"/);
   assert.doesNotMatch(enIndex, /data-topic="barking"/);
   // The latest article is the feature card and the first, hidden, row.
-  const feature = enIndex.match(/<a class="feature-card" href="([^"]+)"/)[1];
+  const feature = enIndex.match(/<a class="feature-link" href="([^"]+)"/)[1];
   const rows = [...enIndex.matchAll(/<li class="post-item"( data-lead)?[^>]*>\s*<a class="post-thumb" href="([^"]+)"/g)];
   assert.equal(rows[0][1], " data-lead");
   assert.equal(rows[0][2], feature);
@@ -224,4 +231,41 @@ test("blog pages record their language under the homepage's key", async () => {
   const { en, frIndex } = await pages();
   assert.match(en, /localStorage\.setItem\("nakocorp-lang", "en"\)/);
   assert.match(frIndex, /localStorage\.setItem\("nakocorp-lang", "fr"\)/);
+});
+
+test("blocks that scroll sideways take the keyboard focus, named", async () => {
+  const { en } = await pages();
+  assert.match(en, /<pre class="language-rust" tabindex="0" role="region" aria-label="Code">/);
+  const out = scrollRegions(
+    '<table><caption>Who <em>sees</em> it</caption></table><table></table><figure>\n<svg class="diagram x"></svg></figure><figure><img></figure><pre tabindex="-1">',
+    labels.fr,
+  );
+  assert.match(out, /<div class="table-scroll" tabindex="0" role="region" aria-label="Who sees it"><table>/);
+  assert.match(out, /<div class="table-scroll" tabindex="0" role="region" aria-label="Tableau"><table><\/table><\/div>/);
+  assert.match(out, /<figure tabindex="0">\n<svg class="diagram x">/);
+  assert.match(out, /<figure><img>/);
+  assert.match(out, /<pre tabindex="-1">/);
+});
+
+test("an article describes itself as a BlogPosting and links its tags to the list", async () => {
+  const { en } = await pages();
+  const ld = JSON.parse(head(en).match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(ld["@type"], "BlogPosting");
+  assert.equal(ld.inLanguage, "en");
+  assert.equal(ld.url, `${SITE}/en/blog/style-guide/`);
+  assert.equal(ld.image, `${SITE}/assets/blog/og-en.png`);
+  assert.equal(ld.publisher.name, "NakoCorp");
+  assert.ok(ld.datePublished && ld.dateModified);
+  assert.match(head(en), /<meta property="article:tag" content="[^"]+">/);
+  assert.match(en, /<a class="tag" href="\/en\/blog\/\?topic=[^"]+">#/);
+});
+
+test("cover and diagram motion is opt-in and never loops forever", async () => {
+  const css = await readFile("src/assets/blog/blog.css", "utf8");
+  assert.doesNotMatch(css, /\binfinite\b/);
+  // Every animation declaration sits in the no-preference block.
+  const motion = css.indexOf("@media (prefers-reduced-motion: no-preference)");
+  assert.ok(motion > 0);
+  const outside = css.slice(0, motion).replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
+  assert.doesNotMatch(outside.replace(/\/\*[\s\S]*?\*\//g, ""), /animation(-name)?:/);
 });

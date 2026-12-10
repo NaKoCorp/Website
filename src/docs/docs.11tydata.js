@@ -5,6 +5,10 @@
 import { labels } from "../../lib/i18n.js";
 
 const entry = (data) => data.doc ?? data.home;
+const docsTitle = (item) =>
+  item.latest
+    ? labels[item.lang].docsTitle
+    : labels[item.lang].docsTitleVersion.replace("{version}", item.version);
 
 export default {
   layout: "layouts/docs.njk",
@@ -19,8 +23,10 @@ export default {
     robots: (data) => entry(data).robots,
     alternates: (data) => entry(data).alternates,
     twinUrl: (data) => entry(data).twinUrl,
-    siteTitle: (data) => (data.doc ? labels[data.doc.lang].docsTitle : "NakoCorp"),
-    title: (data) => (data.doc ? data.doc.title : labels[data.home.lang].docsTitle),
+    // An older release names itself in the title ("Docker · Barking 0.11
+    // documentation"), so its tabs and results differ from the latest's.
+    siteTitle: (data) => (data.doc ? docsTitle(data.doc) : "NakoCorp"),
+    title: (data) => (data.doc ? data.doc.title : docsTitle(data.home)),
     description: (data) => (data.doc ? data.doc.description : labels[data.home.lang].docsLead),
   },
 };

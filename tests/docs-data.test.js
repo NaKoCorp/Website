@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { leadPages, loadDocs } from "../lib/docs.js";
+import { imageSize, leadPages, loadDocs } from "../lib/docs.js";
 
 const FIXTURE = "tests/fixtures/docs";
 
@@ -227,4 +227,10 @@ test("a home card lists the pages after the index, filled up to the count", () =
   assert.deepEqual(paths(leadPages(toc, "app", 3, ["cli/sync", "app/help", "nope"])), ["app/help", "cli/sync"]);
   assert.deepEqual(paths(leadPages(toc, "app", 1, ["cli/sync"])), ["app/help"]);
   assert.deepEqual(leadPages(toc, "security", 3, ["cli/sync"]), []);
+});
+
+test("imageSize reads a PNG's header; any other file is null", () => {
+  assert.deepEqual(imageSize("tests/fixtures/docs/0.11/docs/assets/screens/x-light.png"), { width: 60, height: 130 });
+  assert.equal(imageSize("tests/fixtures/docs/0.11/docs/assets/screens/none.png"), null);
+  assert.equal(imageSize("package.json"), null);
 });

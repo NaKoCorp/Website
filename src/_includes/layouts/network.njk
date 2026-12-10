@@ -12,7 +12,7 @@ scripts: ["/assets/blog/network.js"]
     h1: "Where Barking relays run",
     lead: "The public beta relays that answered the last census, placed by country and network operator. Their addresses never appear on this page.",
     census: "Last census:",
-    every: "refreshed every hour",
+    every: "census every hour",
     stale: "may be out of date",
     noCensus: "No census yet",
     summary: "{r} in {c}, on {o}.",
@@ -22,7 +22,9 @@ scripts: ["/assets/blog/network.js"]
     mapTitle: "Map of the Barking relays",
     mapEmpty: "World map. No relay to place yet.",
     mapLegend: "A lit country holds at least one relay; the number counts them.",
-    markerLabel: "{name}: {n}",
+    markerLabel: "{name}: {n} {relay}",
+    eyebrow: "network",
+    unknown: "unknown",
     versions: "Versions:",
     versionCount: "{n} on {v}",
     protocol: "protocol {n}",
@@ -34,7 +36,7 @@ scripts: ["/assets/blog/network.js"]
     truncated: "The census stopped early: this list may be incomplete.",
     cols: ["Relay", "Country", "Network operator", "Location check", "Version", "Uptime", "Storage"],
     outside: "not in the table",
-    outsideTitle: "Answered as a seed, but no relay lists it in its table",
+    outsideNote: "Not in the table: the relay answered as a seed, but no relay lists it in its table.",
     matches: "Confirmed",
     mismatchCountry: "IP base: {name}",
     mismatchOperator: "IP base: another operator",
@@ -47,7 +49,7 @@ scripts: ["/assets/blog/network.js"]
     h1: "Où tournent les relais Barking",
     lead: "Les relais de la bêta publique qui ont répondu au dernier recensement, placés par pays et par opérateur réseau. Leurs adresses n’apparaissent jamais sur cette page.",
     census: "Dernier recensement :",
-    every: "mis à jour toutes les heures",
+    every: "recensement toutes les heures",
     stale: "peut-être plus à jour",
     noCensus: "Pas encore de recensement",
     summary: "{r} dans {c}, chez {o}.",
@@ -57,7 +59,9 @@ scripts: ["/assets/blog/network.js"]
     mapTitle: "Carte des relais Barking",
     mapEmpty: "Carte du monde. Aucun relais à placer pour l’instant.",
     mapLegend: "Un pays allumé héberge au moins un relais ; le nombre les compte.",
-    markerLabel: "{name} : {n}",
+    markerLabel: "{name} : {n} {relay}",
+    eyebrow: "réseau",
+    unknown: "inconnu",
     versions: "Versions :",
     versionCount: "{n} en {v}",
     protocol: "protocole {n}",
@@ -69,7 +73,7 @@ scripts: ["/assets/blog/network.js"]
     truncated: "Le recensement s’est arrêté avant la fin : cette liste peut être incomplète.",
     cols: ["Relais", "Pays", "Opérateur réseau", "Vérification du lieu", "Version", "En ligne depuis", "Stockage"],
     outside: "hors de la table",
-    outsideTitle: "A répondu comme point d’entrée, mais aucun relais ne le liste dans sa table",
+    outsideNote: "Hors de la table : le relais a répondu comme point d’entrée, mais aucun relais ne le liste dans sa table.",
     matches: "Confirmé",
     mismatchCountry: "Base IP : {name}",
     mismatchOperator: "Base IP : autre opérateur",
@@ -80,34 +84,36 @@ scripts: ["/assets/blog/network.js"]
   }
 }[lang] -%}
 {%- macro count(n, words) -%}<b class="net-num">{{ n }}</b> {{ words[0] if n == 1 else words[1] }}{%- endmacro -%}
+{%- macro place(k) -%}{{ t.markerLabel | replace("{name}", k.code | countryName(lang)) | replace("{n}", k.count) | replace("{relay}", t.relay[0] if k.count == 1 else t.relay[1]) }}{%- endmacro -%}
+{%- macro unknown() -%}<span class="net-muted">{{ t.unknown }}</span>{%- endmacro -%}
 {%- set c = network.census -%}
 <article class="net">
   <header class="net-hero">
     <div class="blog-wrap">
+      <p class="eyebrow">// {{ t.eyebrow }}</p>
       <h1>{{ t.h1 }}</h1>
       <p class="article-lead">{{ t.lead }}</p>
       {%- if c %}
       <p class="net-status" data-generated="{{ c.generated_at }}" data-lang="{{ lang }}">
-        <span class="net-dot" aria-hidden="true"></span>
         <span>{{ t.census }} <time datetime="{{ c.generated_at | isoDateTime }}">{{ c.generated_at | censusTime(lang) }}</time></span>
         <span class="net-sep" aria-hidden="true">·</span>
         <span class="net-fresh">{{ t.every }}</span>
         <span class="net-stale" hidden>{{ t.stale }}</span>
       </p>
       {%- else %}
-      <p class="net-status is-empty"><span class="net-dot" aria-hidden="true"></span><span>{{ t.noCensus }}</span></p>
+      <p class="net-status is-empty"><span>{{ t.noCensus }}</span></p>
       {%- endif %}
     </div>
   </header>
 
-  <section class="blog-wrap net-map-section" aria-label="{{ t.mapTitle }}">
+  <div class="blog-wrap net-map-section">
     <figure class="net-map">
       <div class="net-canvas" style="aspect-ratio: {{ network.map.width }} / {{ network.map.height }}">
         <svg viewBox="0 0 {{ network.map.width }} {{ network.map.height }}" role="img" aria-labelledby="net-map-title net-map-desc" xmlns="http://www.w3.org/2000/svg">
           <title id="net-map-title">{{ t.mapTitle }}</title>
           <desc id="net-map-desc">
             {%- if network.countries.length -%}
-            {%- for k in network.countries %}{{ k.code | countryName(lang) }} {{ k.count }}{{ ", " if not loop.last }}{% endfor %}
+            {%- for k in network.countries %}{{ place(k) }}{{ ", " if not loop.last else "." }}{% endfor %}
             {%- else %}{{ t.mapEmpty }}{% endif -%}
           </desc>
           <path class="net-land" d="{{ network.map.land }}"/>
@@ -116,13 +122,20 @@ scripts: ["/assets/blog/network.js"]
           {%- endfor %}
         </svg>
         {%- for k in network.map.lit %}
-        <a class="net-marker" href="#country-{{ k.code }}" data-country="{{ k.code }}" style="left: {{ k.anchor[0] / network.map.width * 100 }}%; top: {{ k.anchor[1] / network.map.height * 100 }}%; --d: {{ k.delay }}ms" aria-label="{{ t.markerLabel | replace('{name}', k.code | countryName(lang)) | replace('{n}', k.count) }}">
-          <span class="net-ring" aria-hidden="true"></span>
+        <a class="net-marker" href="#country-{{ k.code }}" data-country="{{ k.code }}" style="left: {{ k.anchor[0] / network.map.width * 100 }}%; top: {{ k.anchor[1] / network.map.height * 100 }}%; --d: {{ k.delay }}ms" aria-label="{{ place(k) }}">
           <span class="net-pin" aria-hidden="true">{{ k.count }}</span>
         </a>
         {%- endfor %}
         {%- if network.map.lit.length %}<span class="net-scan" aria-hidden="true"></span>{% endif %}
       </div>
+      {#- On a narrow map the pins would cover each other: the same links as a list. #}
+      {%- if network.countries.length %}
+      <ul class="net-places" role="list">
+        {%- for k in network.countries %}
+        <li><a href="#country-{{ k.code }}" data-country="{{ k.code }}">{{ place(k) }}</a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
       <figcaption>
         {%- if c and c.nodes.length %}
         <span class="net-summary">{{ t.summary | replace("{r}", count(c.nodes.length, t.relay)) | replace("{c}", count(network.countries.length, t.country)) | replace("{o}", count(network.operators, t.operator)) | safe }}</span>
@@ -137,16 +150,17 @@ scripts: ["/assets/blog/network.js"]
         {%- endif %}
       </figcaption>
     </figure>
-  </section>
+  </div>
 
-  <section class="blog-wrap net-list" aria-labelledby="relays">
+  <section class="blog-wrap net-list">
     <h2 id="relays">{{ t.listTitle }}</h2>
     {%- if not c %}
     <p class="net-note">{{ t.listNoCensus }}</p>
     {%- elif not c.nodes.length %}
     <p class="net-note">{{ t.listEmpty }}</p>
     {%- else %}
-    <table class="net-table">
+    <div class="net-table-wrap" role="region" aria-labelledby="relays" tabindex="0">
+    <table class="net-table" aria-labelledby="relays">
       <thead>
         <tr>{% for col in t.cols %}<th scope="col">{{ col }}</th>{% endfor %}</tr>
       </thead>
@@ -154,21 +168,26 @@ scripts: ["/assets/blog/network.js"]
         {%- for n in c.nodes %}
         {%- set firstOfCountry = loop.first or c.nodes[loop.index0 - 1].country != n.country %}
         <tr data-country="{{ n.country }}"{% if firstOfCountry and n.country %} id="country-{{ n.country }}"{% endif %}>
-          <td data-label="{{ t.cols[0] }}"><span class="net-v"><code class="net-id">{{ n.id }}</code>{% if not n.in_table %}<span class="net-muted net-outside" title="{{ t.outsideTitle }}">{{ t.outside }}</span>{% endif %}</span></td>
-          <td data-label="{{ t.cols[1] }}"><span class="net-v">{% if n.country %}{{ n.country | countryName(lang) }} <span class="net-code">{{ n.country }}</span>{% else %}<span class="net-muted">—</span>{% endif %}</span></td>
-          <td data-label="{{ t.cols[2] }}"><span class="net-v">{% if n.as_name %}{{ n.as_name }}{% elif not n.asn %}<span class="net-muted">—</span>{% endif %}{% if n.asn %} <span class="net-code">AS{{ n.asn }}</span>{% endif %}</span></td>
+          <th scope="row"><code class="net-id">{{ n.id }}</code>{% if not n.in_table %} <span class="net-muted net-outside">{{ t.outside }}</span>{% endif %}</th>
+          <td data-label="{{ t.cols[1] }}"><span class="net-v">{% if n.country %}{{ n.country | countryName(lang) }} <span class="net-code">{{ n.country }}</span>{% else %}{{ unknown() }}{% endif %}</span></td>
+          <td data-label="{{ t.cols[2] }}"><span class="net-v">{% if n.as_name %}{{ n.as_name }}{% elif not n.asn %}{{ unknown() }}{% endif %}{% if n.asn %} <span class="net-code">AS{{ n.asn }}</span>{% endif %}</span></td>
           <td data-label="{{ t.cols[3] }}"><span class="net-v">
             {%- if n.origin == "matches" %}<span class="net-check is-ok">{{ t.matches }}</span>
             {%- elif n.origin == "mismatch" %}<span class="net-check is-warn">{% if n.ip_country and n.ip_country != n.country %}{{ t.mismatchCountry | replace("{name}", n.ip_country | countryName(lang)) }}{% else %}{{ t.mismatchOperator }}{% endif %}</span>
             {%- else %}<span class="net-check">{{ t.unverifiable }}</span>{% endif -%}
           </span></td>
-          <td data-label="{{ t.cols[4] }}"><span class="net-v">{% if n.software %}<span class="net-code">{{ n.software }}</span>{% if n.protocol != null %} <span class="net-muted">{{ t.protocol | replace("{n}", n.protocol) }}</span>{% endif %}{% else %}<span class="net-muted">—</span>{% endif %}</span></td>
-          <td data-label="{{ t.cols[5] }}" class="net-figure"><span class="net-v">{{ (n.uptime_secs | uptime(lang)) or "—" }}</span></td>
-          <td data-label="{{ t.cols[6] }}" class="net-tier"><span class="net-v">{{ t.tiers[n.storage] if n.storage else "—" }}</span></td>
+          <td data-label="{{ t.cols[4] }}"><span class="net-v">{% if n.software %}<span class="net-code">{{ n.software }}</span>{% if n.protocol != null %} <span class="net-muted">{{ t.protocol | replace("{n}", n.protocol) }}</span>{% endif %}{% else %}{{ unknown() }}{% endif %}</span></td>
+          {%- set up = n.uptime_secs | uptime(lang) %}
+          <td data-label="{{ t.cols[5] }}" class="net-figure"><span class="net-v">{% if up %}{{ up }}{% else %}{{ unknown() }}{% endif %}</span></td>
+          <td data-label="{{ t.cols[6] }}" class="net-tier"><span class="net-v">{% if n.storage %}{{ t.tiers[n.storage] }}{% else %}{{ unknown() }}{% endif %}</span></td>
         </tr>
         {%- endfor %}
       </tbody>
     </table>
+    </div>
+    {%- endif %}
+    {%- if c and c.nodes | rejectattr("in_table") | length %}
+    <p class="net-note">{{ t.outsideNote }}</p>
     {%- endif %}
     {%- if c and c.unreachable %}
     <p class="net-note">{{ t.unreachableOne if c.unreachable == 1 else (t.unreachable | replace("{n}", c.unreachable)) }}</p>
@@ -182,7 +201,7 @@ scripts: ["/assets/blog/network.js"]
     {%- endif %}
   </section>
 
-  <section class="blog-wrap net-how" aria-labelledby="how">
+  <section class="blog-wrap net-how">
     <div class="prose">
       <h2 id="how">{{ t.howTitle }}</h2>
 {{ content | safe }}

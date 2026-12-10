@@ -21,7 +21,7 @@ layout: layouts/base.njk
   <div class="blog-wrap article-layout">
     <div class="article">
       <div class="prose">
-{{ content | safe }}
+{{ content | scrollRegions(lang) | safe }}
       </div>
     </div>
   </div>

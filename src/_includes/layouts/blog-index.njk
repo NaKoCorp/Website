@@ -22,12 +22,14 @@ layout: layouts/base.njk
   <div class="index-tools" role="search" aria-label="{{ l.filterTools }}" data-index-tools hidden
     data-result-one="{{ l.resultOne }}" data-result-many="{{ l.resultMany }}">
     <div class="index-tools-row">
-      <label class="index-search">
-        <span class="visually-hidden">{{ l.searchLabel }}</span>
+      {#- The label names the field and nothing else; the "/" shortcut is its
+          description, outside the label. -#}
+      <div class="index-search">
+        <label class="visually-hidden" for="index-search-input">{{ l.searchLabel }}</label>
         <svg class="index-search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input type="search" name="q" placeholder="{{ l.searchPlaceholder }}" autocomplete="off" spellcheck="false" aria-describedby="index-search-key" data-index-search>
+        <input type="search" id="index-search-input" name="q" placeholder="{{ l.searchPlaceholder }}" autocomplete="off" spellcheck="false" aria-describedby="index-search-key" data-index-search>
         <kbd class="index-key" id="index-search-key" title="{{ l.searchKey }}"><span aria-hidden="true">/</span><span class="visually-hidden">{{ l.searchKey }}</span></kbd>
-      </label>
+      </div>
       <div class="index-order" role="group" aria-label="{{ l.order }}">
         <button type="button" aria-pressed="true" data-order="newest">{{ l.newest }}</button>
         <button type="button" aria-pressed="false" data-order="oldest">{{ l.oldest }}</button>
@@ -45,19 +47,21 @@ layout: layouts/base.njk
   <p class="index-count" aria-live="polite" data-index-count></p>
   {%- set lead = posts[0] %}
   {%- set coverUid = "" %}
-  <a class="feature-card" href="{{ lead.url }}" data-index-feature>
-    <span class="feature-cover">{% include (lead.data.translationKey | coverInclude) %}</span>
-    <span class="feature-body">
+  {#- One link, on the title; its ::after stretches over the card (blog.css). -#}
+  <div class="feature-card" data-index-feature>
+    <div class="feature-cover">{% include (lead.data.translationKey | coverInclude) %}</div>
+    <div class="feature-body">
       <span class="pill">{{ l.latest }}</span>
-      <h2>{{ lead.data.title }}</h2>
-      <span class="feature-desc">{{ lead.data.description }}</span>
-      <span class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span>{%- if lead.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></span>
-      <span class="feature-cta">{{ l.readArticle }} <span aria-hidden="true">→</span></span>
-    </span>
-  </a>
+      <h2><a class="feature-link" href="{{ lead.url }}">{{ lead.data.title }}</a></h2>
+      <p class="feature-desc">{{ lead.data.description }}</p>
+      <p class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span>{%- if lead.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
+      <span class="feature-cta" aria-hidden="true">{{ l.readArticle }} →</span>
+    </div>
+  </div>
   {%- if posts.length > 1 %}
   <h2 class="list-title" data-index-title>{{ l.moreArticles }}</h2>
   {%- endif %}
+  <h2 class="visually-hidden" data-index-results-title hidden>{{ l.resultsTitle }}</h2>
   {#- Every article is in the list, the latest one too: it only shows when the
       reader filters or reorders, since the feature card hides then. -#}
   <ul class="post-list" data-index-list>
@@ -71,7 +75,7 @@ layout: layouts/base.njk
         <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = (false if post.data.release else post.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span>{%- if post.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ post.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
         <p>{{ post.data.description }}</p>
         {%- if postTags.length %}
-        <p class="post-tags">{% for tag in postTags %}<span class="tag">#{{ tag }}</span>{% endfor %}</p>
+        <p class="post-tags">{% for tag in postTags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</p>
         {%- endif %}
       </div>
     </li>

@@ -113,10 +113,11 @@ test("blog.css has no hex colour outside pre/code rules", async () => {
   }
 });
 
-test("tokens.css defines Paper on :root and Ink on [data-theme=dark]", async () => {
+test("tokens.css defines Paper on :root, Ink on [data-theme=dark] and on a dark system without a choice", async () => {
   const css = await readFile("src/assets/blog/tokens.css", "utf8");
   assert.match(css, /:root,\s*\[data-theme="light"\]\s*\{[^}]*--surface:/);
   assert.match(css, /\[data-theme="dark"\]\s*\{[^}]*--surface:/);
+  assert.match(css, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{[^}]*--surface:/);
   for (const name of ["surface", "surface-alt", "surface-card", "fg", "fg-muted", "fg-soft", "border", "accent"]) {
     assert.match(css, new RegExp(`--${name}:`), name);
   }
@@ -138,6 +139,10 @@ function runThemeScript(source, { stored, storageThrows = false, prefersDark = f
       if (storageThrows) throw new Error("SecurityError");
       store.set(k, v);
     },
+    removeItem(k) {
+      if (storageThrows) throw new Error("SecurityError");
+      store.delete(k);
+    },
   };
   const listeners = {};
   const button = {
@@ -154,7 +159,11 @@ function runThemeScript(source, { stored, storageThrows = false, prefersDark = f
     addEventListener: () => {},
   };
   const window = {
-    matchMedia: (q) => ({ matches: q === "(prefers-color-scheme: dark)" && prefersDark }),
+    matchMedia: (q) => ({
+      matches: q === "(prefers-color-scheme: dark)" && prefersDark,
+      addEventListener: () => {},
+    }),
+    addEventListener: () => {},
   };
   const sandbox = { document, window, localStorage, matchMedia: window.matchMedia };
   // localStorage is a getter on window in browsers; mirror it so either form works.
@@ -198,6 +207,8 @@ test("the toggle is revealed, switches the theme, saves it and updates aria-pres
   assert.equal(page.button.attrs["aria-pressed"], "true");
   page.click();
   assert.equal(page.root.dataset.theme, "light");
-  assert.equal(page.store.get("theme"), "light");
+  // Back to the system's theme: the override is dropped, the page follows
+  // the system again.
+  assert.equal(page.store.has("theme"), false);
   assert.equal(page.button.attrs["aria-pressed"], "false");
 });

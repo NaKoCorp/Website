@@ -14,6 +14,9 @@
   var items = Array.prototype.slice.call(list.querySelectorAll(".post-item"));
   var feature = root.querySelector("[data-index-feature]");
   var title = root.querySelector("[data-index-title]");
+  // While the list is filtered, the card and "More articles" hide: this
+  // heading (visually hidden) keeps one above the results.
+  var resultsTitle = root.querySelector("[data-index-results-title]");
   var count = root.querySelector("[data-index-count]");
   var empty = root.querySelector("[data-index-empty]");
 
@@ -48,6 +51,7 @@
     root.classList.toggle("is-filtered", filtered);
     if (feature) feature.hidden = filtered;
     if (title) title.hidden = filtered;
+    if (resultsTitle) resultsTitle.hidden = !filtered;
 
     var shown = 0;
     items.forEach(function (li) {
@@ -68,12 +72,17 @@
     topicButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-topic") === state.topic)); });
     orderButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-order") === state.order)); });
 
+    // The count is the live region: with no result it says the empty
+    // state's text, which shows below it, so the count itself hides.
     if (filtered && shown > 0) {
       count.textContent = shown === 1 ? tools.getAttribute("data-result-one")
         : tools.getAttribute("data-result-many").replace("{n}", shown);
+    } else if (shown === 0) {
+      count.textContent = empty.querySelector("p").textContent;
     } else {
       count.textContent = "";
     }
+    count.classList.toggle("visually-hidden", shown === 0);
     empty.hidden = shown !== 0;
     writeUrl();
   }
@@ -95,6 +104,17 @@
   });
   orderButtons.forEach(function (b) {
     b.addEventListener("click", function () { state.order = b.getAttribute("data-order"); apply(); });
+  });
+  // A tag in the list links to ?topic=<tag>: here, it filters in place.
+  list.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a.tag");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var t = new URL(a.href).searchParams.get("topic");
+    if (!t) return;
+    e.preventDefault();
+    state.topic = t;
+    apply();
+    tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
   root.querySelector("[data-index-clear]").addEventListener("click", function () {
     state = { q: "", topic: "", order: "newest" };

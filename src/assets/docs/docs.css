@@ -13,23 +13,11 @@
   --docs-top: calc(var(--docs-nav-h) + var(--docs-bar-h));
 }
 
-/* Skip link (layouts/base.njk): off screen until a keyboard focuses it, then
-   over the top-left corner of the nav. Its target takes focus without a ring. */
-.skip-link {
-  position: absolute;
-  top: 8px;
-  left: 16px;
-  z-index: 100;
-  padding: 8px 14px;
-  border-radius: 6px;
-  background: var(--surface-card);
-  color: var(--accent);
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 0 0 1px var(--border-strong);
-  transform: translateY(calc(-100% - 16px));
-}
-.skip-link:focus { transform: none; }
+/* An anchor, a focused element or a scrolled-to heading lands under the
+   site nav and the docs bar, not behind them (WCAG 2.4.11). */
+html:has(.docs-bar) { scroll-padding-top: calc(var(--docs-top) + 16px); }
+
+/* The docs content column takes focus from the skip link without a ring. */
 #docs-content:focus { outline: none; }
 
 /* A docs page lines its footer up with the wider docs columns; the site nav
@@ -44,14 +32,14 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 /* Shared chevron for the <details> of this section: drawn, not a glyph. */
 .docs-bar summary,
 .docs-sidebar summary,
-.docs-main > details > summary,
+.docs-fold > summary,
 .docs-section > summary { list-style: none; cursor: pointer; }
 .docs-bar summary::-webkit-details-marker,
-.docs-main details summary::-webkit-details-marker,
+.docs-fold > summary::-webkit-details-marker,
 .docs-sidebar summary::-webkit-details-marker { display: none; }
 .docs-version > summary::after,
 .docs-section > summary::after,
-.docs-main > details > summary::after {
+.docs-fold > summary::after {
   content: "";
   flex: none;
   width: 6px;
@@ -64,7 +52,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .docs-version[open] > summary::after,
 .docs-section[open] > summary::after,
-.docs-main > details[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+.docs-fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
 
 /* DOCS BAR: under the site nav, sticky, one line. */
 .docs-bar {
@@ -100,7 +88,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 32px;
+  min-block-size: 32px;
   padding: 0 10px 0 12px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-btn);
@@ -132,7 +120,6 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-tile);
   background: var(--surface-card);
-  box-shadow: 0 12px 32px -12px rgb(0 0 0 / .28);
 }
 .docs-version ul a {
   display: flex;
@@ -153,7 +140,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   border-bottom: 1px solid var(--warn-border);
   background: var(--warn-bg);
   color: var(--warn-fg);
-  font-size: 14.5px;
+  font-size: var(--size-body-sm);
   line-height: 1.5;
 }
 .docs-old p { margin: 0; padding: 12px 0; }
@@ -170,7 +157,9 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   padding-top: 40px;
   padding-bottom: var(--section-y-mobile);
 }
-.docs-main { grid-column: 2; min-width: 0; }
+/* A container, so figures pick their drawing by the column's width, not
+   the viewport's (the column is narrow on tablets too). */
+.docs-main { grid-column: 2; min-width: 0; container: docs-main / inline-size; }
 
 /* Each list is written twice (a column and a <details> on top): exactly one
    copy shows at each width, the other is display: none, so assistive tech
@@ -253,14 +242,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-meta a { color: var(--fg-muted); transition: color .15s ease; }
 .docs-meta a:hover { color: var(--accent-hover); }
 
-/* THE TWO <details> ON TOP (narrow widths) */
-.docs-main > details {
+/* THE TWO <details> ON TOP (narrow widths): the section tree, in its own
+   <nav> above the article, and "On this page" in it. */
+.docs-sections-top { grid-column: 1; }
+.docs-fold {
   margin-bottom: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius-tile);
   background: var(--surface-card);
 }
-.docs-main > details > summary {
+.docs-fold > summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -270,8 +261,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-size: var(--size-eyebrow);
   color: var(--fg);
 }
-.docs-main > details > :not(summary) { margin: 0 16px; }
-.docs-main > details > :last-child { margin-bottom: 12px; }
+.docs-fold > :not(summary) { margin: 0 16px; }
+.docs-fold > :last-child { margin-bottom: 12px; }
 .docs-sections-top .docs-section + .docs-section { margin-top: 4px; }
 
 /* ON THIS PAGE: the blog's table of contents, in its own column. */
@@ -305,11 +296,29 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 
 /* PROSE IN THE DOCS */
 .docs-main .prose > :first-child { margin-top: 0; }
-.docs-main .prose :is(h2, h3, h4)[id] { scroll-margin-top: calc(var(--docs-top) + 24px); }
+/* The html scroll-padding above places them; blog.css's margin would add up. */
+.docs-main .prose :is(h2, h3, h4)[id] { scroll-margin-top: 0; }
 .docs-main .prose h4 { font-size: var(--size-body); margin: 1.5em 0 0; }
 .docs-main .prose li > :first-child { margin-top: 0; }
 .docs-main .prose li > * + * { margin-top: .6em; }
 .docs-main .prose li > p { margin-bottom: 0; }
+/* A heading links to itself; a quiet "#" after it shows on hover and focus
+   (alternative text empty: the link's name is the heading). */
+.docs-main .prose .heading-link { color: inherit; text-decoration: none; }
+.docs-main .prose .heading-link::after {
+  content: "#" / "";
+  margin-inline-start: .4em;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--fg-soft);
+  opacity: 0;
+  transition: opacity .15s ease;
+}
+.docs-main .prose :is(h2, h3, h4):hover .heading-link::after,
+.docs-main .prose .heading-link:focus-visible::after { opacity: 1; }
+@media (hover: none) {
+  .docs-main .prose .heading-link::after { opacity: 0; }
+}
 /* Tables scroll inside their wrapper (lib/docs-render.js) rather than
    widen the page. */
 .docs-main .prose .docs-table { overflow-x: auto; }
@@ -362,7 +371,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  min-block-size: 28px;
   padding: 0 10px;
   border: 1px solid var(--ink-line);
   border-radius: var(--radius-btn);
@@ -376,9 +385,13 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .code-copy:hover { color: var(--on-dark); border-color: var(--purple-l); }
 .code-copy:focus-visible { outline-color: var(--purple-l); }
 .code-copy.is-copied { color: var(--ok); border-color: var(--ok); }
+.code-copy.is-failed { color: var(--threat); border-color: var(--threat); }
 @media (hover: none) {
-  .code-copy { height: 36px; padding: 0 12px; }
+  .code-copy { min-block-size: 36px; padding: 0 12px; }
 }
+/* A block too wide for its column scrolls, and takes focus to do so from
+   the keyboard (docs.js). */
+.prose .code-block pre:focus-visible { outline-offset: -3px; }
 
 /* STEP RAIL: an ordered list whose items open with bold text. A hairline
    joins Fira Code numbers in bordered discs; with JS, the step at the
@@ -426,7 +439,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface-alt);
-  font-size: 16px;
+  font-size: var(--size-body);
   line-height: 1.6;
 }
 .prose .callout > * { margin: 0; }
@@ -629,14 +642,26 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   .docs-home .docs-head h1 { font-size: var(--size-heading-mobile); letter-spacing: -0.5px; }
   .docs-cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; margin-top: 32px; }
   .docs-bar-right { gap: 12px; }
-  .docs-version-label, .docs-version > summary .docs-latest { display: none; }
+  /* Out of sight, still in the summary's name. */
+  .docs-version-label, .docs-version > summary .docs-latest {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .docs-pager { margin-top: 40px; }
 }
-/* Under 560px the portrait drawing replaces the wide one (whose 11px labels
-   would fall under 9px), so no figure scrolls sideways. The wide drawing is
-   the svg.diagram that is not .diagram-narrow: relay-in-the-network's is the
-   blog's own template. */
-@media (max-width: 560px) {
+/* In a column under 600px (phones, and tablets beside the section tree) the
+   portrait drawing replaces the wide one, whose 11px labels on a 720 wide
+   drawing would fall under 9px; so no figure scrolls sideways. It keeps a
+   phone's scale on a wider column. The wide drawing is the svg.diagram that
+   is not .diagram-narrow: relay-in-the-network's is the blog's own template. */
+@container docs-main (max-width: 599px) {
   .docs-figure:has(> .diagram-narrow) > .diagram:not(.diagram-narrow) { display: none; }
-  .prose .docs-figure > .diagram-narrow { display: block; }
+  .prose .docs-figure > .diagram-narrow { display: block; max-width: 440px; margin-inline: auto; }
 }

@@ -208,8 +208,11 @@ test("figures: no dead tab stop, a hold docs.js lifts, every step on paper", asy
   for (const html of Object.values(f)) {
     if (typeof html === "string") assert.doesNotMatch(html, /<figure[^>]*tabindex/);
   }
-  assert.match(js, /if \(scrollable\) f\.setAttribute\("tabindex", "0"\);\s*else f\.removeAttribute\("tabindex"\);/);
-  assert.match(js, /querySelectorAll\("\.docs-figure, \.prose \.docs-table"\)/);
+  // Figures, tables and code blocks: a tab stop only while they scroll,
+  // then a region named by the heading above (tables and code).
+  assert.match(js, /if \(scrollable\) \{\s*f\.setAttribute\("tabindex", "0"\);\s*if \(label\) \{ f\.setAttribute\("role", "region"\); f\.setAttribute\("aria-label", label\); \}/);
+  assert.match(js, /\} else \{\s*f\.removeAttribute\("tabindex"\);/);
+  assert.match(js, /querySelectorAll\("\.docs-figure, \.prose \.docs-table, \.prose pre"\)/);
   // A long inline path breaks rather than widen a phone's page.
   assert.match(css, /\.docs-main \.prose :is\(p, li\) code \{ overflow-wrap: break-word; \}/);
   // The hold on animated steps is set inline, lifted by docs.js once the
@@ -237,9 +240,9 @@ test("each version's docs/assets is copied under /docs-assets/<id>/", async () =
 test("a page carries the copy labels, steps and callouts the script and styles use", async () => {
   const f = await site();
   const html = f["en/docs/cli/sync"];
-  assert.match(html, /data-copy-label="Copy" data-copied-label="Copied"/);
-  assert.match(f["fr/docs/cli/sync"], /data-copy-label="Copier" data-copied-label="Copié"/);
-  assert.match(html, /<ol class="steps">/);
+  assert.match(html, /data-copy-label="Copy" data-copied-label="Copied" data-copy-name="Copy command" data-copy-failed-label="Copy failed"/);
+  assert.match(f["fr/docs/cli/sync"], /data-copy-label="Copier" data-copied-label="Copié" data-copy-name="Copier la commande" data-copy-failed-label="Échec de la copie"/);
+  assert.match(html, /<ol class="steps" role="list">/);
   assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
   assert.match(html, /<aside class="callout callout-warning">/);
 });
@@ -284,9 +287,33 @@ test("a docs page opens with a skip link to its content, in its language", async
     assert.ok(body.includes(`<a class="skip-link" href="#docs-content">${label}</a>`), p);
     assert.match(body, /<(article|div) class="docs-(main|home-main)" id="docs-content" tabindex="-1"/, p);
   }
-  // A blog page has none.
-  assert.ok(!f["en/blog"].includes("skip-link"));
-  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  // Any other page skips to its <main>.
+  assert.ok(f["en/blog"].includes('<a class="skip-link" href="#main">Skip to content</a>'));
+  assert.match(f["en/blog"], /<main id="main" tabindex="-1">/);
+  const css = await readFile("src/assets/blog/blog.css", "utf8");
   assert.match(css, /\.skip-link \{[\s\S]*?transform: translateY\(calc\(-100% - 16px\)\);/);
   assert.match(css, /\.skip-link:focus \{ transform: none; \}/);
+});
+
+test("an older release names itself in the title; the latest does not", async () => {
+  const f = await site();
+  assert.match(f["en/docs/0.10/cli"], /<title>[^<]* · Barking 0\.10 documentation<\/title>/);
+  assert.match(f["en/docs/0.10"], /<title>Barking 0\.10 documentation · NakoCorp<\/title>/);
+  assert.match(f["en/docs/cli/sync"], /<title>[^<]* · Barking documentation<\/title>/);
+  assert.match(f["fr/docs/cli/sync"], /<title>[^<]* · Documentation de Barking<\/title>/);
+});
+
+test("the folded section tree is a nav landmark before the article; a section's own page is its Overview", async () => {
+  const f = await site();
+  const html = f["en/docs/cli/sync"];
+  const top = html.indexOf('<nav class="docs-sections-top" aria-label="Documentation">');
+  assert.ok(top > 0 && top < html.indexOf('<article class="docs-main"'));
+  const sidebar = /<nav class="docs-sidebar"[\s\S]*?<\/nav>/.exec(html)[0];
+  assert.match(sidebar, /<a href="\/en\/docs\/cli\/">Overview<\/a>/);
+  assert.match(f["fr/docs/cli/sync"], /<a href="\/fr\/docs\/cli\/">Vue d’ensemble<\/a>/);
+});
+
+test("a screenshot carries its width and height", async () => {
+  const f = await site();
+  assert.match(f["en/docs/cli/sync"], /<img src="\/docs-assets\/0\.11\/screens\/x-light\.png" alt="[^"]*" width="60" height="130"/);
 });

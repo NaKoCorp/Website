@@ -13,5 +13,5 @@
     <li>{{ change | mdInline | safe }}</li>
     {%- endfor %}
   </ul>
-  <p class="release-note-foot"><a href="https://github.com/NaKoCorp/Barking/releases/tag/v{{ release.version }}" target="_blank" rel="noopener">{{ l.releaseNotes }} v{{ release.version }} <span aria-hidden="true">↗</span></a></p>
+  <p class="release-note-foot"><a href="https://github.com/{{ docsRepo }}/releases/tag/v{{ release.version }}">{{ l.releaseNotes }} v{{ release.version }} <span aria-hidden="true">↗</span></a></p>
 </aside>
