@@ -1,0 +1,75 @@
+{#- Article 13: what happens to one outgoing message, from
+    crates/barking-net/src/plan.rs and crates/barking-core at v0.12.0.
+    The send queue (encrypted database) holds the packet; the first copy
+    goes to the best-ranked responsible node, and from there the message
+    is safe; copies 2 and 3 follow if the sync has time left; the receipt
+    takes it out of the queue. The arc over the top: no receipt after 6 h,
+    or a loss, means a new deposit. Steps (--i) play in order when the
+    figure scrolls into view. No transport colours: it shows states, not a
+    route. ids are prefixed with the diagram name. No blank line
+    (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "From the send queue to the receipt",
+    desc: "Four stages left to right. The send queue, encrypted on the device, keeps the packet until its receipt or its expiry, 7 days. The first copy goes to the best-ranked responsible node: from there the message is safe, because nodes copy it between themselves. Copies 2 and 3 go to other responsible nodes if the sync has time left. The receipt takes the packet out of the queue. An arrow over the top: with no receipt after 6 hours, or after a loss, the message is deposited again.",
+    queue: "send queue", queueSub: "encrypted",
+    queueNote1: "until its receipt", queueNote2: "or expiry (7 days)",
+    first: "1st copy", firstSub: "best responsible",
+    safe1: "safe from here:", safe2: "nodes copy it",
+    more: "copies 2 and 3", moreSub: "if time is left",
+    ack: "receipt", ackSub: "leaves the queue",
+    again: "no receipt after 6 h, or a loss: deposit again"
+  },
+  fr: {
+    title: "De la file d’envoi à l’accusé",
+    desc: "Quatre étapes de gauche à droite. La file d’envoi, chiffrée sur l’appareil, garde le paquet jusqu’à son accusé ou son expiration, 7 jours. La première copie part chez le nœud responsable le mieux classé : à partir de là, le message est en sécurité, car les nœuds le recopient entre eux. Les copies 2 et 3 partent chez d’autres nœuds responsables s’il reste du temps à la synchro. L’accusé fait sortir le paquet de la file. Une flèche au-dessus : sans accusé après 6 heures, ou après une perte, le message est redéposé.",
+    queue: "file d’envoi", queueSub: "chiffrée",
+    queueNote1: "jusqu’à l’accusé", queueNote2: "ou l’expiration (7 j)",
+    first: "1re copie", firstSub: "meilleur responsable",
+    safe1: "en sécurité :", safe2: "les nœuds la recopient",
+    more: "copies 2 et 3", moreSub: "s’il reste du temps",
+    ack: "accusé", ackSub: "quitte la file",
+    again: "pas d’accusé après 6 h, ou une perte : redéposé"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 196" role="img" aria-labelledby="deposit-lifecycle-title deposit-lifecycle-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="deposit-lifecycle-title">{{ t.title }}</title>
+<desc id="deposit-lifecycle-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="deposit-lifecycle-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g class="step" style="--i:0">
+<rect x="16" y="72" width="152" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.5"/>
+<rect x="30" y="86" width="12" height="10" rx="2.5" fill="var(--fg-soft)"/>
+<path d="M32.5 86V83.5a3.5 3.5 0 0 1 7 0V86" fill="none" stroke="var(--fg-soft)" stroke-width="1.5"/>
+<text x="50" y="95" font-size="12" fill="currentColor">{{ t.queue }}</text>
+<text x="30" y="115" fill="var(--fg-soft)">{{ t.queueSub }}</text>
+<text x="16" y="152" fill="var(--fg-muted)">{{ t.queueNote1 }}</text>
+<text x="16" y="168" fill="var(--fg-muted)">{{ t.queueNote2 }}</text>
+</g>
+<g class="step" style="--i:1">
+<path d="M170 100H188" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#deposit-lifecycle-head)"/>
+<rect x="192" y="72" width="180" height="56" rx="10" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="206" y="95" font-size="12" fill="currentColor">{{ t.first }}</text>
+<text x="206" y="115" fill="var(--fg-muted)">{{ t.firstSub }}</text>
+<text x="192" y="152" fill="var(--accent)">{{ t.safe1 }}</text>
+<text x="192" y="168" fill="var(--accent)">{{ t.safe2 }}</text>
+</g>
+<g class="step" style="--i:2">
+<path d="M374 100H392" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#deposit-lifecycle-head)"/>
+<rect x="396" y="72" width="152" height="56" rx="10" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="410" y="95" font-size="12" fill="currentColor">{{ t.more }}</text>
+<text x="410" y="115" fill="var(--fg-soft)">{{ t.moreSub }}</text>
+</g>
+<g class="step" style="--i:3">
+<path d="M550 100H568" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#deposit-lifecycle-head)"/>
+<rect x="572" y="72" width="132" height="56" rx="10" fill="var(--surface-alt)" stroke="var(--status-ok)" stroke-width="1.5"/>
+<path d="M586 90l4 4 7-8" fill="none" stroke="var(--status-ok)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="604" y="95" font-size="12" fill="currentColor">{{ t.ack }}</text>
+<text x="586" y="115" fill="var(--fg-soft)">{{ t.ackSub }}</text>
+</g>
+<g class="step" style="--i:4">
+<path d="M472 70C472 34 288 34 288 66" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#deposit-lifecycle-head)"/>
+<text x="380" y="24" text-anchor="middle" fill="var(--fg-muted)">{{ t.again }}</text>
+</g>
+</svg>

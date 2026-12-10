@@ -766,6 +766,21 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 @keyframes route-caret { 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70% { opacity: 1; } 5%, 15%, 25%, 35%, 45%, 55%, 65% { opacity: 0; } 75%, 100% { opacity: 1; } }
 @keyframes route-saw { 0%, 62% { opacity: 0; transform: translateX(-8px); } 74%, 100% { opacity: 1; transform: none; } }
 
+/* Article 13: three 1 MiB pages land, the link breaks (bolt, gap, signal
+   bars drop), the saved position marker drops in where the fetch stopped,
+   then the link comes back and the fetch resumes from the marker, small
+   pages first, then larger ones. Plays once and rests on its end state,
+   which is also the still image: a full track, the link up, the marker
+   still showing where it resumed. The bolt shows only while the link is
+   down, so the still image has none. */
+.cover-cut .cut-bolt { opacity: 0; }
+.cover-cut .cut-cell { transform-box: fill-box; transform-origin: left center; }
+@keyframes cut-cell { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+@keyframes cut-gap { 0%, 26% { opacity: 1; } 28%, 54% { opacity: 0; } 58%, 100% { opacity: 1; } }
+@keyframes cut-bolt { 0%, 26% { opacity: 0; } 28%, 54% { opacity: 1; } 58%, 100% { opacity: 0; } }
+@keyframes cut-bar { 0%, 26% { opacity: 1; } 30%, 54% { opacity: .2; } 60%, 100% { opacity: 1; } }
+@keyframes cut-mark { 0%, 29% { opacity: 0; transform: translateY(-8px); } 35%, 100% { opacity: 1; transform: none; } }
+
 /* Screenshots of the app (article 12 on): one <picture> per screenshot,
    whose dark <source> follows the site's theme (theme-script.njk). On a
    wide column the phone sits on the right and the text runs beside it; a
@@ -844,6 +859,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   .cover-route .route-row { animation-name: route-row; animation-delay: calc(var(--r) * 1.2s); }
   .cover-route .route-caret { animation-name: route-caret; animation-timing-function: steps(1, end); }
   .cover-route .route-saw { animation-name: route-saw; }
+  .cover-cut :is(.cut-gap, .cut-bolt, .cut-bar, .cut-mark) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
+  .cover-cut .cut-gap { animation-name: cut-gap; animation-timing-function: steps(1, end); }
+  .cover-cut .cut-bolt { animation-name: cut-bolt; animation-timing-function: steps(1, end); }
+  .cover-cut .cut-bar { animation-name: cut-bar; }
+  .cover-cut .cut-mark { animation-name: cut-mark; }
+  .cover-cut .cut-cell { animation: cut-cell .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--t) * 1s); }
   .prose figure.will-reveal .diagram-steps .step { opacity: 0; }
   .prose .will-reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
   .prose .will-reveal.in { opacity: 1; transform: none; }

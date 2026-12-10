@@ -1,0 +1,86 @@
+{#- Article 13: the order of a full sync, from crates/barking-net/src/sync.rs
+    at v0.12.0. One bar for the 3 minutes (SYNC_DEADLINE), cut into its
+    stages in order; the caps under each stage are the code's constants,
+    the widths are not to scale. Inside the conversation fetch, a notch per
+    response: the state is saved after each one. The connection drops
+    there (bolt); the saved position (marker, the article's signature)
+    is where the next sync resumes. Steps (--i) play in order when the
+    figure scrolls into view. No transport colours: nothing travels here.
+    ids are prefixed with the diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The order of a full Barking sync",
+    desc: "A bar for the 3 minutes a full sync may last, cut into its stages in order: the view of the network, if needed; the conversation fetch, 90 seconds at most; the deposits, receipts first then first copies; the introduction fetch, 45 seconds and 8 MiB at most; then upkeep, if time is left. The network state is saved after each response of the conversation fetch. When the connection drops in the middle of it, the next sync resumes from the last saved position.",
+    total: "3 min at most",
+    view: "view", viewCap: "if needed",
+    conv: "conversations fetch", convCap: "≤ 90 s",
+    dep: "deposits", depCap: "receipts first",
+    intro: "intro fetch", introCap: "≤ 45 s · 8 MiB",
+    upkeep: "upkeep", upkeepCap: "if time is left",
+    lost: "connection lost",
+    saved: "saved after each response",
+    resume: "resumes here at the next sync"
+  },
+  fr: {
+    title: "L’ordre d’une synchro Barking complète",
+    desc: "Une barre pour les 3 minutes que peut durer une synchro complète, découpée dans l’ordre : la vue du réseau, si besoin ; la relève des conversations, 90 secondes au plus ; les dépôts, les accusés d’abord puis les premières copies ; la relève des introductions, 45 secondes et 8 Mio au plus ; puis l’entretien, s’il reste du temps. L’état réseau est enregistré après chaque réponse de la relève des conversations. Quand la connexion lâche en plein milieu, la synchro suivante reprend à la dernière position enregistrée.",
+    total: "3 min au plus",
+    view: "vue", viewCap: "si besoin",
+    conv: "relève des conversations", convCap: "≤ 90 s",
+    dep: "dépôts", depCap: "accusés d’abord",
+    intro: "relève des introductions", introCap: "≤ 45 s · 8 Mio",
+    upkeep: "entretien", upkeepCap: "s’il reste du temps",
+    lost: "connexion perdue",
+    saved: "enregistré après chaque réponse",
+    resume: "reprend ici à la prochaine synchro"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 236" role="img" aria-labelledby="sync-timeline-title sync-timeline-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="sync-timeline-title">{{ t.title }}</title>
+<desc id="sync-timeline-desc">{{ t.desc }}</desc>
+<g class="step" style="--i:0">
+<path d="M24 38V30H696V38" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="360" y="22" text-anchor="middle" font-size="12" fill="currentColor">{{ t.total }}</text>
+<rect x="24" y="64" width="56" height="44" rx="8" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="24" y="128" fill="currentColor">{{ t.view }}</text>
+<text x="24" y="146" fill="var(--fg-soft)">{{ t.viewCap }}</text>
+</g>
+<g class="step" style="--i:1">
+<rect class="grow" x="84" y="64" width="220" height="44" rx="8" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="92" y="128" fill="currentColor">{{ t.conv }}</text>
+<text x="92" y="146" fill="var(--fg-soft)">{{ t.convCap }}</text>
+</g>
+<g class="step" style="--i:2">
+<rect class="grow" x="308" y="64" width="120" height="44" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.5"/>
+<text x="316" y="128" fill="currentColor">{{ t.dep }}</text>
+<text x="316" y="146" fill="var(--fg-soft)">{{ t.depCap }}</text>
+</g>
+<g class="step" style="--i:3">
+<rect class="grow" x="432" y="64" width="168" height="44" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.5"/>
+<text x="440" y="128" fill="currentColor">{{ t.intro }}</text>
+<text x="440" y="146" fill="var(--fg-soft)">{{ t.introCap }}</text>
+</g>
+<g class="step" style="--i:4">
+<rect x="604" y="64" width="92" height="44" rx="8" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="696" y="128" text-anchor="end" fill="currentColor">{{ t.upkeep }}</text>
+<text x="696" y="146" text-anchor="end" fill="var(--fg-soft)">{{ t.upkeepCap }}</text>
+</g>
+<g class="step" style="--i:5">
+<g stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
+{%- for x in [104, 124, 144, 164, 184, 204, 224, 244] %}
+<path d="M{{ x }} 94V102"/>
+{%- endfor %}
+</g>
+<path d="M24 200V208" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+<text x="36" y="208" fill="var(--fg-muted)">{{ t.saved }}</text>
+</g>
+<g class="step" style="--i:6">
+<rect x="268" y="65" width="35" height="42" fill="var(--surface-card)" opacity=".55"/>
+<path d="M272 50L262 80H274L264 116" fill="none" stroke="var(--danger)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="282" y="50" font-weight="600" fill="var(--danger)">{{ t.lost }}</text>
+<path d="M253 112L259 120L265 112Z" fill="var(--accent)"/>
+<path d="M259 122C259 170 272 196 300 204" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M294 199L302 204L294 209" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="310" y="208" fill="var(--accent)">{{ t.resume }}</text>
+</g>
+</svg>
