@@ -4,9 +4,16 @@ eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{#- The homepage, / in English and /fr/ in French. -#}
+{%- for lang in site.languages %}
   <url>
-    <loc>{{ site.url }}/</loc>
+    <loc>{{ site.url }}{{ site.labels[lang].homeUrl }}</loc>
+{%- for alt in site.languages %}
+    <xhtml:link rel="alternate" hreflang="{{ alt }}" href="{{ site.url }}{{ site.labels[alt].homeUrl }}"/>
+{%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ site.url }}/"/>
   </url>
+{%- endfor %}
 {%- for lang in site.languages %}
   <url>
     <loc>{{ site.url }}/{{ lang }}/blog/</loc>

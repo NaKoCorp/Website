@@ -132,7 +132,8 @@ test("a plain blockquote stays a blockquote", () => {
 
 test("an ordered list of bold leads is a list of steps", () => {
   const html = render("1. **Install**\n\n   ```sh\n   npm i\n   ```\n\n2. **Run** it\n");
-  assert.match(html, /<ol class="steps">/);
+  // role="list": Safari drops the semantics of a list without markers.
+  assert.match(html, /<ol class="steps" role="list">/);
   assert.match(html, /npm<\/span> i/);
   assert.doesNotMatch(render("1. one\n2. **two**\n"), /steps/);
   assert.doesNotMatch(render("- **a**\n- **b**\n"), /steps/);
@@ -145,6 +146,13 @@ test("shell blocks get a header and keep Go templates literal", () => {
   assert.doesNotMatch(render("```yaml\na: 1\n```"), /code-block/);
 });
 
+test("a multi-line shell block keeps its line breaks (what the copy button copies)", () => {
+  const html = render("```sh\ndocker compose pull\ndocker compose up -d\n```");
+  assert.doesNotMatch(html, /<br>/);
+  const code = /<code[^>]*>([\s\S]*?)<\/code>/.exec(html)[1].replace(/<[^>]*>/g, "");
+  assert.equal(code, "docker compose pull\ndocker compose up -d");
+});
+
 test("code in unknown languages is escaped", () => {
   assert.match(render("```toml-x\n<b>\n```"), /&lt;b&gt;/);
 });
@@ -154,6 +162,12 @@ test("headings get GitHub-style ids that match anchors", () => {
   assert.match(html, /<h3 id="barking-sync">/);
   assert.match(html, /<h3 id="barking-sync-1">/);
   assert.match(html, /<h2 id="café--thé">/);
+});
+
+test("a heading links to itself, unless it holds a link", () => {
+  const html = render("## Run `barking`\n\n### [Docs](https://example.com)");
+  assert.match(html, /<h2 id="run-barking"><a class="heading-link" href="#run-barking">Run <code>barking<\/code><\/a><\/h2>/);
+  assert.match(html, /<h3 id="docs"><a href="https:\/\/example.com">Docs<\/a><\/h3>/);
 });
 
 test("a figure comment inside a code block stays code", () => {
@@ -178,4 +192,11 @@ test("pageHeadings lists the h2 of a rendered body, inline markup dropped", () =
 test("a table is wrapped in a scroll container", () => {
   const html = renderDocBody(page("| a | b |\n|---|---|\n| 1 | 2 |"), ctx());
   assert.match(html, /^<div class="docs-table"><table>[\s\S]*<\/table>\n<\/div>/);
+});
+
+test("a screenshot gets the width and height ctx.imageSize reads", () => {
+  const html = render("![Contacts](../../assets/screens/contacts-light.png)", {}, {
+    imageSize: (v, p) => (p === "docs/assets/screens/contacts-light.png" ? { width: 603, height: 1311 } : null),
+  });
+  assert.match(html, /<img src="[^"]+" alt="Contacts" width="603" height="1311" loading="lazy"/);
 });

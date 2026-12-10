@@ -4,11 +4,12 @@ import { IdAttributePlugin } from "@11ty/eleventy";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { checkTranslations } from "./lib/translations.js";
+import { scrollRegions } from "./lib/blog-data.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
 import MarkdownIt from "markdown-it";
-import { leadPages, loadDocs, urlFor } from "./lib/docs.js";
+import { imageSize, leadPages, loadDocs, urlFor } from "./lib/docs.js";
 import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
 
 const DEFAULT_INPUT = "src";
@@ -26,12 +27,11 @@ export default function (eleventyConfig) {
   // Passthrough sources are resolved from the working directory.
   const from = relative(process.cwd(), input);
   eleventyConfig.addPassthroughCopy({
-    [join(from, "index.html")]: "index.html",
     [join(from, "assets")]: "assets",
     [join(from, "CNAME")]: "CNAME",
   });
-  // Self-hosted Fira Code for the blog (the homepage keeps Google Fonts). The
-  // package lives at the repo root, whatever the input directory.
+  // Self-hosted Fira Code for every page. The package lives at the repo root,
+  // whatever the input directory.
   eleventyConfig.addPassthroughCopy({
     "node_modules/@fontsource/fira-code/files/fira-code-latin-{400,500,600}-normal.woff2":
       "assets/blog/fonts",
@@ -211,6 +211,8 @@ export default function (eleventyConfig) {
         (p) => p.version === version && p.lang === lang && p.path === path,
       ),
     fileExists: (version, repoPath) => existsSync(join(docsDir, version, repoPath)),
+    // Width and height of a screenshot (lib/docs.js).
+    imageSize: (version, repoPath) => imageSize(join(docsDir, version, repoPath)),
     // Figures: _includes/docs/figures/<name>.njk, null when there is none.
     figure: (name, lang) => {
       const rel = `docs/figures/${name}.njk`;
@@ -252,10 +254,13 @@ export default function (eleventyConfig) {
       ? `covers/${key}.njk`
       : "covers/default.njk",
   );
+  // An article body's sideways-scrolling blocks take the keyboard focus
+  // (lib/blog-data.js).
+  eleventyConfig.addFilter("scrollRegions", (html, lang) => scrollRegions(html, labels[lang] ?? labels.en));
 
   return {
     dir: { input, output, includes: "_includes", data: "_data" },
-    // HTML is never interpreted: the homepage is copied untouched.
+    // No .html templates: every page is Nunjucks, Markdown or 11ty.js.
     templateFormats: ["md", "njk", "11ty.js"],
     markdownTemplateEngine: "njk",
   };

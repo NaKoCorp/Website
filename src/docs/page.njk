@@ -24,11 +24,15 @@ permalink: "{{ doc.url }}"
   <nav class="docs-sidebar" aria-label="{{ l.docsNav }}">
     {% include "partials/docs-sidebar.njk" %}
   </nav>
-  <article class="docs-main" id="docs-content" tabindex="-1" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}">
-    <details class="docs-sections-top">
+  {#- The same tree folded on top, for phones: a landmark of its own,
+      before the article (exactly one of the two shows, docs.css). -#}
+  <nav class="docs-sections-top" aria-label="{{ l.docsNav }}">
+    <details class="docs-fold">
       <summary>{{ l.sections }}</summary>
       {% include "partials/docs-sidebar.njk" %}
     </details>
+  </nav>
+  <article class="docs-main" id="docs-content" tabindex="-1" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}" data-copy-name="{{ l.copyCommand }}" data-copy-failed-label="{{ l.copyFailed }}" data-code-label="{{ l.codeLabel }}" data-table-label="{{ l.tableLabel }}">
     <header class="docs-head">
       <p class="eyebrow">// {{ sectionTitle }}</p>
       <h1>{{ doc.title }}</h1>
@@ -39,7 +43,7 @@ permalink: "{{ doc.url }}"
       </p>
     </header>
     {%- if headings.length %}
-    <details class="docs-onpage-top">
+    <details class="docs-onpage-top docs-fold">
       <summary>{{ l.onThisPage }}</summary>
       {{ onPage | safe }}
     </details>

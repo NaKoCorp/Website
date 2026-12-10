@@ -13,7 +13,7 @@ const files = { "en/blog/links.md": article("Links"), "fr/blog/liens.md": articl
 
 // withSite leaves these out of its input (helpers/site.js); Eleventy copies
 // them from src/ as-is, so a link to them is checked against src/.
-const PASSTHROUGH = ["/index.html", "/CNAME", "/assets/"];
+const PASSTHROUGH = ["/CNAME", "/assets/"];
 
 const exists = (p) => access(p).then(() => true, () => false);
 
@@ -24,8 +24,13 @@ const isInternal = (url) => url !== "" && !/^([a-z][a-z0-9+.-]*:|\/\/|#)/i.test(
 // The page's URL path for a file of the output: en/blog/index.html -> /en/blog/.
 const pagePath = (file) => "/" + file.replace(/index\.html$/, "");
 
+// Fira Code is copied from the package, not from src/ (eleventy.config.js).
+const FONTS = "/assets/blog/fonts/";
+
 async function resolves(out, url) {
   const path = decodeURI(url);
+  if (path.startsWith(FONTS))
+    return exists(join("node_modules/@fontsource/fira-code/files", path.slice(FONTS.length)));
   const candidates = path.endsWith("/") ? [path + "index.html"] : [path, path + "/index.html"];
   for (const candidate of candidates) {
     const root = PASSTHROUGH.some((p) => candidate === p || candidate.startsWith(p)) ? "src" : out;
@@ -46,11 +51,8 @@ test("every internal link and resource of the built pages resolves", async () =>
       async (out) => {
         const pages = (await readdir(out, { recursive: true })).filter((f) => f.endsWith(".html"));
         assert.ok(pages.includes(join("en", "blog", "style-guide", "index.html")), "drafts are built");
-        // The homepage is copied, not built: check it from src/.
-        const sources = [
-          ...pages.map((f) => ({ file: f, path: join(out, f) })),
-          { file: "index.html", path: join("src", "index.html") },
-        ];
+        assert.ok(pages.includes("index.html") && pages.includes(join("fr", "index.html")), "the homepages are built");
+        const sources = pages.map((f) => ({ file: f, path: join(out, f) }));
         for (const { file, path } of sources) {
           const html = await readFile(path, "utf8");
           for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
