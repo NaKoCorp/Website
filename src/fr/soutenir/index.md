@@ -15,25 +15,25 @@ Barking est un logiciel libre sous AGPL-3.0, développé en public par NakoCorp 
 
 ## Ce que ça coûte aujourd’hui
 
-Le réseau public de relais tourne sur 6 serveurs OVHcloud VPS-1 (2 vCores, 4 Go de RAM, 40 Go NVMe chacun), 2 par région : un site peut tomber sans emporter le réseau. La [carte du réseau](/fr/reseau/) montre tous les relais en ligne en ce moment.
+Le réseau public de relais tourne sur 8 petits serveurs, chez deux hébergeurs et dans quatre pays : un site ou un hébergeur peut tomber sans emporter le réseau. La [carte du réseau](/fr/reseau/) montre tous les relais en ligne en ce moment.
 
-| Région | Relais | Par mois |
-|---|---:|---:|
-| France | 2 | 10,78 € |
-| Royaume-Uni | 2 | 10,78 € |
-| Canada | 2 | 10,78 € |
-| **Total** | **6** | **32,34 € (environ 40 $)** |
+| Relais | Où | Par mois |
+|---|---|---:|
+| 5 × OVHcloud VPS-1 | Europe | 26,95 € |
+| 2 × OVHcloud VPS-1 | Canada | 10,78 € |
+| 1 × netcup VPS nano | Allemagne | 3,72 € |
+| **8 relais** | | **41,45 € (environ 45 $)** |
 
-Soit 5,39 € TTC par relais et par mois, ou environ 390 € par an. Les sauvegardes automatiques sont offertes pendant une promotion et ajouteront environ 2 € par mois à sa fin.
+TVA comprise : 5,39 € par relais OVHcloud, et 22,32 € pour six mois du relais netcup. Soit environ 500 € par an. Les sauvegardes OVHcloud sont offertes pendant une promotion et ajouteront environ 3 € par mois à sa fin. Toutes les factures sont sur la [page transparence](/fr/transparence/).
 
-## Objectif : 40 $ par mois
+## Objectif : 50 $ par mois
 
-Le premier objectif est de couvrir tout le réseau de relais, pour qu’il ne dépende plus de la carte bancaire d’une seule personne. La progression s’affiche en direct sur la [page GitHub Sponsors](https://github.com/sponsors/NaKoCorp).
+Le premier objectif est de couvrir tout le réseau de relais, sauvegardes comprises, pour qu’il ne dépende plus de la carte bancaire d’une seule personne. La progression s’affiche en direct sur la [page GitHub Sponsors](https://github.com/sponsors/NaKoCorp).
 
 Une fois les relais couverts, les dons financent, dans cet ordre :
 
 1. **Un audit de sécurité indépendant** de la cryptographie : PQXDH avec ML-KEM, le Double Ratchet, les paquets scellés. Il ne faut pas se fier à Barking avant que des experts extérieurs l’aient vérifié.
-2. **Les applications mobiles** : l’app iPhone d’abord, puis Android.
+2. **Les applications mobiles** : l’app iPhone d’abord, puis Android. Les seuls comptes développeur coûtent 99 € par an chez Apple et 25 $ une fois chez Google Play.
 3. **Du temps de maintenance** : corriger les bugs, écrire la documentation, répondre aux issues.
 
 ## Paliers mensuels
@@ -56,7 +56,7 @@ Chaque palier inclut ceux du dessus.
 | Palier | Une fois | Ce que ça finance |
 |---|---:|---|
 | Buy us a bone | 5 $ | Un relais pendant presque un mois |
-| The whole network | 40 $ | Les 6 relais pendant un mois |
+| The whole network | 40 $ | Presque tous les relais pendant un mois |
 | Audit fund | 250 $ | Une part de l’audit de sécurité, avec votre nom dans `BACKERS.md` et les notes de version |
 
 Vous pouvez aussi donner le montant de votre choix, une fois ou chaque mois.

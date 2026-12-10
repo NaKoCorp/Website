@@ -167,6 +167,38 @@ main:focus { outline: none; }
 .prose .sponsor-button:hover { background: var(--purple-d); color: var(--white); }
 .prose .sponsor-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* LEDGER (transparency page): one row per invoice. Fixed columns so every
+   month lines up; dates, amounts and invoice numbers never break. Narrow
+   containers stack each row: what and amount first, then vendor, date and
+   the invoice link (a pattern from Modern Web Guidance, responsive tables). */
+.prose .table-scroll:has(> .ledger) { container-type: inline-size; }
+.prose .ledger { table-layout: fixed; }
+.prose .ledger .ledger-date { inline-size: 7.5em; }
+.prose .ledger .ledger-vendor { inline-size: 8.5em; }
+.prose .ledger .ledger-paid { inline-size: 6.5em; }
+.prose .ledger .ledger-invoice { inline-size: 12.5em; }
+.prose .ledger :is(td.ledger-date, td.ledger-paid, td.ledger-invoice) { white-space: nowrap; }
+.prose .ledger-original { display: block; font-size: var(--size-body-sm); color: var(--fg-soft); }
+@container (width < 560px) {
+  .prose .ledger, .prose .ledger :is(thead, tbody, tr, td) { display: block; }
+  .prose .ledger thead { display: none; }
+  .prose .ledger tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "what paid" "vendor invoice" "date invoice";
+    gap: 2px 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+  }
+  .prose .ledger tr + tr { border-top: 0; }
+  .prose .ledger td { padding: 0; border: 0; }
+  .prose .ledger .ledger-what { grid-area: what; }
+  .prose .ledger .ledger-paid { grid-area: paid; justify-self: end; }
+  .prose .ledger .ledger-vendor { grid-area: vendor; color: var(--fg-muted); font-size: var(--size-body-sm); }
+  .prose .ledger .ledger-date { grid-area: date; color: var(--fg-muted); font-size: var(--size-body-sm); }
+  .prose .ledger .ledger-invoice { grid-area: invoice; align-self: end; text-align: right; font-size: var(--size-body-sm); }
+}
+
 /* CODE: inline chips follow the theme; blocks keep term-bg and the terminal
    palette in both themes. */
 .prose code {

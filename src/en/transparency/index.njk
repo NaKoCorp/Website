@@ -1,0 +1,23 @@
+---
+title: Transparency
+description: Every euro NakoCorp has spent on Barking and every euro it has received, with the invoice behind each line.
+lang: en
+altUrl: /fr/transparence/
+eyebrow: transparency
+layout: layouts/page.njk
+permalink: /en/transparency/
+updated: 2026-12-10
+---
+<p>NakoCorp is run by its founder as a French micro-enterprise (<i lang="fr">micro-entrepreneur</i>). Until sponsorships cover them, Barking's costs are paid out of pocket. This page lists all of them, with the invoice behind each line.</p>
+<p>Amounts are what was actually paid, VAT included. On the invoices, the buyer's name and address, tax and customer numbers, server names and payment codes are blacked out. Invoice numbers, dates, vendors and amounts are left as they are.</p>
+
+<h2>So far</h2>
+<p>Spent: <strong>{{ finances.spent | euros(lang) }}</strong>. Received from sponsors: <strong>{{ finances.received | euros(lang) }}</strong>{% if not finances.received %}: no sponsorship has been paid out yet{% endif %}. <a href="/en/sponsor/">What sponsorships pay for</a>.</p>
+{% include "partials/ledger.njk" %}
+
+<h2>How to check</h2>
+<ul>
+  <li>The ledger is a plain file, <a href="https://github.com/nakocorp/website/blob/main/finances/ledger.csv"><code>finances/ledger.csv</code></a>. Its <a href="https://github.com/nakocorp/website/commits/main/finances">Git history</a> shows every change: a line is never edited silently.</li>
+  <li>Each line links to its invoice. The build fails if a line doesn't add up or points to a missing invoice.</li>
+  <li>The relays these invoices pay for are on the <a href="/en/network/">network map</a>.</li>
+</ul>

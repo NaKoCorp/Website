@@ -26,6 +26,7 @@ const pagePath = (file) => "/" + file.replace(/index\.html$/, "");
 
 // Fira Code is copied from the package, not from src/ (eleventy.config.js).
 const FONTS = "/assets/blog/fonts/";
+const RECEIPTS = "/finances/receipts/";
 
 async function resolves(out, url) {
   const path = decodeURI(url);
@@ -33,6 +34,9 @@ async function resolves(out, url) {
     return exists(join("node_modules/@fontsource/fira-code/files", path.slice(FONTS.length)));
   const candidates = path.endsWith("/") ? [path + "index.html"] : [path, path + "/index.html"];
   for (const candidate of candidates) {
+    // The ledger's receipts are copied from finances/ at the repo root, for
+    // the real site only (eleventy.config.js).
+    if (candidate.startsWith(RECEIPTS)) return exists(join("finances/receipts", candidate.slice(RECEIPTS.length)));
     const root = PASSTHROUGH.some((p) => candidate === p || candidate.startsWith(p)) ? "src" : out;
     if (await exists(join(root, candidate))) return true;
   }
