@@ -22,6 +22,7 @@
         <li><a href="/{{ lang }}/docs/"{% if (page.url | string).indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a></li>
         {%- endif %}
         <li><a href="/{{ lang }}/blog/"{% if (page.url | string).indexOf("/" + lang + "/blog/") == 0 %} aria-current="page"{% endif %}>{{ l.blog }}</a></li>
+        <li><a href="{{ l.sponsorUrl }}"{% if page.url == l.sponsorUrl %} aria-current="page"{% endif %}>{{ l.sponsor }}</a></li>
         <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
       </ul>
     </nav>

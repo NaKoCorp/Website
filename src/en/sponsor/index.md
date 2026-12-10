@@ -1,0 +1,72 @@
+---
+title: Sponsor Barking
+description: What Barking costs to run, what sponsorships pay for next, and the tiers on GitHub Sponsors. Every figure on this page can be checked.
+lang: en
+altUrl: /fr/soutenir/
+eyebrow: sponsor
+layout: layouts/page.njk
+permalink: /en/sponsor/
+updated: 2026-12-10
+---
+
+Barking is free software under AGPL-3.0, built in the open by NakoCorp and paid for out of pocket. Sponsorships go through [GitHub Sponsors](https://github.com/sponsors/NaKoCorp): GitHub takes no fee on sponsorships from personal accounts, and nothing on this site tracks whether you give.
+
+<p class="sponsor-actions"><a class="sponsor-button" href="https://github.com/sponsors/NaKoCorp">Sponsor on GitHub <span aria-hidden="true">↗</span></a></p>
+
+## What it costs today
+
+The public relay network runs on 6 OVHcloud VPS-1 servers (2 vCores, 4 GB RAM, 40 GB NVMe each), 2 per region, so one location can go down without taking the network with it. The [network map](/en/network/) shows every relay online right now.
+
+| Region | Relays | Per month |
+|---|---:|---:|
+| France | 2 | €10.78 |
+| United Kingdom | 2 | €10.78 |
+| Canada | 2 | €10.78 |
+| **Total** | **6** | **€32.34 (about $40)** |
+
+That is €5.39 per relay per month, VAT included, or about €390 a year. The automated backups are free during a promotion and will add about €2 a month when it ends.
+
+## Goal: $40 a month
+
+The first goal is to cover the whole relay network, so it no longer depends on one person's card. Progress is shown live on the [GitHub Sponsors page](https://github.com/sponsors/NaKoCorp).
+
+Once the relays are covered, sponsorships go, in this order, to:
+
+1. **An independent security audit** of the cryptography: PQXDH with ML-KEM, the Double Ratchet, sealed packets. Barking should not be relied on before outside experts have checked it.
+2. **The mobile apps**: the iPhone app first, then Android.
+3. **Maintenance time**: fixing bugs, writing documentation, answering issues.
+
+## Monthly tiers
+
+| Tier | Per month | What you get |
+|---|---:|---|
+| Puppy | $3 | Sponsor badge on your GitHub profile |
+| Relay Keeper | $6 | Pays for one relay, about what it costs |
+| Good Boy | $10 | Your name in [`BACKERS.md`](https://github.com/NaKoCorp/Barking/blob/main/BACKERS.md) |
+| Pack Member | $25 | Your name in the Barking README, and a monthly update: what shipped, what's next, where the money went |
+| Audit Backer | $100 | Goes to the audit fund. Your logo or avatar in the README and on this site, thanks in the release notes |
+| Organization | $500 | Large logo at the top of the README and on this site, a quarterly call about the roadmap |
+
+Each tier includes the ones above it.
+
+## One-time tiers
+
+| Tier | Once | What it pays for |
+|---|---:|---|
+| Buy us a bone | $5 | One relay for almost a month |
+| The whole network | $40 | All 6 relays for a month |
+| Audit fund | $250 | Part of the security audit, with your name in `BACKERS.md` and the release notes |
+
+You can also give a custom amount, once or every month.
+
+## What a sponsorship does not buy
+
+Sponsors don't get features built to order, priority on issues, or any say in the cryptography or the protocol. Barking stays open, and every relay operator stays equal. A sponsorship is support, not a contract.
+
+## Other ways to help
+
+- [Run a relay](https://github.com/nakocorp/barking/tree/main/deploy): one binary on a small VPS or a Raspberry Pi.
+- Review the cryptography and [open an issue](https://github.com/nakocorp/barking/issues).
+- [Star Barking on GitHub](https://github.com/nakocorp/barking) so more people find it.
+
+<p class="sponsor-actions"><a class="sponsor-button" href="https://github.com/sponsors/NaKoCorp">Sponsor on GitHub <span aria-hidden="true">↗</span></a></p>
