@@ -1,0 +1,11 @@
+date,type,vendor,category,description_en,description_fr,invoice,net_eur,vat_eur,total_eur,original,receipt
+2026-11-05,expense,Apple,app-stores,Apple Developer Program (1 year),Apple Developer Program (1 an),UA36710689,82.50,16.50,99.00,,2026-11/2026-11-05-apple-UA36710689.pdf
+2026-11-23,expense,netcup,infrastructure,VPS nano relay in Germany (6 months prepaid),Relais VPS nano en Allemagne (6 mois payés d’avance),nc-5882287,18.60,3.72,22.32,,2026-11/2026-11-23-netcup-nc-5882287.pdf
+2026-11-24,expense,OVHcloud,infrastructure,VPS-1 relay in Europe (1 month),Relais VPS-1 en Europe (1 mois),FR82176232,4.49,0.90,5.39,,2026-11/2026-11-24-ovh-FR82176232.pdf
+2026-11-24,expense,OVHcloud,infrastructure,VPS-1 relay in Canada (1 month),Relais VPS-1 au Canada (1 mois),FR82178631,4.49,0.90,5.39,,2026-11/2026-11-24-ovh-FR82178631.pdf
+2026-11-24,expense,OVHcloud,infrastructure,VPS-1 relay in Canada (1 month),Relais VPS-1 au Canada (1 mois),FR82178636,4.49,0.90,5.39,,2026-11/2026-11-24-ovh-FR82178636.pdf
+2026-11-24,expense,OVHcloud,infrastructure,VPS-1 relay in Europe (1 month),Relais VPS-1 en Europe (1 mois),FR82179948,4.49,0.90,5.39,,2026-11/2026-11-24-ovh-FR82179948.pdf
+2026-11-24,expense,OVHcloud,infrastructure,VPS-1 relay in Europe (1 month),Relais VPS-1 en Europe (1 mois),FR82179957,4.49,0.90,5.39,,2026-11/2026-11-24-ovh-FR82179957.pdf
+2026-12-09,expense,Google,app-stores,Google Play developer registration (one-time),Inscription développeur Google Play (unique),7713825656080206-1,23.05,0.00,23.05,25.00 USD,2026-12/2026-12-09-google-play-7713825656080206-1.pdf
+2026-12-10,expense,OVHcloud,infrastructure,VPS-1 relay in Europe (1 month),Relais VPS-1 en Europe (1 mois),FR82865232,4.49,0.90,5.39,,2026-12/2026-12-10-ovh-FR82865232.pdf
+2026-12-10,expense,OVHcloud,infrastructure,VPS-1 relay in Europe (1 month),Relais VPS-1 en Europe (1 mois),FR82865241,4.49,0.90,5.39,,2026-12/2026-12-10-ovh-FR82865241.pdf

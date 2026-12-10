@@ -5,6 +5,7 @@ import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
 import { checkTranslations } from "./lib/translations.js";
 import { scrollRegions } from "./lib/blog-data.js";
+import { formatEuros, formatMonth, formatOriginal } from "./lib/finances.js";
 import { formatDate, formatDateTime, isoDay, readingTime, labels } from "./lib/i18n.js";
 import { countryName, formatUptime } from "./lib/network.js";
 import nunjucks from "nunjucks";
@@ -30,6 +31,10 @@ export default function (eleventyConfig) {
     [join(from, "assets")]: "assets",
     [join(from, "CNAME")]: "CNAME",
   });
+  // The anonymized invoices of the public ledger (finances/README.md), for
+  // the real site only: fixture builds in tests have no use for them, and a
+  // copy still running when such a build fails races its cleanup.
+  if (from === DEFAULT_INPUT) eleventyConfig.addPassthroughCopy({ "finances/receipts": "finances/receipts" });
   // Self-hosted Fira Code for every page. The package lives at the repo root,
   // whatever the input directory.
   eleventyConfig.addPassthroughCopy({
@@ -149,6 +154,9 @@ export default function (eleventyConfig) {
   // the reader sees. The full timestamp, for ordering and the article meta
   // tags, never shown.
   eleventyConfig.addFilter("isoDate", (date) => isoDay(new Date(date)));
+  eleventyConfig.addFilter("euros", (cents, lang) => formatEuros(cents, lang));
+  eleventyConfig.addFilter("monthName", (month, lang) => formatMonth(month, lang));
+  eleventyConfig.addFilter("originalAmount", (original, lang) => formatOriginal(original, lang));
   eleventyConfig.addFilter("isoTimestamp", (date) => new Date(date).toISOString());
   eleventyConfig.addFilter("readingTime", readingTime);
   // Inline Markdown in frontmatter strings (the release notes of an article):

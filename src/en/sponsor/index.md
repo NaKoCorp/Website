@@ -15,25 +15,27 @@ Barking is free software under AGPL-3.0, built in the open by NakoCorp and paid 
 
 ## What it costs today
 
-The public relay network runs on 6 OVHcloud VPS-1 servers (2 vCores, 4 GB RAM, 40 GB NVMe each), 2 per region, so one location can go down without taking the network with it. The [network map](/en/network/) shows every relay online right now.
+The public network rests on a core of at least 6 relays: 2 per zone, in at least three zones, one of them in Europe and one in North America. Each zone keeps a relay if the other one goes down, and the network survives losing a whole zone. That core costs about €32 a month.
 
-| Region | Relays | Per month |
-|---|---:|---:|
-| France | 2 | €10.78 |
-| United Kingdom | 2 | €10.78 |
-| Canada | 2 | €10.78 |
-| **Total** | **6** | **€32.34 (about $40)** |
+When the budget allows, we add relays beyond the core. There are 8 today, with two providers in four countries. The [network map](/en/network/) shows every relay online right now.
 
-That is €5.39 per relay per month, VAT included, or about €390 a year. The automated backups are free during a promotion and will add about €2 a month when it ends.
+| Relays | Where | Per month |
+|---|---|---:|
+| 5 × OVHcloud VPS-1 | Europe | €26.95 |
+| 2 × OVHcloud VPS-1 | Canada | €10.78 |
+| 1 × netcup VPS nano | Germany | €3.72 |
+| **8 relays** | | **€41.45 (about $45)** |
 
-## Goal: $40 a month
+VAT included: €5.39 per OVHcloud relay, and €22.32 for six months of the netcup one. That is about €500 a year. The OVHcloud backups are free during a promotion and will add about €3 a month when it ends. Every invoice is on the [transparency page](/en/transparency/).
 
-The first goal is to cover the whole relay network, so it no longer depends on one person's card. Progress is shown live on the [GitHub Sponsors page](https://github.com/sponsors/NaKoCorp).
+## Goal: $50 a month
+
+The first goal is to cover the current network, backups included, so it no longer depends on one person's card. The 6-relay core is covered from about $35 a month, and every $6 above that pays for one more relay. Progress is shown live on the [GitHub Sponsors page](https://github.com/sponsors/NaKoCorp).
 
 Once the relays are covered, sponsorships go, in this order, to:
 
 1. **An independent security audit** of the cryptography: PQXDH with ML-KEM, the Double Ratchet, sealed packets. Barking should not be relied on before outside experts have checked it.
-2. **The mobile apps**: the iPhone app first, then Android.
+2. **The mobile apps**: the iPhone app first, then Android. The store accounts alone cost €99 a year for Apple and $25 once for Google Play.
 3. **Maintenance time**: fixing bugs, writing documentation, answering issues.
 
 ## Monthly tiers
@@ -54,7 +56,7 @@ Each tier includes the ones above it.
 | Tier | Once | What it pays for |
 |---|---:|---|
 | Buy us a bone | $5 | One relay for almost a month |
-| The whole network | $40 | All 6 relays for a month |
+| The whole network | $40 | The 6-relay core for a month |
 | Audit fund | $250 | Part of the security audit, with your name in `BACKERS.md` and the release notes |
 
 You can also give a custom amount, once or every month.

@@ -1,0 +1,23 @@
+---
+title: Transparence
+description: Chaque euro dépensé par NakoCorp pour Barking et chaque euro reçu, avec la facture derrière chaque ligne.
+lang: fr
+altUrl: /en/transparency/
+eyebrow: transparence
+layout: layouts/page.njk
+permalink: /fr/transparence/
+updated: 2026-12-10
+---
+<p>NakoCorp est exploité par son fondateur sous le statut de micro-entrepreneur, en France. Tant que les dons ne les couvrent pas, les coûts de Barking sont payés de sa poche. Cette page les liste tous, avec la facture derrière chaque ligne.</p>
+<p>Les montants sont ceux réellement payés, TVA comprise. Sur les factures, le nom et l’adresse de l’acheteur, les numéros fiscaux et clients, les noms des serveurs et les codes de paiement sont masqués. Les numéros de facture, les dates, les fournisseurs et les montants sont laissés tels quels.</p>
+
+<h2>Jusqu’ici</h2>
+<p>Dépensé&#8239;: <strong>{{ finances.spent | euros(lang) }}</strong>. Reçu des sponsors&#8239;: <strong>{{ finances.received | euros(lang) }}</strong>{% if not finances.received %}&#8239;: aucun don n’a encore été versé{% endif %}. <a href="/fr/soutenir/">Ce que financent les dons</a>.</p>
+{% include "partials/ledger.njk" %}
+
+<h2>Comment vérifier</h2>
+<ul>
+  <li>Le registre est un simple fichier, <a href="https://github.com/nakocorp/website/blob/main/finances/ledger.csv"><code>finances/ledger.csv</code></a>. Son <a href="https://github.com/nakocorp/website/commits/main/finances">historique Git</a> montre chaque modification&#8239;: aucune ligne n’est modifiée en silence.</li>
+  <li>Chaque ligne renvoie à sa facture. Le build échoue si une ligne ne tombe pas juste ou renvoie à une facture absente.</li>
+  <li>Les relais que paient ces factures sont sur la <a href="/fr/reseau/">carte du réseau</a>.</li>
+</ul>
