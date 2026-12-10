@@ -1,0 +1,53 @@
+{#- The ledger tables of the transparency page, in the page language: totals
+    per month, spending per category, then every line with its invoice. Data:
+    src/_data/finances.js. -#}
+{%- set t = {
+  en: { month: "Month", spent: "Spent", received: "Received", category: "Category", total: "Total",
+        date: "Date", vendor: "Vendor", what: "What", amount: "Paid", invoice: "Invoice",
+        byMonth: "Spending and income per month", byCategory: "Spending per category",
+        infrastructure: "Relay servers", "app-stores": "App stores", sponsorships: "Sponsorships" },
+  fr: { month: "Mois", spent: "Dépensé", received: "Reçu", category: "Catégorie", total: "Total",
+        date: "Date", vendor: "Fournisseur", what: "Objet", amount: "Payé", invoice: "Facture",
+        byMonth: "Dépenses et recettes par mois", byCategory: "Dépenses par catégorie",
+        infrastructure: "Serveurs relais", "app-stores": "Boutiques d’applications", sponsorships: "Dons" }
+}[lang] -%}
+<table>
+  <caption>{{ t.byMonth }}</caption>
+  <thead><tr><th scope="col">{{ t.month }}</th><th scope="col" style="text-align:right">{{ t.spent }}</th><th scope="col" style="text-align:right">{{ t.received }}</th></tr></thead>
+  <tbody>
+    {%- for m in finances.months %}
+    <tr><th scope="row"><a href="#{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</a></th><td style="text-align:right">{{ m.spent | euros(lang) }}</td><td style="text-align:right">{{ m.received | euros(lang) }}</td></tr>
+    {%- endfor %}
+    <tr><th scope="row"><strong>{{ t.total }}</strong></th><td style="text-align:right"><strong>{{ finances.spent | euros(lang) }}</strong></td><td style="text-align:right"><strong>{{ finances.received | euros(lang) }}</strong></td></tr>
+  </tbody>
+</table>
+<table>
+  <caption>{{ t.byCategory }}</caption>
+  <thead><tr><th scope="col">{{ t.category }}</th><th scope="col" style="text-align:right">{{ t.spent }}</th></tr></thead>
+  <tbody>
+    {%- for c in finances.categories %}
+    <tr><th scope="row">{{ t[c.category] or c.category }}</th><td style="text-align:right">{{ c.spent | euros(lang) }}</td></tr>
+    {%- endfor %}
+  </tbody>
+</table>
+{%- for m in finances.months %}
+<h3 id="{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</h3>
+{#- Explicit roles keep the table semantics when the narrow layout stacks the
+    rows (display changes drop them in some browsers). -#}
+<table class="ledger" role="table">
+  <caption class="visually-hidden">{{ m.month | monthName(lang) | capitalize }}</caption>
+  <colgroup><col class="ledger-date"><col class="ledger-vendor"><col><col class="ledger-paid"><col class="ledger-invoice"></colgroup>
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{{ t.date }}</th><th scope="col" role="columnheader">{{ t.vendor }}</th><th scope="col" role="columnheader">{{ t.what }}</th><th scope="col" role="columnheader" style="text-align:right">{{ t.amount }}</th><th scope="col" role="columnheader">{{ t.invoice }}</th></tr></thead>
+  <tbody role="rowgroup">
+    {%- for e in m.entries %}
+    <tr role="row">
+      <td role="cell" class="ledger-date"><time datetime="{{ e.date }}">{{ e.date }}</time></td>
+      <td role="cell" class="ledger-vendor">{{ e.vendor }}</td>
+      <td role="cell" class="ledger-what">{{ e["description_" + lang] }}</td>
+      <td role="cell" class="ledger-paid" style="text-align:right">{% if e.type == "income" %}+{% endif %}{{ e.total | euros(lang) }}{% if e.original %}<span class="ledger-original">{{ e.original | originalAmount(lang) }}</span>{% endif %}</td>
+      <td role="cell" class="ledger-invoice">{% if e.receipt %}<a href="/finances/receipts/{{ e.receipt }}" type="application/pdf">{{ e.invoice }}<span class="visually-hidden"> (PDF)</span></a>{% else %}{{ e.invoice }}{% endif %}</td>
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+{%- endfor %}
