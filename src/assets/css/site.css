@@ -423,7 +423,7 @@ main p { margin: 0; }
 .cta .wrap { position: relative; }
 .cta h2 { font-size: var(--size-display-cta); margin-bottom: 16px; text-wrap: balance; }
 .cta .lead { margin: 0 auto 32px; }
-.cta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: left; margin: 48px 0 44px; }
+.cta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: left; margin: 48px 0 44px; }
 .cta-card { display: block; background: var(--surface-card); border: 1px solid var(--border); border-radius: 12px; padding: 24px; color: var(--fg); transition: border-color .15s ease; }
 .cta-card:hover { color: var(--fg); border-color: var(--accent); }
 .cta-ico { display: block; color: var(--accent); }
@@ -466,6 +466,7 @@ main p { margin: 0; }
 
 /* RESPONSIVE */
 @media (max-width: 1080px) {
+  .cta-grid { grid-template-columns: repeat(2, 1fr); }
   .pillars { grid-template-columns: repeat(2, 1fr); }
   .pillars .pillar:last-child { grid-column: span 2; }
   .transports, .roadmap { grid-template-columns: repeat(2, 1fr); }

@@ -126,3 +126,35 @@ test("with docs, the homepage links them in its language from the nav and the fo
     }
   });
 });
+
+// The sponsor page, in both languages, linked from the nav, the footer and the
+// homepage's call to action.
+const SPONSOR = [
+  { lang: "en", url: "/en/sponsor/", alt: "/fr/soutenir/", home: "index.html" },
+  { lang: "fr", url: "/fr/soutenir/", alt: "/en/sponsor/", home: "fr/index.html" },
+];
+
+for (const p of SPONSOR) {
+  test(`${p.url} links its translation and GitHub Sponsors`, async () => {
+    const html = await page(p.url);
+    const head = html.slice(html.indexOf("<head>"), html.indexOf("</head>"));
+    assert.match(html, new RegExp(`<html lang="${p.lang}"`));
+    assert.match(head, new RegExp(`hreflang="${p.lang === "en" ? "fr" : "en"}" href="${SITE}${p.alt}"`));
+    assert.ok(html.includes('class="sponsor-button" href="https://github.com/sponsors/NaKoCorp"'));
+    // The cost table is wrapped in a scroll region like every prose table.
+    assert.ok(html.includes('class="table-scroll"'));
+  });
+
+  test(`the ${p.lang} homepage links the sponsor page from the nav, the call to action and the footer`, async () => {
+    const html = await readFile(join(await site(), p.home), "utf8");
+    const nav = /<header class="site-nav">[\s\S]*?<\/header>/.exec(html)[0];
+    const footer = /<footer[\s\S]*<\/footer>/.exec(html)[0];
+    const cta = /<section[^>]*id="contribute"[\s\S]*?<\/section>/.exec(html)[0];
+    for (const part of [nav, footer, cta]) assert.ok(part.includes(`href="${p.url}"`));
+  });
+}
+
+test("the sitemap lists the sponsor pages", async () => {
+  const xml = await readFile(join(await site(), "sitemap.xml"), "utf8");
+  for (const p of SPONSOR) assert.ok(xml.includes(`<loc>${SITE}${p.url}</loc>`), p.url);
+});
