@@ -7,15 +7,26 @@ eyebrow: transparency
 layout: layouts/page.njk
 permalink: /en/transparency/
 updated: 2026-12-10
+fundingTabs: true
+styles: ["/assets/blog/funding.css"]
+scripts: ["/assets/blog/blog.js"]
 ---
 <p>NakoCorp is run by its founder as a French micro-enterprise (<i lang="fr">micro-entrepreneur</i>). Until sponsorships cover them, Barking's costs are paid out of pocket. This page lists all of them, with the invoice behind each line.</p>
 <p>Amounts are what was actually paid, VAT included. On the invoices, the buyer's name and address, tax and customer numbers, server names and payment codes are blacked out. Invoice numbers, dates, vendors and amounts are left as they are.</p>
 
 <h2>So far</h2>
-<p>Spent: <strong>{{ finances.spent | euros(lang) }}</strong>. Received from sponsors: <strong>{{ finances.received | euros(lang) }}</strong>{% if not finances.received %}: no sponsorship has been paid out yet{% endif %}. <a href="/en/sponsor/">What sponsorships pay for</a>.</p>
+<dl class="ledger-summary">
+  <div><dt>Spent</dt><dd>{{ finances.spent | euros(lang) }}</dd></div>
+  <div><dt>Received from sponsors</dt><dd>{{ finances.received | euros(lang) }}</dd></div>
+  <div class="ledger-summary-key"><dt>Paid out of pocket</dt><dd>{{ (finances.spent - finances.received) | euros(lang) }}</dd></div>
+  <div><dt>Invoices</dt><dd>{{ finances.invoices }}</dd></div>
+</dl>
+<p>{% if not finances.received %}No sponsorship has been paid out yet. {% endif %}<a href="/en/sponsor/">What sponsorships pay for</a>.</p>
+{% include "diagrams/funding/spending.njk" %}
 {% include "partials/ledger.njk" %}
 
 <h2>How to check</h2>
+<figure>{% include "diagrams/funding/checks.njk" %}</figure>
 <ul>
   <li>The ledger is a plain file, <a href="https://github.com/nakocorp/website/blob/main/finances/ledger.csv"><code>finances/ledger.csv</code></a>. Its <a href="https://github.com/nakocorp/website/commits/main/finances">Git history</a> shows every change: a line is never edited silently.</li>
   <li>Each line links to its invoice. The build fails if a line doesn't add up or points to a missing invoice.</li>

@@ -1,0 +1,12 @@
+{#- Sponsor page: the way to the invoices behind its figures, with the
+    ledger's running totals (finances/ledger.csv). -#}
+{%- set l = site.labels[lang] -%}
+{%- set t = {
+  en: { title: "Every invoice behind these figures", spent: "spent so far", invoices: "invoices" },
+  fr: { title: "Toutes les factures derrière ces chiffres", spent: "dépensés jusqu’ici", invoices: "factures" }
+}[lang] -%}
+<a class="ledger-link" href="{{ l.transparencyUrl }}">
+  <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h9v13l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1z"/><path d="M6 5h4M6 8h4M6 11h2"/></svg>
+  <span class="ledger-link-text"><span class="ledger-link-title">{{ t.title }}</span><span class="ledger-link-meta">{{ finances.spent | euros(lang) }} {{ t.spent }} · {{ finances.invoices }} {{ t.invoices }}</span></span>
+  <svg class="ledger-link-arrow" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+</a>

@@ -32,6 +32,11 @@ test("totals per month and per category add up to the overall totals", () => {
   assert.deepEqual(s.months.map((m) => m.month), ["2026-12", "2026-11"]);
   assert.equal(s.months.reduce((n, m) => n + m.spent, 0), s.spent);
   assert.equal(s.categories[0].category, "app-stores");
+  // Each month splits its spending by category; the chart scales on the largest.
+  for (const m of s.months) assert.equal(m.byCategory.reduce((n, c) => n + c.spent, 0), m.spent);
+  assert.deepEqual(s.months[0].byCategory, [{ category: "app-stores", spent: 9900 }]);
+  assert.equal(s.largest, 9900);
+  assert.equal(s.invoices, 3);
 });
 
 test("amounts and months are formatted per language", () => {

@@ -1,0 +1,82 @@
+---
+title: Soutenir Barking
+description: Ce que coûte Barking, ce que les dons financent ensuite, et les paliers sur GitHub Sponsors. Chaque chiffre de cette page est vérifiable.
+lang: fr
+altUrl: /en/sponsor/
+eyebrow: soutenir
+layout: layouts/page.njk
+permalink: /fr/soutenir/
+updated: 2026-12-10
+fundingTabs: true
+styles: ["/assets/blog/funding.css"]
+scripts: ["/assets/blog/blog.js"]
+---
+{%- set check -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>{%- endset -%}
+{%- set cross -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>{%- endset -%}
+<p>Barking est un logiciel libre sous AGPL-3.0, développé en public par NakoCorp et financé de notre poche. Les dons passent par <a href="{{ sponsor.url }}">GitHub Sponsors</a>&#8239;: GitHub ne prend aucune commission sur les dons de comptes personnels, et rien sur ce site ne suit si vous donnez ou non.</p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>
+
+<h2>Ce que ça coûte aujourd’hui</h2>
+<p>Le réseau public repose sur un socle d’au moins 6 relais&#8239;: 2 par zone, dans trois zones au minimum, dont une en Europe et une en Amérique du Nord. Chaque zone garde un relais si l’autre tombe, et le réseau survit à la perte d’une zone entière. Ce socle coûte environ 32&#8239;€ par mois.</p>
+<figure>{% include "diagrams/funding/zones.njk" %}</figure>
+<p>Quand le budget le permet, on ajoute des relais au-delà du socle. Il y en a 8 aujourd’hui, chez deux hébergeurs et dans quatre pays. La <a href="/fr/reseau/">carte du réseau</a> montre tous les relais en ligne en ce moment.</p>
+<table>
+  <thead><tr><th scope="col">Relais</th><th scope="col">Où</th><th scope="col" style="text-align:right">Par mois</th></tr></thead>
+  <tbody>
+    <tr><td>5 × OVHcloud VPS-1</td><td>Europe</td><td style="text-align:right">26,95&#8239;€</td></tr>
+    <tr><td>2 × OVHcloud VPS-1</td><td>Canada</td><td style="text-align:right">10,78&#8239;€</td></tr>
+    <tr><td>1 × netcup VPS nano</td><td>Allemagne</td><td style="text-align:right">3,72&#8239;€</td></tr>
+    <tr><td><strong>8 relais</strong></td><td></td><td style="text-align:right"><strong>41,45&#8239;€ (environ 45&#8239;$)</strong></td></tr>
+  </tbody>
+</table>
+<p>TVA comprise&#8239;: 5,39&#8239;€ par relais OVHcloud, et 22,32&#8239;€ pour six mois du relais netcup. Soit environ 500&#8239;€ par an. Les sauvegardes OVHcloud sont offertes pendant une promotion et ajouteront environ 3&#8239;€ par mois à sa fin.</p>
+{% include "partials/ledger-link.njk" %}
+
+<h2>Objectif&#8239;: 50&#8239;$ par mois</h2>
+<p>Le premier objectif est de couvrir le réseau actuel, sauvegardes comprises, pour qu’il ne dépende plus de la carte bancaire d’une seule personne. Le socle de 6 relais est couvert dès 35&#8239;$ par mois environ, et chaque tranche de 6&#8239;$ au-delà finance un relais de plus. La progression s’affiche en direct sur la <a href="{{ sponsor.url }}">page GitHub Sponsors</a>.</p>
+{% include "diagrams/funding/goal.njk" %}
+<p>Une fois les relais couverts, les dons financent, dans cet ordre&#8239;:</p>
+<ol class="route">
+  <li class="route-now"><p class="route-title">Les relais <span class="route-tag">premier objectif</span></p><p>Le réseau actuel et ses sauvegardes, payés par les sponsors au lieu d’une seule personne.</p></li>
+  <li><p class="route-title">Un audit de sécurité indépendant</p><p>De la cryptographie&#8239;: PQXDH avec ML-KEM, le Double Ratchet, les paquets scellés. Il ne faut pas se fier à Barking avant que des experts extérieurs l’aient vérifié.</p></li>
+  <li><p class="route-title">Les applications mobiles</p><p>L’app iPhone d’abord, puis Android. Les seuls comptes développeur coûtent 99&#8239;€ par an chez Apple et 25&#8239;$ une fois chez Google Play.</p></li>
+  <li><p class="route-title">Du temps de maintenance</p><p>Corriger les bugs, écrire la documentation, répondre aux issues.</p></li>
+</ol>
+
+<h2>Paliers mensuels</h2>
+<p>Les paliers sont présentés en anglais sur GitHub. Chaque palier inclut ceux du dessus.</p>
+{% set kind = "monthly" %}{% include "partials/sponsor-tiers.njk" %}
+
+<h2>Paliers ponctuels</h2>
+{% set kind = "once" %}{% include "partials/sponsor-tiers.njk" %}
+<p>Vous pouvez aussi donner le montant de votre choix, une fois ou chaque mois.</p>
+
+<h2>Ce qu’un don n’achète pas</h2>
+<div class="buys">
+  <div class="buys-yes">
+    <p class="buys-title">Il finance</p>
+    <ul>
+      <li>{{ check | safe }}Les relais et leurs sauvegardes</li>
+      <li>{{ check | safe }}L’audit de sécurité</li>
+      <li>{{ check | safe }}Les applications mobiles</li>
+      <li>{{ check | safe }}Du temps de maintenance</li>
+    </ul>
+  </div>
+  <div class="buys-no">
+    <p class="buys-title">Il n’achète pas</p>
+    <ul>
+      <li>{{ cross | safe }}Des fonctionnalités sur commande</li>
+      <li>{{ cross | safe }}Une priorité sur les issues</li>
+      <li>{{ cross | safe }}Un droit de regard sur la cryptographie ou le protocole</li>
+    </ul>
+  </div>
+</div>
+<p>Barking reste ouvert, et tous les opérateurs de relais restent égaux. Un don est un soutien, pas un contrat.</p>
+
+<h2>Autres façons d’aider</h2>
+<ul>
+  <li><a href="https://github.com/nakocorp/barking/tree/main/deploy">Lancer un relais</a>&#8239;: un binaire sur un petit VPS ou un Raspberry Pi.</li>
+  <li>Relire la cryptographie et <a href="https://github.com/nakocorp/barking/issues">ouvrir une issue</a>.</li>
+  <li><a href="https://github.com/nakocorp/barking">Mettre une étoile à Barking sur GitHub</a> pour que d’autres le découvrent.</li>
+</ul>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>

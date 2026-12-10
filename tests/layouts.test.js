@@ -180,7 +180,12 @@ test("blog header is the site header: lockup, sections, EN / FR, GitHub, in the 
     // 1081px in chrome.css), which needs no script.
     assert.match(n, new RegExp(`<button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu">[\\s\\S]*?<span>${labels[lang].navMenu}</span></button>`));
     assert.match(n, /<ul id="site-menu" class="nav-list" popover(="")?>/);
-    assert.equal((n.match(/<ul /g) || []).length, 1);
+    // Two groups (Barking, Sponsor), each a popover list under its button,
+    // nested in the one list; the sponsor group links the transparency page.
+    assert.equal((n.match(/<ul /g) || []).length, 3);
+    for (const id of ["nav-product", "nav-funding"])
+      assert.match(n, new RegExp(`<button type="button" class="nav-group-trigger[^"]*" popovertarget="${id}" aria-controls="${id}">[\\s\\S]*?<ul id="${id}" class="nav-sub" popover`));
+    assert.ok(/<ul id="nav-funding"[\s\S]*?<\/ul>/.exec(n)[0].includes(`href="${labels[lang].transparencyUrl}"`));
   }
   assert.match(nav(fr), new RegExp(labels.fr.navSecurity));
   // EN always comes first, as on the homepage; the current language is not a link.

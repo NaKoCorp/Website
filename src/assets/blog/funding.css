@@ -1,0 +1,212 @@
+/* Sponsor and transparency pages (src/en/sponsor, src/en/transparency and
+   their translations): the tabs between them, the goal bar, the route the
+   money takes next, the tiers, the spending chart and the ledger summary.
+   Load after blog.css. Purple marks the current page, the action and the
+   relays, which sponsorships pay for first; everything else is the neutral
+   ramp. Figures grow in order as they scroll into view (blog.js, blog.css
+   .diagram-steps); without JS or with reduced motion they are drawn at once. */
+
+/* TABS: sponsor / transparency, above the title of both. */
+.funding-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 28px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  background: var(--surface-alt);
+}
+.funding-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  color: var(--fg-muted);
+  text-decoration: none;
+  transition: color .15s ease, background-color .15s ease;
+}
+.funding-tabs a:hover { color: var(--fg); background: var(--surface-card); }
+.funding-tabs a[aria-current] { color: var(--fg); font-weight: 600; background: var(--surface-card); box-shadow: 0 0 0 1px var(--border-strong); }
+.funding-tabs a[aria-current] svg { color: var(--accent); }
+.funding-tabs a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ACTIONS: the one button, and the way to the invoices beside it. */
+.prose .sponsor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.prose .sponsor-secondary { font-family: var(--font-mono); font-size: var(--size-body-sm); color: var(--fg); }
+.prose .sponsor-secondary:hover { color: var(--accent-hover); }
+
+/* LEDGER LINK: from the cost table to the transparency page. */
+.prose .ledger-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 1.4em;
+  padding: 14px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color .15s ease;
+}
+.prose .ledger-link:hover { border-color: var(--accent); color: var(--fg); }
+.prose .ledger-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.prose .ledger-link > svg:first-child { flex: none; color: var(--fg-muted); }
+.ledger-link-text { display: grid; gap: 2px; }
+.ledger-link-title { font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); }
+.ledger-link-meta { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.prose .ledger-link .ledger-link-arrow { flex: none; margin-left: auto; color: var(--accent); transition: translate .2s cubic-bezier(.2, .7, .2, 1); }
+.prose .ledger-link:hover .ledger-link-arrow { translate: 3px 0; }
+
+/* ZONES: three states of the relay core, in a row, stacked when narrow. */
+.prose .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.zones-state { display: block; inline-size: 100%; block-size: auto; color: var(--fg); }
+
+/* GOAL: one bar for the monthly goal, split by what each part pays for. */
+.goal-core { --part: color-mix(in srgb, var(--accent) 42%, var(--surface-card)); }
+.goal-network { --part: color-mix(in srgb, var(--accent) 24%, var(--surface-card)); }
+.goal-backups { --part: color-mix(in srgb, var(--accent) 11%, var(--surface-card)); }
+.prose .goal {
+  margin-top: 1.6em;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-card);
+}
+.goal-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; }
+.prose .goal-head p { display: grid; gap: 4px; margin: 0; }
+.prose .goal-head .goal-target { text-align: right; }
+.goal-label { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
+.goal-value { font-family: var(--font-mono); font-size: 1.75rem; font-weight: 600; line-height: 1.1; color: var(--fg); font-variant-numeric: tabular-nums; }
+.goal-bar { position: relative; block-size: 20px; border-radius: var(--radius-btn); background: var(--surface-alt); overflow: hidden; }
+.goal-part { position: absolute; inset-block: 0; inset-inline-start: var(--from); inline-size: calc(var(--to) - var(--from)); background: var(--part); box-shadow: inset -2px 0 0 var(--surface-card); }
+.goal-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--to); background: var(--accent); }
+.prose .goal-ticks { position: relative; block-size: 18px; margin: 6px 0 0; padding: 0; list-style: none; }
+.prose .goal-ticks li { position: absolute; inset-inline-start: var(--at); translate: -50% 0; margin: 0; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
+.prose .goal-ticks li:last-child { translate: -100% 0; }
+.prose .goal-legend { display: grid; gap: 8px; margin: 16px 0 0; }
+.goal-legend > div { display: grid; grid-template-columns: 4.5em 1fr; gap: 12px; align-items: baseline; }
+.goal-legend dt { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body-sm); font-variant-numeric: tabular-nums; }
+.prose .goal-legend dd { margin: 0; font-size: var(--size-body-sm); color: var(--fg-muted); }
+.goal-swatch { flex: none; inline-size: 10px; block-size: 10px; border-radius: 3px; background: var(--part); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent); }
+.prose .goal figcaption { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+/* ROUTE: where sponsorships go, in order, on a numbered rail. */
+.prose .route { margin-top: 1.2em; padding: 0; list-style: none; counter-reset: route; }
+.prose .route li { position: relative; margin: 0; padding: 0 0 20px 48px; counter-increment: route; }
+.prose .route li:last-child { padding-bottom: 0; }
+.prose .route li::before {
+  content: counter(route);
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--size-caption);
+  font-weight: 600;
+  color: var(--fg-muted);
+}
+.prose .route li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 14px; inset-block: 32px 4px; inline-size: 1px; background: var(--border-strong); }
+.prose .route .route-now::before { border-color: var(--purple); background: var(--purple); color: var(--white); }
+.prose .route p { margin: 0; color: var(--fg-muted); }
+.prose .route .route-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-block-size: 28px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); color: var(--fg); }
+.route-tag { padding: 2px 8px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: var(--size-tag); font-weight: 600; color: var(--accent); }
+
+/* TIERS: a row per tier, price first. */
+.prose .tiers { margin-top: 1.2em; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
+.prose .tier { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 16px; margin: 0; padding: 16px 20px; }
+.prose .tier + .tier { border-top: 1px solid var(--border); }
+.prose .tier p { margin: 0; }
+.prose .tier-price { display: grid; align-content: start; gap: 2px; }
+.tier-usd { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; line-height: 1.2; color: var(--fg); font-variant-numeric: tabular-nums; }
+.tier-per { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
+.prose .tier-name { font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); color: var(--fg); }
+.prose .tier-perk { margin-top: 4px; font-size: var(--size-body); color: var(--fg-muted); }
+.tier-relays { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--accent); }
+.tier-glyphs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.tier-glyphs svg { display: block; }
+.prose .tiers + p { margin-top: 1em; }
+
+/* WHAT IT PAYS FOR / DOES NOT BUY */
+.prose .buys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 1.2em; }
+.buys > div { padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius-card); }
+.prose .buys-title { margin: 0 0 8px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body-sm); }
+.prose .buys ul { margin: 0; padding: 0; list-style: none; }
+.prose .buys li { display: flex; gap: 10px; margin: 0; padding: 4px 0; font-size: var(--size-body); }
+.prose .buys li svg { flex: none; margin-top: 4px; }
+.buys-yes svg { color: var(--status-ok); }
+.buys-no svg { color: var(--danger); }
+.prose .buys-no li { color: var(--fg-muted); }
+
+/* LEDGER SUMMARY (transparency): four figures, one row. */
+.prose .ledger-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin: 1em 0 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--border);
+  overflow: hidden;
+}
+.ledger-summary > div { display: grid; grid-template-rows: 1fr auto; align-content: space-between; padding: 14px 16px; background: var(--surface-card); }
+.ledger-summary dt { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
+.prose .ledger-summary dd { margin: 8px 0 0; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.prose .ledger-summary + p { margin-top: 12px; }
+
+/* SPENDING CHART (transparency): a bar per month, split by category. */
+[data-category] { --cat: var(--border-strong); }
+[data-category="infrastructure"] { --cat: var(--accent); }
+[data-category="app-stores"] { --cat: var(--fg-soft); }
+.prose .spend { margin-top: 1.6em; padding: 20px 24px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-card); }
+.prose .spend-title { margin: 0 0 16px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body-sm); }
+.prose .spend-months { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.prose .spend-months li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr) 7rem; align-items: center; gap: 16px; margin: 0; }
+.prose .spend-month { font-family: var(--font-mono); font-size: var(--size-body-sm); color: var(--fg); }
+.spend-bar { display: flex; inline-size: var(--w); block-size: 18px; }
+.spend-seg { inline-size: var(--share); block-size: 100%; background: var(--cat); border-radius: 3px; box-shadow: inset -2px 0 0 var(--surface-card); }
+.spend-total { display: grid; justify-items: end; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.spend-total strong { font-size: var(--size-body-sm); }
+.spend-total span { font-size: var(--size-caption); color: var(--fg-soft); }
+.prose .spend-legend { display: grid; gap: 8px; margin: 20px 0 0; padding: 16px 0 0; border-top: 1px solid var(--border); list-style: none; }
+.prose .spend-legend li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto 6rem; align-items: center; gap: 10px; margin: 0; font-size: var(--size-body-sm); }
+.spend-swatch { inline-size: 10px; block-size: 10px; border-radius: 3px; background: var(--cat); }
+.spend-amount { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.spend-share { position: relative; block-size: 6px; border-radius: 3px; background: var(--surface-alt); overflow: hidden; }
+.spend-share::after { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--share); background: var(--cat); }
+
+/* NARROW */
+@media (max-width: 640px) {
+  .prose .zones { grid-template-columns: minmax(0, 280px); justify-content: center; }
+  /* $45 and $50 sit 20% apart: on a narrow bar only the ends keep a label. */
+  .prose .goal-ticks li:not(:first-child, :last-child) { visibility: hidden; }
+  .funding-tabs { display: flex; }
+  .funding-tabs a { flex: 1; justify-content: center; padding: 0 8px; }
+  .prose .goal, .prose .spend { padding: 16px; }
+  .goal-value { font-size: 1.375rem; }
+  .prose .tier { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 12px; padding: 14px 16px; }
+  .prose .buys { grid-template-columns: 1fr; }
+  .prose .ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prose .spend-months li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
+  .prose .spend-months .spend-bar { grid-column: 1 / -1; grid-row: 2; }
+  .prose .spend-legend li { grid-template-columns: 10px minmax(0, 1fr) auto; }
+  .prose .spend-legend .spend-share { grid-column: 2 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .funding-tabs a, .prose .ledger-link, .prose .ledger-link .ledger-link-arrow { transition: none; }
+}
+@media (forced-colors: active) {
+  .goal-part, .goal-fill, .spend-seg, .spend-swatch, .goal-swatch, .spend-share::after { forced-color-adjust: none; }
+  .funding-tabs a[aria-current] { outline: 2px solid CanvasText; }
+}

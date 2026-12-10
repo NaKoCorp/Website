@@ -1,0 +1,8 @@
+{#- The sponsor and transparency pages, side by side at the top of each:
+    what sponsorships pay for, and where every euro went. Set
+    `fundingTabs: true` on a page (layouts/page.njk). -#}
+{%- set l = site.labels[lang] -%}
+<nav class="funding-tabs" aria-label="{{ l.fundingTabs }}">
+  <a href="{{ l.sponsorUrl }}"{% if page.url == l.sponsorUrl %} aria-current="page"{% endif %}><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13.5S2.5 10.3 2.5 6.2A2.7 2.7 0 0 1 8 4.6a2.7 2.7 0 0 1 5.5 1.6c0 4.1-5.5 7.3-5.5 7.3z"/></svg>{{ l.navSponsor }}</a>
+  <a href="{{ l.transparencyUrl }}"{% if page.url == l.transparencyUrl %} aria-current="page"{% endif %}><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.5h9v13l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1z"/><path d="M6 5h4M6 8h4M6 11h2"/></svg>{{ l.transparency }}</a>
+</nav>

@@ -1,10 +1,25 @@
 {#- The site header, on every page: Barking lockup, section links, EN / FR,
     GitHub, theme toggle. One list of links: inline when the row has room
     (chrome.css, from 1081px), else a native popover opened by the Menu
-    button, which works without JS. The lockup and the section links go to
-    the homepage of the page's language. -#}
+    button, which works without JS. Two groups hold related pages: Barking
+    (the homepage sections and the network map) and Sponsor (sponsor page,
+    transparency, running a relay). Inline, each group is a button that opens
+    its own popover under it, with one line per page saying what is there; in
+    the Menu panel the groups are shown open, under their names. Neither needs
+    a script. The lockup and the section links go to the homepage of the
+    page's language. -#}
 {%- set l = site.labels[lang] -%}
 {%- set gh = "https://github.com/nakocorp/barking" -%}
+{%- set url = page.url | string -%}
+{%- set onNetwork = url == l.networkUrl -%}
+{%- set onFunding = url == l.sponsorUrl or url == l.transparencyUrl -%}
+{#- Run a relay: the server docs of the latest release when they exist,
+    else the deploy folder on GitHub. -#}
+{%- set relayUrl = "https://github.com/nakocorp/barking/tree/main/deploy" -%}
+{%- if docs.versions.length -%}
+  {%- for s in docs.toc[docs.versions[0].id] or [] %}{% if s.id == "server" %}{% set relayUrl = "/" + lang + "/docs/server/" %}{% endif %}{% endfor -%}
+{%- endif -%}
+{%- set chevron -%}<svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>{%- endset -%}
 <header class="site-nav">
   <div class="blog-wrap nav-inner">
     <a class="brand" href="{{ l.homeUrl }}" aria-label="Barking"{% if page.url == l.homeUrl %} aria-current="page"{% endif %}>
@@ -15,14 +30,28 @@
     <nav class="nav-links" aria-label="{{ l.navSections }}">
       <button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>{{ l.navMenu }}</span></button>
       <ul id="site-menu" class="nav-list" popover>
-        <li><a href="{{ l.homeUrl }}#how">{{ l.navHow }}</a></li>
-        <li><a href="{{ l.homeUrl }}#security">{{ l.navSecurity }}</a></li>
-        <li><a href="{{ l.networkUrl }}"{% if page.url == l.networkUrl %} aria-current="page"{% endif %}>{{ l.network }}</a></li>
+        <li class="nav-group">
+          <button type="button" class="nav-group-trigger{% if onNetwork %} is-current{% endif %}" popovertarget="nav-product" aria-controls="nav-product">{{ l.navProduct }}{{ chevron | safe }}</button>
+          <span class="nav-group-label">{{ l.navProduct }}</span>
+          <ul id="nav-product" class="nav-sub" popover>
+            <li><a href="{{ l.homeUrl }}#how"><span class="nav-item-title">{{ l.navHow }}</span><span class="nav-item-hint">{{ l.navProductHow }}</span></a></li>
+            <li><a href="{{ l.homeUrl }}#security"><span class="nav-item-title">{{ l.navSecurity }}</span><span class="nav-item-hint">{{ l.navProductSecurity }}</span></a></li>
+            <li><a href="{{ l.networkUrl }}"{% if onNetwork %} aria-current="page"{% endif %}><span class="nav-item-title">{{ l.network }}</span><span class="nav-item-hint">{{ l.navProductNetwork }}</span></a></li>
+          </ul>
+        </li>
         {%- if docs.versions.length %}
-        <li><a href="/{{ lang }}/docs/"{% if (page.url | string).indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a></li>
+        <li><a href="/{{ lang }}/docs/"{% if url.indexOf("/" + lang + "/docs/") == 0 %} aria-current="page"{% endif %}>{{ l.docs }}</a></li>
         {%- endif %}
-        <li><a href="/{{ lang }}/blog/"{% if (page.url | string).indexOf("/" + lang + "/blog/") == 0 %} aria-current="page"{% endif %}>{{ l.blog }}</a></li>
-        <li><a href="{{ l.sponsorUrl }}"{% if page.url == l.sponsorUrl %} aria-current="page"{% endif %}>{{ l.sponsor }}</a></li>
+        <li><a href="/{{ lang }}/blog/"{% if url.indexOf("/" + lang + "/blog/") == 0 %} aria-current="page"{% endif %}>{{ l.blog }}</a></li>
+        <li class="nav-group">
+          <button type="button" class="nav-group-trigger{% if onFunding %} is-current{% endif %}" popovertarget="nav-funding" aria-controls="nav-funding">{{ l.navFunding }}{{ chevron | safe }}</button>
+          <span class="nav-group-label">{{ l.navFunding }}</span>
+          <ul id="nav-funding" class="nav-sub" popover>
+            <li><a href="{{ l.sponsorUrl }}"{% if url == l.sponsorUrl %} aria-current="page"{% endif %}><span class="nav-item-title">{{ l.navSponsor }}</span><span class="nav-item-hint">{{ l.navSponsorHint }}</span></a></li>
+            <li><a href="{{ l.transparencyUrl }}"{% if url == l.transparencyUrl %} aria-current="page"{% endif %}><span class="nav-item-title">{{ l.transparency }}</span><span class="nav-item-hint">{{ l.navTransparencyHint }}</span></a></li>
+            <li><a href="{{ relayUrl }}"><span class="nav-item-title">{{ l.navRelay }}</span><span class="nav-item-hint">{{ l.navRelayHint }}</span></a></li>
+          </ul>
+        </li>
         <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
       </ul>
     </nav>
@@ -32,4 +61,7 @@
       {% include "partials/theme-toggle.njk" %}
     </div>
   </div>
+  {#- A link to a section of the current page would leave its menu open over
+      the page: close it. Everything else closes itself (light dismiss). -#}
+  <script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".site-nav [popover] a[href*='#']"); if (!a) return; [a.closest(".nav-sub"), document.getElementById("site-menu")].forEach(function (p) { try { if (p && p.matches(":popover-open")) p.hidePopover(); } catch (x) {} }); });</script>
 </header>

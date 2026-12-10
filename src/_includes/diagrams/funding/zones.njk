@@ -1,0 +1,60 @@
+{#- Sponsor page: why the core is 6 relays, 2 per zone in 3 zones. Three
+    states side by side: all up; one relay down, and its zone still answers
+    through the other; a whole zone down, and the two others carry the
+    network. The zones are named as the page names them (one in Europe, one
+    in North America, a third). The states appear in order as the figure
+    scrolls into view (blog.js); otherwise all three are drawn at once.
+    One drawing per state, so they sit in a row on a wide column and stack
+    on a narrow one instead of shrinking. ids are prefixed with the
+    diagram name. -#}
+{%- set t = {
+  en: {
+    title: "Why 2 relays per zone, in 3 zones",
+    states: ["Normal", "One relay down", "A whole zone down"],
+    alts: ["Normal: three zones, Europe, North America and a third one, 2 relays each; 6 relays answer, the network is up.", "One relay down in Europe: its zone still answers through the other one; 5 relays in 3 zones, the network is up.", "The third zone down: Europe and North America carry the network; 4 relays in 2 zones, the network is up."],
+    up: "network up",
+    counts: ["3 zones · 6 relays", "3 zones · 5 relays", "2 zones · 4 relays"],
+    eu: "Europe", third: "3rd zone", na: "N. America"
+  },
+  fr: {
+    title: "Pourquoi 2 relais par zone, dans 3 zones",
+    states: ["Normal", "Un relais tombe", "Une zone entière tombe"],
+    alts: ["Normal : trois zones, Europe, Amérique du Nord et une troisième, 2 relais chacune ; 6 relais répondent, le réseau est en service.", "Un relais tombe en Europe : sa zone répond toujours par l’autre ; 5 relais dans 3 zones, le réseau est en service.", "La troisième zone tombe : l’Europe et l’Amérique du Nord portent le réseau ; 4 relais dans 2 zones, le réseau est en service."],
+    up: "réseau en service",
+    counts: ["3 zones · 6 relais", "3 zones · 5 relais", "2 zones · 4 relais"],
+    eu: "Europe", third: "3e zone", na: "Am. du Nord"
+  }
+}[lang] -%}
+{%- macro relay(x, y, down) -%}
+<g{% if down %} class="zone-down" opacity=".45"{% endif %}>
+<rect x="{{ x }}" y="{{ y }}" width="32" height="16" rx="3" fill="var(--surface-alt)" stroke="var(--fg-soft)" stroke-width="1.2"{% if down %} stroke-dasharray="3 3"{% endif %}/>
+<circle cx="{{ x + 8 }}" cy="{{ y + 8 }}" r="2.5" fill="{{ 'var(--danger)' if down else 'var(--status-ok)' }}"/>
+<path d="M{{ x + 15 }} {{ y + 6 }}h11M{{ x + 15 }} {{ y + 10 }}h7" stroke="var(--fg-soft)" stroke-width="1.2" stroke-linecap="round"/>
+</g>
+{%- endmacro -%}
+{%- macro zone(x, y, label, down, zoneDown) -%}
+<rect x="{{ x }}" y="{{ y }}" width="92" height="50" rx="8" fill="var(--surface-card)" stroke="{{ 'var(--fg-soft)' if zoneDown else 'var(--border-strong)' }}" stroke-width="1.2"{% if zoneDown %} stroke-dasharray="4 4" opacity=".6"{% endif %}/>
+<text x="{{ x + 10 }}" y="{{ y + 16 }}" font-size="11" fill="var(--fg-muted)"{% if zoneDown %} opacity=".6"{% endif %}>{{ label }}</text>
+{{ relay(x + 10, y + 25, zoneDown) }}
+{{ relay(x + 50, y + 25, down or zoneDown) }}
+{%- endmacro -%}
+<div class="zones diagram-steps" role="group" aria-labelledby="zones-title">
+<p class="visually-hidden" id="zones-title">{{ t.title }}</p>
+{%- for state in t.states %}
+{%- set k = loop.index0 %}
+{%- set ox = 0 %}
+<svg class="zones-state step" style="--i:{{ k }}" viewBox="0 0 232 236" role="img" aria-label="{{ t.alts[k] }}" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<rect x="{{ ox + 0.5 }}" y="0.5" width="231" height="235" rx="12" fill="none" stroke="var(--border)"/>
+<text x="{{ ox + 16 }}" y="28" font-size="12" font-weight="600" fill="currentColor">{{ state }}</text>
+<path d="M{{ ox + 116 }} 75L{{ ox + 60 }} 151" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4" opacity=".5"{% endif %}/>
+<path d="M{{ ox + 60 }} 151H{{ ox + 172 }}" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4" opacity=".5"{% endif %}/>
+<path d="M{{ ox + 116 }} 75L{{ ox + 172 }} 151" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"/>
+{{ zone(ox + 70, 50, t.eu, k == 1, false) }}
+{{ zone(ox + 14, 126, t.third, false, k == 2) }}
+{{ zone(ox + 126, 126, t.na, false, false) }}
+<path d="M{{ ox + 17 }} 207l3.5 3.5 6.5-7" fill="none" stroke="var(--status-ok)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="{{ ox + 34 }}" y="211" fill="var(--status-ok)">{{ t.up }}</text>
+<text x="{{ ox + 16 }}" y="226" font-size="10" fill="var(--fg-muted)">{{ t.counts[k] }}</text>
+</svg>
+{%- endfor %}
+</div>

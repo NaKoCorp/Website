@@ -162,6 +162,110 @@
   .site-nav .nav-links { margin-inline-end: auto; }
 }
 
+/* NAV GROUPS (partials/nav.njk): Barking and Sponsor. In the Menu panel a
+   group is its name over its links, always open: the trigger button is
+   hidden and the list, a popover that is never opened there, is shown in
+   place. Inline (from 1081px), the button opens the list as a popover under
+   it, anchored by popovertarget, one line per page with what is there. */
+.site-nav .nav-group-trigger { display: none; }
+.site-nav .nav-group-label {
+  display: block;
+  padding: 12px 12px 4px;
+  font-family: var(--font-mono);
+  font-size: var(--size-caption);
+  color: var(--fg-soft);
+}
+.site-nav .nav-group:first-child .nav-group-label { padding-top: 4px; }
+.site-nav .nav-sub {
+  position: static;
+  display: grid;
+  gap: 2px;
+  inset: auto;
+  inline-size: auto;
+  block-size: auto;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  list-style: none;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.site-nav .nav-sub .nav-item-hint { display: none; }
+.site-nav .nav-group + li:not(.nav-group), .site-nav li:not(.nav-group) + .nav-group { margin-top: 4px; }
+
+@media (min-width: 1081px) {
+  .site-nav .nav-group-label { display: none; }
+  .site-nav .nav-group-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    line-height: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    transition: color .15s ease;
+  }
+  .site-nav .nav-group-trigger:hover, .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger { color: var(--fg); }
+  .site-nav .nav-group-trigger.is-current { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+  .site-nav .nav-group-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 2px; }
+  .site-nav .nav-chevron { transition: rotate .2s cubic-bezier(.2, .7, .2, 1); }
+  .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-chevron { rotate: 180deg; }
+  /* The open list, under its button. Browsers without anchor positioning
+     keep it under the header, centred (the @supports rule below). */
+  .site-nav .nav-sub {
+    position: fixed;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-inline;
+    inline-size: max-content;
+    min-inline-size: 17rem;
+    max-inline-size: 22rem;
+    block-size: auto;
+    margin: 14px 0 0 -14px;
+    padding: 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-card);
+    background: var(--surface-card);
+    box-shadow: 0 12px 32px -12px rgb(18 14 25 / .28);
+    font-size: 1rem;
+    line-height: normal;
+  }
+  .site-nav .nav-sub:not(:is(:popover-open, .\:popover-open)) { display: none; }
+  .site-nav .nav-sub .nav-item-hint { display: block; }
+  .site-nav .nav-sub a {
+    display: grid;
+    gap: 2px;
+    min-block-size: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-btn);
+    white-space: normal;
+  }
+  .site-nav .nav-sub a:hover, .site-nav .nav-sub a:focus-visible { background: var(--surface-alt); }
+  .site-nav .nav-sub a[aria-current] { text-decoration: none; background: var(--surface-alt); }
+  .site-nav .nav-sub a[aria-current] .nav-item-title { color: var(--accent); }
+  .site-nav .nav-item-title { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--fg); }
+  .site-nav .nav-item-hint { font-family: var(--font-sans); font-size: 0.8125rem; line-height: 1.35; color: var(--fg-muted); }
+  @supports not (position-area: block-end) {
+    .site-nav .nav-sub { top: 64px; left: 50%; translate: -50% 0; margin: 0; }
+  }
+}
+/* The open list fades and drops 4px from its button; it closes at once. */
+@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+  .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
+    transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
+  }
+  @starting-style {
+    .site-nav .nav-sub:is(:popover-open, .\:popover-open) { opacity: 0; transform: translateY(-4px); }
+  }
+}
+@media (forced-colors: active) {
+  .site-nav .nav-sub { border-color: CanvasText; }
+}
+
 /* LOGO TILE: the NakoCorp mark, white, on the brand gradient (a brand-fixed
    part, so it reads the raw palette). */
 .logo-tile {
