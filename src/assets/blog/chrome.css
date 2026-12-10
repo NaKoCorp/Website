@@ -192,7 +192,11 @@
   color: inherit;
 }
 .site-nav .nav-sub .nav-item-hint { display: none; }
-.site-nav .nav-group + li:not(.nav-group), .site-nav li:not(.nav-group) + .nav-group { margin-top: 4px; }
+/* Only in the Menu panel: inline, a margin would lift the first group
+   above the other links. */
+@media (max-width: 1080px) {
+  .site-nav .nav-group + li:not(.nav-group), .site-nav li:not(.nav-group) + .nav-group { margin-top: 4px; }
+}
 
 @media (min-width: 1081px) {
   .site-nav .nav-group-label { display: none; }
