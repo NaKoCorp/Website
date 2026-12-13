@@ -1,0 +1,63 @@
+---
+title: Moderation
+description: Who is excluded from Barking, who decides and on what proof, the figures of the moderation bulletin, how to check it and how to contest.
+lang: en
+altUrl: /fr/moderation/
+eyebrow: moderation
+layout: layouts/page.njk
+permalink: /en/moderation/
+updated: 2026-12-13
+---
+{%- set s = moderation.stats -%}
+<p>Barking has no account and no central server, and NakoCorp cannot read a single message. What NakoCorp can do is exclude an identity from the official app, after a report it can verify. This page says how that works, what it has led to so far, and how to check it.</p>
+
+<h2>What an exclusion is</h2>
+<p>Anyone can report a contact from the Barking app. The report is a sealed file that only NakoCorp can open, attached to an e-mail the person sends themselves. It carries the contact's code and the messages the person chose to share, and nothing else.</p>
+<p>Every Barking message carries a <em>frank</em>: a commitment to its content, signed by the sender's device and kept by the recipient. With it, NakoCorp checks that the reported messages really came from that contact, unaltered, at the date they show. A report whose messages do not verify leads to nothing.</p>
+<p>NakoCorp decides alone, on that proof. An exclusion stops the official app from sending anything from that identity and from receiving anything from it. It is published in the moderation bulletin below, without the reason and without any name.</p>
+
+<h2>The figures</h2>
+<dl class="ledger-summary">
+  <div><dt>Exclusions in force</dt><dd>{{ s.excluded }}</dd></div>
+  <div><dt>Exclusions lifted</dt><dd>{{ s.lifted }}</dd></div>
+  <div><dt>Reports received</dt><dd>{{ s.reports }}</dd></div>
+</dl>
+<table>
+  <caption>Reports received, by reason</caption>
+  <thead><tr><th scope="col">Reason</th><th scope="col">Reports</th></tr></thead>
+  <tbody>
+    <tr><td>Illegal content</td><td>{{ s.by_category.illegal }}</td></tr>
+    <tr><td>Harassment or threats</td><td>{{ s.by_category.harassment }}</td></tr>
+    <tr><td>Intimate images shared without consent</td><td>{{ s.by_category.intimate_images }}</td></tr>
+    <tr><td>Spam</td><td>{{ s.by_category.spam }}</td></tr>
+    <tr><td>Something else</td><td>{{ s.by_category.other }}</td></tr>
+  </tbody>
+</table>
+<p>For child sexual abuse material or someone in danger, call 112 (17 for the police in France) and report the content on <a href="https://www.internet-signalement.gouv.fr/">PHAROS</a> first.</p>
+
+<h2>How to check</h2>
+<ul>
+  <li>The bulletin itself: {% if moderation.bulletin %}<a href="/moderation/bulletin.json">/moderation/bulletin.json</a>{% else %}<code>/moderation/bulletin.json</code>{% endif %}. It lists each excluded identity as a hash and the day of the decision, and the figures above. It is signed again at every deployment of this site and is valid for 72 hours.</li>
+  <li>Every exclusion and every lifting is a change to <a href="https://github.com/NaKoCorp/Website/commits/main/moderation/exclusions.json">moderation/exclusions.json</a>, in the public history of this site.</li>
+  <li>The keys that sign it are built into the Barking app and relays. Check a bulletin with the Barking command line: <code>barking bulletin verify https://www.nakocorp.com/moderation/bulletin.json</code>.</li>
+</ul>
+<table>
+  <caption>Signing keys</caption>
+  <thead><tr><th scope="col">Key</th><th scope="col">Key id</th><th scope="col">Public key (Ed25519)</th></tr></thead>
+  <tbody>
+    {%- for k in moderation.keys %}
+    <tr><td>{{ "Bulletin key" if k.role == "bulletin" else "Reserve key, kept offline" }}</td><td><code>{{ k.keyid }}</code></td><td><code>{{ k.public }}</code></td></tr>
+    {%- endfor %}
+  </tbody>
+</table>
+
+<h2>How to contest</h2>
+<p>An excluded identity sees it in the app, with a <strong>Contest</strong> button. It opens an e-mail to <a href="mailto:support@nakocorp.com">support@nakocorp.com</a> with a statement signed by one of the identity's devices: it proves that you control the identity, without telling NakoCorp anything else. NakoCorp answers within 7 days. A lifted exclusion leaves the bulletin at the next deployment.</p>
+
+<h2>Limits</h2>
+<ul>
+  <li>The exclusion is applied by the official Barking app. Relays pass the bulletin on but do not enforce it yet, and a modified app can ignore it.</li>
+  <li>An excluded person can create a new identity. Each one costs about a minute of computation on a phone: that slows down mass creation, it does not stop one person.</li>
+  <li>The bulletin key is online: this site's deployment signs with it. Whoever took over that deployment could exclude anyone until the key is retired. A second key, kept offline, can retire it.</li>
+  <li>The bulletin is public: whoever already knows an identity's code can tell whether it is excluded.</li>
+</ul>
