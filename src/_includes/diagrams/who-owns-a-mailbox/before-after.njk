@@ -1,0 +1,87 @@
+{#- Article 14: the intro mailbox before and after v0.2.0, from PR
+    NaKoCorp/Barking#59 and crates/barking-node/src/wake/mod.rs. Two
+    panels, same rows. Before: the card gives the mailbox f(dh, day); a
+    third party fills the 4 slots of a node; the owner gets MailboxFull.
+    After: the mailbox is f(sig, dh, day); the owner gets MailboxFull,
+    sends SubscribeOwned with a signature and takes the oldest unproved
+    slot. Not a message route: no transport colours. The refusal is in the
+    warning colour, not the threat red. Each panel plays in three steps
+    (--i). ids are prefixed with the diagram name. No blank line
+    (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "The intro mailbox before and after v0.2.0",
+    desc: "Two panels. Before v0.2.0: the contact card holds the device keys sig and dh; the intro mailbox is computed from dh and the day; a third party fills the 4 slots the node keeps for that mailbox; the owner then gets MailboxFull and no wake-up for first contacts. From v0.2.0: the mailbox is computed from sig, dh and the day; the owner gets MailboxFull, sends SubscribeOwned with a signature, and takes the slot of the oldest unproved subscription.",
+    before: "Before: v0.1.0", after: "From v0.2.0",
+    card: "contact card: sig, dh",
+    fBefore: "intro mailbox = f(dh, day)", fAfter: "intro mailbox = f(sig, dh, day)",
+    slots: "4 slots on one node",
+    third: "3rd party", owner: "owner",
+    full: "MailboxFull", owned: "SubscribeOwned",
+    lost: "no wake-up for first contacts",
+    won: "signed: takes the oldest unproved slot"
+  },
+  fr: {
+    title: "La boîte d’introduction avant et après v0.2.0",
+    desc: "Deux panneaux. Avant v0.2.0 : la carte de contact contient les clés sig et dh de l’appareil ; la boîte d’introduction se calcule depuis dh et le jour ; un tiers occupe les 4 places que le nœud garde pour cette boîte ; le propriétaire reçoit alors MailboxFull et plus de réveil pour les premiers contacts. Depuis v0.2.0 : la boîte se calcule depuis sig, dh et le jour ; le propriétaire reçoit MailboxFull, envoie SubscribeOwned avec une signature, et prend la place de l’abonnement non prouvé le plus ancien.",
+    before: "Avant : v0.1.0", after: "Depuis v0.2.0",
+    card: "carte de contact : sig, dh",
+    fBefore: "boîte = f(dh, jour)", fAfter: "boîte = f(sig, dh, jour)",
+    slots: "4 places sur un nœud",
+    third: "tiers", owner: "vous",
+    full: "MailboxFull", owned: "SubscribeOwned",
+    lost: "plus de réveil pour les premiers contacts",
+    won: "signé : prend la plus ancienne non prouvée"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 312" role="img" aria-labelledby="before-after-title before-after-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="before-after-title">{{ t.title }}</title>
+<desc id="before-after-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="before-after-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<path d="M360 12V300" stroke="var(--border)" stroke-width="1"/>
+{%- for p in [{ x: 16, i: 0, after: false }, { x: 376, i: 3, after: true }] %}
+<g class="step" style="--i:{{ p.i }}">
+<text x="{{ p.x }}" y="20" font-size="12" fill="currentColor">{{ t.after if p.after else t.before }}</text>
+<rect x="{{ p.x }}" y="32" width="328" height="36" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="{{ p.x + 14 }}" y="54" fill="var(--fg-muted)">{{ t.card }}</text>
+<path d="M{{ p.x + 164 }} 70V86" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
+{%- if p.after %}
+<rect x="{{ p.x }}" y="90" width="328" height="36" rx="8" fill="color-mix(in srgb, var(--accent) 12%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="{{ p.x + 14 }}" y="112" font-size="12" fill="currentColor">{{ t.fAfter }}</text>
+{%- else %}
+<rect x="{{ p.x }}" y="90" width="328" height="36" rx="8" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="{{ p.x + 14 }}" y="112" font-size="12" fill="currentColor">{{ t.fBefore }}</text>
+{%- endif %}
+<path d="M{{ p.x + 164 }} 128V144" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
+</g>
+<g class="step" style="--i:{{ p.i + 1 }}">
+<rect x="{{ p.x }}" y="148" width="328" height="84" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="{{ p.x + 14 }}" y="168" fill="var(--fg-soft)">{{ t.slots }}</text>
+{%- for k in range(0, 4) %}
+{%- set sx = p.x + 14 + k * 78 %}
+{%- if p.after and k == 0 %}
+<rect x="{{ sx }}" y="180" width="68" height="36" rx="6" fill="color-mix(in srgb, var(--accent) 18%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<path d="M{{ sx + 10 }} 198l3 3 6-7" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="{{ sx + 24 }}" y="202" fill="currentColor">{{ t.owner }}</text>
+{%- else %}
+<rect x="{{ sx }}" y="180" width="68" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--fg-soft)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="{{ sx + 34 }}" y="202" text-anchor="middle" fill="var(--fg-soft)">{{ t.third }}</text>
+{%- endif %}
+{%- endfor %}
+</g>
+<g class="step" style="--i:{{ p.i + 2 }}">
+<text x="{{ p.x }}" y="262" fill="currentColor">{{ t.owner }}</text>
+<path d="M{{ p.x + 56 }} 258H{{ p.x + 80 }}" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
+<text x="{{ p.x + 86 }}" y="262" fill="var(--warn-fg)">{{ t.full }}</text>
+{%- if p.after %}
+<path d="M{{ p.x + 170 }} 258H{{ p.x + 194 }}" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
+<text x="{{ p.x + 200 }}" y="262" fill="var(--accent)">{{ t.owned }}</text>
+<text x="{{ p.x }}" y="286" fill="var(--status-ok)">{{ t.won }}</text>
+{%- else %}
+<text x="{{ p.x }}" y="286" fill="var(--fg-muted)">{{ t.lost }}</text>
+{%- endif %}
+</g>
+{%- endfor %}
+</svg>

@@ -1,0 +1,84 @@
+{#- Article 14: what a node learns from an ownership proof. v0.2.0
+    (crates/barking-proto/src/push.rs, OwnerProof { sig, dh, day,
+    signature }): the device's long-term keys, so the node can compute the
+    intro mailbox of every day. v0.12.0 (OwnerProof { day, blinded, sig },
+    key blinded for the day, Tor v3 style): one day's blinded key, so only
+    that day's mailbox. Left the proof's fields, right the days the node
+    can compute. The long-term keys and the days they open are in the
+    warning colour; the blinded key in the accent. Four steps (--i). ids
+    are prefixed with the diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "What a node learns from an ownership proof",
+    desc: "Two rows. The v0.2.0 proof carries the signing key sig, the key-agreement key dh, the day and a signature: the device's long-term keys, from which the node can compute the intro mailbox of every day. The v0.12.0 proof carries the day, the key blinded for that day and a signature: the node can check that one day's mailbox and cannot compute any other.",
+    old: "v0.2.0 proof", new: "v0.12.0 proof",
+    sig: "sig key", dh: "dh key", day: "day", signature: "signature", blinded: "blinded key A_d",
+    oldSub: "the device’s long-term keys", newSub: "one day’s blinded key",
+    can: "the node can compute",
+    oldDays: "every day’s intro mailbox", newDays: "that day’s mailbox only",
+    days: ["d", "+1", "+2", "+3", "+4", "+5", "+6"]
+  },
+  fr: {
+    title: "Ce qu’un nœud apprend d’une preuve de propriété",
+    desc: "Deux lignes. La preuve de v0.2.0 contient la clé de signature sig, la clé d’échange dh, le jour et une signature : les clés long terme de l’appareil, d’où le nœud peut calculer la boîte d’introduction de chaque jour. La preuve de v0.12.0 contient le jour, la clé aveuglée pour ce jour et une signature : le nœud peut vérifier la boîte de ce jour-là et ne peut en calculer aucune autre.",
+    old: "preuve v0.2.0", new: "preuve v0.12.0",
+    sig: "clé sig", dh: "clé dh", day: "jour", signature: "signature", blinded: "clé aveuglée A_d",
+    oldSub: "les clés long terme de l’appareil", newSub: "la clé aveuglée d’un seul jour",
+    can: "le nœud peut calculer",
+    oldDays: "la boîte de chaque jour", newDays: "la boîte de ce jour seulement",
+    days: ["j", "+1", "+2", "+3", "+4", "+5", "+6"]
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 236" role="img" aria-labelledby="what-the-node-sees-title what-the-node-sees-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="what-the-node-sees-title">{{ t.title }}</title>
+<desc id="what-the-node-sees-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="what-the-node-sees-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g class="step" style="--i:0">
+<text x="16" y="24" font-size="12" fill="currentColor">{{ t.old }}</text>
+<rect x="16" y="36" width="64" height="32" rx="6" fill="color-mix(in srgb, var(--warn-fg) 10%, var(--surface-card))" stroke="var(--warn-fg)" stroke-width="1.5"/>
+<text x="48" y="56" text-anchor="middle" fill="currentColor">{{ t.sig }}</text>
+<rect x="88" y="36" width="64" height="32" rx="6" fill="color-mix(in srgb, var(--warn-fg) 10%, var(--surface-card))" stroke="var(--warn-fg)" stroke-width="1.5"/>
+<text x="120" y="56" text-anchor="middle" fill="currentColor">{{ t.dh }}</text>
+<rect x="160" y="36" width="48" height="32" rx="6" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="184" y="56" text-anchor="middle" fill="var(--fg-muted)">{{ t.day }}</text>
+<rect x="216" y="36" width="80" height="32" rx="6" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="256" y="56" text-anchor="middle" fill="var(--fg-muted)">{{ t.signature }}</text>
+<text x="16" y="92" fill="var(--warn-fg)">{{ t.oldSub }}</text>
+</g>
+<g class="step" style="--i:1">
+<path d="M312 52H352" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#what-the-node-sees-head)"/>
+<text x="368" y="24" fill="var(--fg-soft)">{{ t.can }}</text>
+{%- for d in t.days %}
+<rect x="{{ 368 + loop.index0 * 48 }}" y="36" width="40" height="32" rx="6" fill="color-mix(in srgb, var(--warn-fg) 14%, var(--surface-card))" stroke="var(--warn-fg)" stroke-width="1.2"/>
+<text x="{{ 388 + loop.index0 * 48 }}" y="56" text-anchor="middle" fill="currentColor">{{ d }}</text>
+{%- endfor %}
+<text x="368" y="92" fill="var(--warn-fg)">{{ t.oldDays }}</text>
+</g>
+<path d="M16 116H704" stroke="var(--border)" stroke-width="1"/>
+<g class="step" style="--i:2">
+<text x="16" y="148" font-size="12" fill="currentColor">{{ t.new }}</text>
+<rect x="16" y="160" width="48" height="32" rx="6" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="40" y="180" text-anchor="middle" fill="var(--fg-muted)">{{ t.day }}</text>
+<rect x="72" y="160" width="128" height="32" rx="6" fill="color-mix(in srgb, var(--accent) 12%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="136" y="180" text-anchor="middle" fill="currentColor">{{ t.blinded }}</text>
+<rect x="208" y="160" width="80" height="32" rx="6" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="248" y="180" text-anchor="middle" fill="var(--fg-muted)">{{ t.signature }}</text>
+<text x="16" y="216" fill="var(--accent)">{{ t.newSub }}</text>
+</g>
+<g class="step" style="--i:3">
+<path d="M312 176H352" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#what-the-node-sees-head)"/>
+<text x="368" y="148" fill="var(--fg-soft)">{{ t.can }}</text>
+{%- for d in t.days %}
+{%- if loop.first %}
+<rect x="368" y="160" width="40" height="32" rx="6" fill="color-mix(in srgb, var(--status-ok) 14%, var(--surface-card))" stroke="var(--status-ok)" stroke-width="1.5"/>
+<text x="388" y="180" text-anchor="middle" fill="currentColor">{{ d }}</text>
+{%- else %}
+<rect x="{{ 368 + loop.index0 * 48 }}" y="160" width="40" height="32" rx="6" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="{{ 388 + loop.index0 * 48 }}" y="180" text-anchor="middle" fill="var(--fg-soft)">?</text>
+{%- endif %}
+{%- endfor %}
+<text x="368" y="216" fill="var(--status-ok)">{{ t.newDays }}</text>
+</g>
+</svg>
