@@ -39,6 +39,8 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 
 **La liste de modération.** L’app demande aux nœuds la liste signée des identités exclues par NakoCorp, environ une fois par heure. Cette demande ne dit rien de vous : toutes les apps la font. Voir la [page Modération](/fr/moderation/).
 
+**Les demandes d’admission.** Une fois par jour, l’app demande au guichet d’admission de NakoCorp un lot de 128 jetons, en passant par un nœud qu’elle utilise déjà, et chaque message qu’elle envoie en porte un. La demande est signée par votre appareil, si bien que le guichet sait quelle identité demande, et scellée pour le guichet, si bien que le nœud qui la transmet ne peut pas la lire. Les jetons sont signés à l’aveugle : le guichet ne peut pas les reconnaître ensuite, et un nœud qui reçoit un message apprend seulement qu’il vient d’une identité que NakoCorp n’a pas exclue. Voir la [page Modération](/fr/moderation/).
+
 **Les accusés de réception.** Quand un message arrive, l’app du destinataire publie un accusé qui prouve la remise sans révéler qui l’a reçu. Votre contact voit alors « Reçu ». Il n’y a ni accusé de lecture ni indicateur de saisie.
 
 **Les jetons de notification.** Si les notifications instantanées sont activées, votre iPhone scelle son jeton de notification Apple pour que seul le relais de notifications puisse l’ouvrir, et confie ce jeton scellé à un nœud. Vous pouvez désactiver les notifications instantanées dans Réglages › Notifications. Les messages arrivent alors à l’ouverture de l’app ou lors d’une actualisation d’iOS.
@@ -52,6 +54,8 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 **Apple** achemine la notification. Apple voit qu’un iPhone reçoit une notification Barking, jamais son contenu : la notification indique seulement « Nouveau message ». L’app déchiffre ensuite le message sur l’iPhone pour afficher le nom de l’expéditeur ou le texte, selon votre réglage d’aperçu. Avec le verrouillage de l’app, les notifications indiquent toujours « Nouveau message ».
 
 **La personne à qui vous écrivez** peut prouver que vous avez écrit un message : chaque message porte la signature de l’appareil qui l’a envoyé, vérifiée à l’arrivée. Barking permettait autrefois à chacun de nier un message après coup ; ce n’est plus le cas, pour qu’un signalement puisse être vérifié.
+
+**Le guichet d’admission**, exploité par NakoCorp, voit chaque jour quelles identités et quels appareils demandent des jetons, et combien de lots de 128 ils prennent. Il ne voit ni adresse IP, ni contact, ni boîte aux lettres, ni l’usage des jetons. Il n’en écrit rien : il garde ses compteurs en mémoire pour la journée seulement et ne journalise que des totaux.
 
 **GitHub Pages**, qui héberge nakocorp.com, voit l’adresse de chaque nœud qui relève la liste de modération.
 
@@ -79,7 +83,7 @@ Vous pouvez désactiver les médias à tout moment dans Réglages › Médias. L
 
 ## Ce que NakoCorp collecte
 
-Rien sur votre usage de Barking, sauf si vous signalez quelqu’un. NakoCorp n’a ni base de comptes, ni copie de vos contacts ou de vos messages, ni statistiques d’usage. L’étiquette de confidentialité de l’App Store indique deux éléments, qui ne sont ni liés à votre identité ni utilisés pour vous suivre : un identifiant de l’appareil, c’est-à-dire le jeton de notification scellé décrit plus haut, et l’historique des recherches, c’est-à-dire ce que vous tapez dans la recherche de médias, transmis à Klipy seulement si vous avez activé les médias.
+Rien sur votre usage de Barking, sauf si vous signalez quelqu’un. Le guichet d’admission voit chaque jour quelles identités demandent des jetons, comme décrit plus haut, et l’oublie avec la journée. NakoCorp n’a ni base de comptes, ni copie de vos contacts ou de vos messages, ni statistiques d’usage. L’étiquette de confidentialité de l’App Store indique deux éléments, qui ne sont ni liés à votre identité ni utilisés pour vous suivre : un identifiant de l’appareil, c’est-à-dire le jeton de notification scellé décrit plus haut, et l’historique des recherches, c’est-à-dire ce que vous tapez dans la recherche de médias, transmis à Klipy seulement si vous avez activé les médias.
 
 **Un signalement.** Quand vous signalez un contact et envoyez l’e-mail, NakoCorp reçoit votre code, la carte du contact (son nom et les clés publiques de ses appareils), le motif, et le texte des messages que vous avez choisis, avec leurs dates. Jamais une photo, une vidéo ni un fichier. Nous ne l’utilisons que pour traiter le signalement. S’il conduit à une exclusion, nous le gardons tant qu’elle dure et peut être contestée ; sinon nous le supprimons une fois le signalement traité. La personne signalée n’apprend jamais qui l’a signalée.
 
