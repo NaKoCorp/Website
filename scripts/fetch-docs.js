@@ -1,10 +1,14 @@
 // Fetches the documentation of each Barking release into the cache the build
 // reads (src/_data/docs.js): <dir>/<X.Y>/docs/ next to <dir>/<X.Y>/release.json.
 //
-//   node scripts/fetch-docs.js
+//   node scripts/fetch-docs.js            fetch into the cache
+//   node scripts/fetch-docs.js --plan     print the releases it would fetch
+//                                         (one "<X.Y>=<X.Y.Z>" per line), nothing else
 //
-// barking-docs.json sets the repo, the oldest minor (floor) and the newest
-// release (latest, bumped by Renovate). Environment:
+// barking-docs.json sets the repo and the oldest minor (floor). With no
+// "latest" the site follows Barking: each new vX.Y.Z tag is documented at the
+// next build (the Pages workflow runs hourly). A "latest" pins the newest
+// release instead, which must then be tagged. Environment:
 //   BARKING_DOCS_DIR    cache directory (default .docs-cache)
 //   BARKING_DOCS_LOCAL  path to a Barking checkout: use its docs/ as the latest
 //                       release instead of downloading anything
@@ -21,6 +25,7 @@ import { assertLatestReleased, pickReleases } from "../lib/docs-versions.js";
 
 const dir = process.env.BARKING_DOCS_DIR || ".docs-cache";
 const local = process.env.BARKING_DOCS_LOCAL;
+const planOnly = process.argv.includes("--plan");
 const config = JSON.parse(readFileSync(process.env.BARKING_DOCS_CONFIG || "barking-docs.json", "utf8"));
 
 const fail = (message) => {
@@ -74,7 +79,15 @@ function download(release) {
 
 try {
   if (local) {
-    const release = config.latest;
+    // Pinned, or the checkout's own version (release-please keeps it).
+    let release = config.latest;
+    if (release == null) {
+      try {
+        release = JSON.parse(readFileSync(join(local, ".release-please-manifest.json"), "utf8"))["."];
+      } catch {
+        fail(`no "latest" in the config and no version in ${local}/.release-please-manifest.json`);
+      }
+    }
     const id = release.split(".").slice(0, 2).join(".");
     if (!existsSync(join(local, "docs"))) fail(`${local}/docs does not exist`);
     install(id, release, (tmp) => cpSync(join(local, "docs"), join(tmp, "docs"), { recursive: true }));
@@ -85,11 +98,15 @@ try {
       .split("\n")
       .map((line) => line.split("\t")[1])
       .filter(Boolean);
-    // The pinned release must exist: without it the site would publish less
+    // A pinned release must exist: without it the site would publish less
     // documentation than barking-docs.json promises (or none at all).
-    assertLatestReleased(refs, config.latest);
+    if (config.latest != null) assertLatestReleased(refs, config.latest);
     const releases = pickReleases(refs, config.floor, config.latest);
-    if (releases.length === 0) fail(`no release of ${config.repo} between ${config.floor} and ${config.latest}`);
+    if (releases.length === 0) fail(`no release of ${config.repo} from ${config.floor} up to ${config.latest ?? "the newest"}`);
+    if (planOnly) {
+      for (const { id, release } of releases) console.log(`${id}=${release}`);
+      process.exit(0);
+    }
     prune(releases.map((r) => r.id));
     for (const { id, release } of releases) {
       if (cachedRelease(id) === release) {
