@@ -1,0 +1,63 @@
+---
+title: Modération
+description: Qui est exclu de Barking, qui le décide et sur quelle preuve, les chiffres du bulletin de modération, comment le vérifier et comment contester.
+lang: fr
+altUrl: /en/moderation/
+eyebrow: modération
+layout: layouts/page.njk
+permalink: /fr/moderation/
+updated: 2026-12-13
+---
+{%- set s = moderation.stats -%}
+<p>Barking n’a ni compte ni serveur central, et NakoCorp ne peut lire aucun message. Ce que NakoCorp peut faire, c’est exclure une identité de l’app officielle, après un signalement qu’elle peut vérifier. Cette page explique comment, ce que cela a donné jusqu’ici, et comment le vérifier.</p>
+
+<h2>Ce qu’est une exclusion</h2>
+<p>Tout le monde peut signaler un contact depuis l’app Barking. Le signalement est un fichier scellé que seul NakoCorp peut ouvrir, joint à un e-mail que la personne envoie elle-même. Il contient le code du contact et les messages que la personne a choisi de partager, rien d’autre.</p>
+<p>Chaque message Barking porte un <em>cachet</em>&#xA0;: un engagement sur son contenu, signé par l’appareil de l’expéditeur et gardé par le destinataire. Grâce à lui, NakoCorp vérifie que les messages signalés viennent bien de ce contact, sans modification, à la date affichée. Un signalement dont les messages ne se vérifient pas n’aboutit à rien.</p>
+<p>NakoCorp décide seul, sur cette preuve. Une exclusion empêche l’app officielle d’envoyer quoi que ce soit depuis cette identité et d’en recevoir quoi que ce soit. Elle est publiée dans le bulletin de modération ci-dessous, sans motif et sans aucun nom.</p>
+
+<h2>Les chiffres</h2>
+<dl class="ledger-summary">
+  <div><dt>Exclusions en vigueur</dt><dd>{{ s.excluded }}</dd></div>
+  <div><dt>Exclusions levées</dt><dd>{{ s.lifted }}</dd></div>
+  <div><dt>Signalements reçus</dt><dd>{{ s.reports }}</dd></div>
+</dl>
+<table>
+  <caption>Signalements reçus, par motif</caption>
+  <thead><tr><th scope="col">Motif</th><th scope="col">Signalements</th></tr></thead>
+  <tbody>
+    <tr><td>Contenu illégal</td><td>{{ s.by_category.illegal }}</td></tr>
+    <tr><td>Harcèlement ou menaces</td><td>{{ s.by_category.harassment }}</td></tr>
+    <tr><td>Images intimes partagées sans consentement</td><td>{{ s.by_category.intimate_images }}</td></tr>
+    <tr><td>Spam</td><td>{{ s.by_category.spam }}</td></tr>
+    <tr><td>Autre chose</td><td>{{ s.by_category.other }}</td></tr>
+  </tbody>
+</table>
+<p>Pour des contenus pédocriminels ou une personne en danger, appelez d’abord le 112 (le 17 pour la police en France) et signalez le contenu sur <a href="https://www.internet-signalement.gouv.fr/">PHAROS</a>.</p>
+
+<h2>Comment vérifier</h2>
+<ul>
+  <li>Le bulletin lui-même&#xA0;: {% if moderation.bulletin %}<a href="/moderation/bulletin.json">/moderation/bulletin.json</a>{% else %}<code>/moderation/bulletin.json</code>{% endif %}. Il liste chaque identité exclue sous forme d’un haché et le jour de la décision, ainsi que les chiffres ci-dessus. Il est signé à nouveau à chaque déploiement de ce site et vaut 72&#xA0;heures.</li>
+  <li>Chaque exclusion et chaque levée est une modification de <a href="https://github.com/NaKoCorp/Website/commits/main/moderation/exclusions.json">moderation/exclusions.json</a>, dans l’historique public de ce site.</li>
+  <li>Les clés qui le signent sont intégrées à l’app et aux relais Barking. Vérifiez un bulletin avec la ligne de commande Barking&#xA0;: <code>barking bulletin verify https://www.nakocorp.com/moderation/bulletin.json</code>.</li>
+</ul>
+<table>
+  <caption>Clés de signature</caption>
+  <thead><tr><th scope="col">Clé</th><th scope="col">Identifiant</th><th scope="col">Clé publique (Ed25519)</th></tr></thead>
+  <tbody>
+    {%- for k in moderation.keys %}
+    <tr><td>{{ "Clé de bulletin" if k.role == "bulletin" else "Clé de réserve, gardée hors ligne" }}</td><td><code>{{ k.keyid }}</code></td><td><code>{{ k.public }}</code></td></tr>
+    {%- endfor %}
+  </tbody>
+</table>
+
+<h2>Comment contester</h2>
+<p>Une identité exclue le voit dans l’app, avec un bouton <strong>Contester</strong>. Il ouvre un e-mail à <a href="mailto:support@nakocorp.com">support@nakocorp.com</a> avec une déclaration signée par l’un des appareils de l’identité&#xA0;: elle prouve que vous contrôlez l’identité, sans rien dire d’autre à NakoCorp. NakoCorp répond sous 7&#xA0;jours. Une exclusion levée quitte le bulletin au déploiement suivant.</p>
+
+<h2>Limites</h2>
+<ul>
+  <li>L’exclusion est appliquée par l’app Barking officielle. Les relais transmettent le bulletin mais ne l’appliquent pas encore, et une app modifiée peut l’ignorer.</li>
+  <li>Une personne exclue peut créer une nouvelle identité. Chacune coûte environ une minute de calcul sur un téléphone&#xA0;: cela freine la création en masse, cela n’arrête pas une personne seule.</li>
+  <li>La clé de bulletin est en ligne&#xA0;: le déploiement de ce site signe avec elle. Qui prendrait la main sur ce déploiement pourrait exclure n’importe qui jusqu’au retrait de la clé. Une seconde clé, gardée hors ligne, permet de la retirer.</li>
+  <li>Le bulletin est public&#xA0;: qui connaît déjà le code d’une identité peut savoir si elle est exclue.</li>
+</ul>
