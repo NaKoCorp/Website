@@ -161,3 +161,34 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Pages has served files of a whole artifact empty (200, 0 bytes):
+      # chrome.css once, a hundred pages another time. Every file the site
+      # serves is checked against the build (scripts/verify-deploy.js); if some
+      # differ, the same artifact is deployed once more and checked again, and
+      # the run fails if that did not fix it.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/pages
+      - name: Unpack the deployed build
+        run: mkdir -p "$RUNNER_TEMP/site" && tar -xf "$RUNNER_TEMP/pages/artifact.tar" -C "$RUNNER_TEMP/site"
+      - id: verify
+        name: Check the live site against the build
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: node scripts/verify-deploy.js "$RUNNER_TEMP/site" "$SITE_URL"
+      - if: steps.verify.outcome == 'failure'
+        id: redeploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.verify.outcome == 'failure'
+        name: Check the live site again
+        env:
+          SITE_URL: ${{ steps.redeploy.outputs.page_url }}
+        run: node scripts/verify-deploy.js "$RUNNER_TEMP/site" "$SITE_URL"
