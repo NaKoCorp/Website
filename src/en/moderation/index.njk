@@ -54,9 +54,22 @@ updated: 2026-12-13
 <h2>How to contest</h2>
 <p>An excluded identity sees it in the app, with a <strong>Contest</strong> button. It opens an e-mail to <a href="mailto:support@nakocorp.com">support@nakocorp.com</a> with a statement signed by one of the identity's devices: it proves that you control the identity, without telling NakoCorp anything else. NakoCorp answers within 7 days. A lifted exclusion leaves the bulletin at the next deployment.</p>
 
+{%- set a = moderation.admission %}
+<h2>Admission to the relays</h2>
+<p>From Barking protocol 9, the relays enforce exclusions too. Each day the app asks NakoCorp’s admission gate for a batch of 128 tokens, through a relay it already uses, and each message it sends carries one of them. While the bulletin is closed, a relay refuses a message without a valid token: a modified app gets nothing through either. Receipts need no token.</p>
+<p>The gate signs the tokens blind, without seeing them, so it cannot recognise them later. What each party learns:</p>
+<ul>
+  <li><strong>The gate</strong> sees which identity and which device ask for tokens, on which day, and how many batches: activity in steps of 128 messages. It sees no IP address, no contact, no mailbox, and not what the tokens are used for. It logs totals only.</li>
+  <li><strong>The relay that passes the request on</strong> sees that an address asks for tokens, not for which identity: the request is sealed for the gate.</li>
+  <li><strong>A relay that receives a message</strong> learns that it comes from an identity admitted that day, and nothing that links two messages.</li>
+</ul>
+<p>{% if not a %}No gate is published yet: the relays accept every message.{% elif a.open %}The bulletin currently says <em>open</em>: the relays accept messages without a token while the gate is being tried out. Only NakoCorp can sign this switch, in <a href="https://github.com/NaKoCorp/Website/commits/main/moderation/exclusions.json">moderation/exclusions.json</a>.{% else %}The bulletin is closed: the relays refuse messages without a token.{% endif %}</p>
+
 <h2>Limits</h2>
 <ul>
-  <li>The exclusion is applied by the official Barking app. Relays pass the bulletin on but do not enforce it yet, and a modified app can ignore it.</li>
+  <li>The official Barking app applies the exclusion. The relays enforce it only while the bulletin is closed: tokens obtained before an exclusion still work for a day or two, and relays may copy the messages they carried for up to 8 days.</li>
+  <li>The gate is a single service. If it fails, NakoCorp signs the <em>open</em> switch; without it, the relays open again by themselves once its keys run out, within 14 days.</li>
+  <li>If NakoCorp ran both the gate and the relay an app asks through, it could link an identity to an IP address. The app picks that relay at random among those it uses, never a gate, and shifts the request by a random delay.</li>
   <li>An excluded person can create a new identity. Each one costs about a minute of computation on a phone: that slows down mass creation, it does not stop one person.</li>
   <li>The bulletin key is online: this site's deployment signs with it. Whoever took over that deployment could exclude anyone until the key is retired. A second key, kept offline, can retire it.</li>
   <li>The bulletin is public: whoever already knows an identity's code can tell whether it is excluded.</li>
