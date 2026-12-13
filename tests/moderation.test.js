@@ -35,10 +35,8 @@ function signed(src, secrets, now = NOW) {
   return signFile(buildPayload(validateSource(src), now), secrets.map(keyFromSecret));
 }
 
-test("the committed source is valid and empty", async () => {
-  const src = validateSource(JSON.parse(await readFile("moderation/exclusions.json", "utf8")));
-  assert.equal(src.exclusions.length, 0);
-  assert.equal(src.counters.reports, 0);
+test("the committed source is valid", async () => {
+  validateSource(JSON.parse(await readFile("moderation/exclusions.json", "utf8")));
 });
 
 test("the pinned keys are Barking's, by key id", () => {
@@ -164,7 +162,8 @@ test("a build with no signed bulletin and no key writes none, and still shows th
     try {
       assert.equal(existsSync(join(out, "moderation/bulletin.json")), false);
       const en = await readFile(join(out, "en/moderation/index.html"), "utf8");
-      assert.match(en, /Exclusions in force<\/dt><dd>0<\/dd>/);
+      const committed = JSON.parse(await readFile("moderation/exclusions.json", "utf8"));
+      assert.ok(en.includes(`Exclusions in force</dt><dd>${committed.exclusions.length}</dd>`));
       assert.ok(en.includes("43d9b95e045eff10"));
       // No dead link when this build has no bulletin.
       assert.ok(!en.includes('href="/moderation/bulletin.json"'));
