@@ -23,7 +23,8 @@ export async function buildSite({ drafts = false, input = "src" } = {}) {
     const elev = new Eleventy(input, outDir, { configPath: "eleventy.config.js" });
     await elev.write();
   } catch (error) {
-    await rm(outDir, { recursive: true, force: true });
+    // Eleventy may still be copying passthrough files when a data file throws.
+    await rm(outDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     throw error;
   } finally {
     if (previous === undefined) delete process.env.BLOG_DRAFTS;
