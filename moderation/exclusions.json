@@ -1,6 +1,11 @@
 {
   "schema": 1,
-  "exclusions": [],
+  "exclusions": [
+    {
+      "id": "19b19c45c0bce3db3a2a6dff25c8bf49ae6b5d818e1c89f44ffc90bc49f7afda",
+      "since": "2026-12-13"
+    }
+  ],
   "counters": {
     "lifted": 1,
     "reports": 1,
