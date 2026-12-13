@@ -7,6 +7,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   buildPayload,
+  dayOf,
+  mergeDayKeys,
+  readDayKeys,
+  validateDayKeys,
   keyFromSecret,
   keyId,
   loadModeration,
@@ -200,4 +204,98 @@ test("a signed bulletin that verifies is published byte for byte", async () => {
   await withModeration({ "bulletin.json": file, "bulletin.reserve.json": reserve }, async (dir) => {
     assert.equal(loadModeration({ dir, keys }).bulletin, reserve.toString("utf8"));
   });
+});
+
+// Plan 10.1: the admission section, its day keys from the gate or from the
+// bulletin online, and the "open" switch of the source file.
+
+const DAY = dayOf(NOW);
+/** A real RSA-2048 modulus for `day`, as `barking gate-keys` prints it. */
+function dayKey(day) {
+  const { publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
+  return { day, n: publicKey.export({ format: "jwk" }).n };
+}
+const gate = {
+  id: "A".repeat(52),
+  host: "gate.nakocorp.com",
+  port: 7700,
+  seal: Buffer.alloc(1216, 7).toString("base64url"),
+};
+const withGate = (open) => source([], { admission: { open, gates: [gate] } });
+
+test("the admission entry is checked: the open switch, at most 4 well-formed gates", () => {
+  assert.equal(validateSource(source([])).admission, null);
+  assert.deepEqual(validateSource(withGate(true)).admission, { open: true, gates: [gate] });
+  const bad = (admission) => () => validateSource(source([], { admission }));
+  assert.throws(bad({ open: "yes", gates: [] }), /open is true or false/);
+  assert.throws(bad({ open: true }), /exactly "open" and "gates"/);
+  assert.throws(bad({ open: true, gates: [gate, gate, gate, gate, gate] }), /at most 4/);
+  assert.throws(bad({ open: true, gates: [{ ...gate, host: "127.0.0.1" }] }), /host name/);
+  assert.throws(bad({ open: true, gates: [{ ...gate, id: "a".repeat(52) }] }), /node identifier/);
+  assert.throws(bad({ open: true, gates: [{ ...gate, seal: "AAAA" }] }), /1216-byte/);
+  assert.throws(bad({ open: true, gates: [{ ...gate, port: 0 }] }), /not a port/);
+});
+
+test("day keys must be RSA-2048 moduli", () => {
+  const k = dayKey(DAY);
+  assert.deepEqual(validateDayKeys([k]), [k]);
+  assert.throws(() => validateDayKeys([{ day: DAY, n: Buffer.alloc(256, 0x7f).toString("base64url") }]), /RSA-2048/);
+  assert.throws(() => validateDayKeys([{ day: DAY, n: Buffer.alloc(128, 0xff).toString("base64url") }]), /RSA-2048/);
+  assert.throws(() => validateDayKeys([{ ...k, e: 3 }]), /exactly "day" and "n"/);
+});
+
+test("the bulletin carries the section with the open switch and the day keys", () => {
+  const secret = newKey();
+  const keys = [dayKey(DAY), dayKey(DAY + 1)];
+  for (const open of [true, false]) {
+    const file = signFile(buildPayload(validateSource(withGate(open)), NOW, keys), [keyFromSecret(secret)]);
+    const p = verify(file, { keys: [keyFromSecret(secret).public], now: NOW });
+    assert.deepEqual(p.admission, { open, gates: [gate], keys });
+  }
+  // No admission entry in the source: no section, whatever keys there are.
+  assert.equal(JSON.parse(buildPayload(validateSource(source([])), NOW, keys)).admission, null);
+});
+
+test("day keys come from the gate first, then the committed file, then the bulletin online", async () => {
+  const [g, hand, live, old, far] = [dayKey(DAY), dayKey(DAY), dayKey(DAY + 1), dayKey(DAY - 9), dayKey(DAY + 15)];
+  const liveTomorrow = dayKey(DAY + 2);
+  // The window: 8 days back, 14 ahead; sorted by day.
+  assert.deepEqual(mergeDayKeys([[far, g], [old]], NOW), [g]);
+  await withModeration(
+    {
+      "gate-keys.fetched.json": JSON.stringify({ source: "gate", keys: [g] }),
+      "gate-keys.json": JSON.stringify([hand, live]),
+    },
+    async (dir) => assert.deepEqual(readDayKeys(dir, NOW), [g, live]),
+  );
+  // The gate did not answer: the bulletin online fills what the committed file lacks.
+  await withModeration(
+    {
+      "gate-keys.fetched.json": JSON.stringify({ source: "bulletin", keys: [live, liveTomorrow] }),
+      "gate-keys.json": JSON.stringify([hand]),
+    },
+    async (dir) => assert.deepEqual(readDayKeys(dir, NOW), [hand, live, liveTomorrow]),
+  );
+  // Nothing read at all: no key, and a file that does not check fails the build.
+  await withModeration({}, async (dir) => assert.deepEqual(readDayKeys(dir, NOW), []));
+  await withModeration({ "gate-keys.json": JSON.stringify([{ day: DAY, n: "x" }]) }, async (dir) => {
+    assert.throws(() => readDayKeys(dir, NOW), /RSA-2048/);
+  });
+});
+
+test("a build signs the section with the keys it read", async () => {
+  const secret = newKey();
+  const keys = [keyFromSecret(secret).public];
+  const now = Math.floor(Date.now() / 1000);
+  const k = dayKey(dayOf(now));
+  const dir = await mkdtemp(join(tmpdir(), "nakocorp-admission-"));
+  try {
+    await writeFile(join(dir, "exclusions.json"), JSON.stringify(withGate(true)));
+    await writeFile(join(dir, "gate-keys.fetched.json"), JSON.stringify({ source: "gate", keys: [k] }));
+    const loaded = loadModeration({ sourcePath: join(dir, "exclusions.json"), dir, secret, keys, now });
+    const p = verify(Buffer.from(loaded.bulletin), { keys, now });
+    assert.deepEqual(p.admission, { open: true, gates: [gate], keys: [k] });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });
