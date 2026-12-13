@@ -4,7 +4,9 @@
 // runs next to the key.
 //
 //   node scripts/sign-bulletin.js            signs moderation/exclusions.json
-//                                            into moderation/bulletin.json
+//                                            into moderation/bulletin.json,
+//                                            with the gate's day keys when the
+//                                            source has an `admission` entry
 //   node scripts/sign-bulletin.js --payload  prints the payload instead, for
 //                                            `barking bulletin sign-reserve`
 //
@@ -12,13 +14,17 @@
 // is written: a key that Barking does not pin fails here, not on phones.
 
 import { readFileSync, writeFileSync } from "node:fs";
-import { buildPayload, keyFromSecret, signFile, validateSource, verify } from "../lib/moderation.js";
+import { buildPayload, keyFromSecret, readDayKeys, signFile, validateSource, verify } from "../lib/moderation.js";
 
 const SOURCE = "moderation/exclusions.json";
 const OUT = "moderation/bulletin.json";
 
 const source = validateSource(JSON.parse(readFileSync(SOURCE, "utf8")));
-const payload = buildPayload(source, Math.floor(Date.now() / 1000));
+const now = Math.floor(Date.now() / 1000);
+// The gate's day keys (anti-abuse spec §8.5): the gate-keys job's file, the
+// committed one, checked here again before they are signed.
+const keys = source.admission ? readDayKeys("moderation", now) : [];
+const payload = buildPayload(source, now, keys);
 
 if (process.argv.includes("--payload")) {
   process.stdout.write(payload);
@@ -31,5 +37,8 @@ if (process.argv.includes("--payload")) {
   const file = signFile(payload, [keyFromSecret(secret)]);
   verify(file);
   writeFileSync(OUT, file);
-  console.log(`Signed ${OUT}: ${source.exclusions.length} exclusion(s).`);
+  const section = source.admission
+    ? `, admission ${source.admission.open ? "open" : "closed"} with ${keys.length} day key(s)`
+    : "";
+  console.log(`Signed ${OUT}: ${source.exclusions.length} exclusion(s)${section}.`);
 }

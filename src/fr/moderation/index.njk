@@ -54,9 +54,22 @@ updated: 2026-12-13
 <h2>Comment contester</h2>
 <p>Une identité exclue le voit dans l’app, avec un bouton <strong>Contester</strong>. Il ouvre un e-mail à <a href="mailto:support@nakocorp.com">support@nakocorp.com</a> avec une déclaration signée par l’un des appareils de l’identité&#xA0;: elle prouve que vous contrôlez l’identité, sans rien dire d’autre à NakoCorp. NakoCorp répond sous 7&#xA0;jours. Une exclusion levée quitte le bulletin au déploiement suivant.</p>
 
+{%- set a = moderation.admission %}
+<h2>L’admission aux relais</h2>
+<p>À partir du protocole Barking 9, les relais appliquent aussi les exclusions. Chaque jour, l’app demande au guichet d’admission de NakoCorp un lot de 128 jetons, en passant par un relais qu’elle utilise déjà, et chaque message qu’elle envoie en porte un. Tant que le bulletin est fermé, un relais refuse un message sans jeton valide&#xA0;: une app modifiée ne fait rien passer non plus. Les accusés de réception n’ont pas besoin de jeton.</p>
+<p>Le guichet signe les jetons à l’aveugle, sans les voir&#xA0;: il ne peut pas les reconnaître ensuite. Ce que chacun apprend&#xA0;:</p>
+<ul>
+  <li><strong>Le guichet</strong> voit quelle identité et quel appareil demandent des jetons, quel jour, et combien de lots&#xA0;: une activité par tranches de 128 messages. Il ne voit ni adresse IP, ni contact, ni boîte, ni l’usage des jetons. Il ne journalise que des totaux.</li>
+  <li><strong>Le relais qui transmet la demande</strong> voit qu’une adresse demande des jetons, pas pour quelle identité&#xA0;: la demande est scellée pour le guichet.</li>
+  <li><strong>Un relais qui reçoit un message</strong> apprend qu’il vient d’une identité admise ce jour-là, et rien qui relie deux messages.</li>
+</ul>
+<p>{% if not a %}Aucun guichet n’est encore publié&#xA0;: les relais acceptent tous les messages.{% elif a.open %}Le bulletin dit en ce moment <em>ouvert</em>&#xA0;: les relais acceptent les messages sans jeton le temps de mettre le guichet à l’essai. Seul NakoCorp peut signer cet interrupteur, dans <a href="https://github.com/NaKoCorp/Website/commits/main/moderation/exclusions.json">moderation/exclusions.json</a>.{% else %}Le bulletin est fermé&#xA0;: les relais refusent les messages sans jeton.{% endif %}</p>
+
 <h2>Limites</h2>
 <ul>
-  <li>L’exclusion est appliquée par l’app Barking officielle. Les relais transmettent le bulletin mais ne l’appliquent pas encore, et une app modifiée peut l’ignorer.</li>
+  <li>L’app Barking officielle applique l’exclusion. Les relais ne l’appliquent que tant que le bulletin est fermé&#xA0;: des jetons obtenus avant une exclusion servent encore un jour ou deux, et les relais peuvent recopier les messages qu’ils portaient pendant 8 jours au plus.</li>
+  <li>Le guichet est un service unique. S’il tombe en panne, NakoCorp signe l’interrupteur <em>ouvert</em>&#xA0;; sans cela, les relais se rouvrent d’eux-mêmes à l’épuisement de ses clés, en 14 jours au plus.</li>
+  <li>Si NakoCorp exploitait à la fois le guichet et le relais par lequel passe une app, il pourrait relier une identité à une adresse IP. L’app choisit ce relais au hasard parmi ceux qu’elle utilise, jamais un guichet, et décale la demande d’un délai aléatoire.</li>
   <li>Une personne exclue peut créer une nouvelle identité. Chacune coûte environ une minute de calcul sur un téléphone&#xA0;: cela freine la création en masse, cela n’arrête pas une personne seule.</li>
   <li>La clé de bulletin est en ligne&#xA0;: le déploiement de ce site signe avec elle. Qui prendrait la main sur ce déploiement pourrait exclure n’importe qui jusqu’au retrait de la clé. Une seconde clé, gardée hors ligne, permet de la retirer.</li>
   <li>Le bulletin est public&#xA0;: qui connaît déjà le code d’une identité peut savoir si elle est exclue.</li>
