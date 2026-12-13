@@ -838,6 +838,29 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 @keyframes cut-bar { 0%, 26% { opacity: 1; } 30%, 54% { opacity: .2; } 60%, 100% { opacity: 1; } }
 @keyframes cut-mark { 0%, 29% { opacity: 0; transform: translateY(-8px); } 35%, 100% { opacity: 1; transform: none; } }
 
+/* Article 14: third parties fill the 4 slots of an intro mailbox one by
+   one; the owner's subscription leaves the phone and stops above the node,
+   refused (MailboxFull); a signature seal appears on it; the oldest
+   third-party row drops out and the owner's takes its slot. Plays once
+   and rests on its end state, which is also the still image: the owner
+   sealed in the first slot, no refusal, no evicted row. */
+.cover-own :is(.own-evict, .own-full) { opacity: 0; }
+.cover-own .own-seal { transform-box: fill-box; transform-origin: center; }
+@keyframes own-tp { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+@keyframes own-evict {
+  0%, 4% { opacity: 0; transform: translateY(-10px); }
+  9%, 62% { opacity: 1; transform: none; }
+  70%, 100% { opacity: 0; transform: translateY(18px); }
+}
+@keyframes own-claim {
+  0%, 18% { opacity: 0; transform: translate(322px, -158px); }
+  24% { opacity: 1; transform: translate(322px, -158px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  38%, 70% { opacity: 1; transform: translate(0, -100px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
+  80%, 100% { opacity: 1; transform: none; }
+}
+@keyframes own-full { 0%, 38% { opacity: 0; } 42%, 66% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes own-seal { 0%, 48% { opacity: 0; transform: scale(.4); } 56%, 100% { opacity: 1; transform: none; } }
+
 /* Screenshots of the app (article 12 on): one <picture> per screenshot,
    whose dark <source> follows the site's theme (theme-script.njk). On a
    wide column the phone sits on the right and the text runs beside it; a
@@ -922,6 +945,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   .cover-cut .cut-bar { animation-name: cut-bar; }
   .cover-cut .cut-mark { animation-name: cut-mark; }
   .cover-cut .cut-cell { animation: cut-cell .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--t) * 1s); }
+  .cover-own :is(.own-evict, .own-claim, .own-full, .own-seal) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
+  .cover-own .own-evict { animation-name: own-evict; }
+  .cover-own .own-claim { animation-name: own-claim; }
+  .cover-own .own-full { animation-name: own-full; animation-timing-function: steps(1, end); }
+  .cover-own .own-seal { animation-name: own-seal; }
+  .cover-own .own-tp { animation: own-tp .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--t) * 1s); }
   .prose figure.will-reveal .diagram-steps .step { opacity: 0; }
   .prose .will-reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
   .prose .will-reveal.in { opacity: 1; transform: none; }
