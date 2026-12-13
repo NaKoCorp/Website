@@ -7,3 +7,6 @@ _site/
 
 # Cached Barking documentation, fetched per release.
 /.docs-cache/
+
+# Moderation bulletin, signed by the Pages workflow (scripts/sign-bulletin.js).
+/moderation/bulletin.json
