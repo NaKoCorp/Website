@@ -1,0 +1,63 @@
+{#- Article 14: the dates of the weakness, from the fix spec (report),
+    PR NaKoCorp/Barking#59 (merged 2026-11-16), the v0.2.0 release
+    (2026-11-16), the advisory GHSA-5f58-6hv4-6wh6 (published 2026-11-18)
+    and v0.12.0 (2026-12-06, blinded intro mailbox, PR #121). The first
+    three days are drawn close together on a solid line; the three weeks
+    before v0.12.0 are a dashed stretch, not to scale. The line grows, then
+    each date lights up in order (--i) when the figure scrolls into view.
+    Report in the warning colour, the fix in the accent, v0.12.0 in the
+    "ok" colour. ids are prefixed with the diagram name. No blank line
+    (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "Timeline of the intro mailbox weakness",
+    desc: "Four dates on a line. 15 November 2026: an automated review reports the weakness. 16 November: PR 59 is merged and v0.2.0 is released with the fix. 18 November: the security advisory GHSA-5f58-6hv4-6wh6 is published. After about three weeks, 6 December: v0.12.0 replaces the ownership proof with one that shows only a blinded key.",
+    d1: "Nov 15", e1: "report", s1: "automated review",
+    d2: "Nov 16", e2: "PR #59 merged", s2: "v0.2.0 released",
+    d3: "Nov 18", e3: "advisory published", s3: "GHSA-5f58-6hv4-6wh6",
+    gap: "about 3 weeks",
+    d4: "Dec 6", e4: "v0.12.0", s4: "blinded proof"
+  },
+  fr: {
+    title: "Chronologie de la faiblesse des boîtes d’introduction",
+    desc: "Quatre dates sur une ligne. 15 novembre 2026 : une revue automatisée signale la faiblesse. 16 novembre : la PR 59 est fusionnée et v0.2.0 publiée avec la correction. 18 novembre : l’avis de sécurité GHSA-5f58-6hv4-6wh6 est publié. Environ trois semaines plus tard, 6 décembre : v0.12.0 remplace la preuve de propriété par une preuve qui ne montre qu’une clé aveuglée.",
+    d1: "15 nov.", e1: "signalement", s1: "revue automatisée",
+    d2: "16 nov.", e2: "PR #59 fusionnée", s2: "v0.2.0 publiée",
+    d3: "18 nov.", e3: "avis publié", s3: "GHSA-5f58-6hv4-6wh6",
+    gap: "environ 3 semaines",
+    d4: "6 déc.", e4: "v0.12.0", s4: "preuve aveuglée"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 124" role="img" aria-labelledby="timeline-title timeline-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="timeline-title">{{ t.title }}</title>
+<desc id="timeline-desc">{{ t.desc }}</desc>
+<g class="step" style="--i:0">
+<path class="grow" d="M60 52H340" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round"/>
+<path class="grow" d="M352 52H628" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 6"/>
+<text x="490" y="40" text-anchor="middle" fill="var(--fg-soft)">{{ t.gap }}</text>
+</g>
+<g class="step" style="--i:1">
+<text x="60" y="30" text-anchor="middle" fill="var(--fg-muted)">{{ t.d1 }}</text>
+<circle cx="60" cy="52" r="6" fill="var(--surface-card)" stroke="var(--warn-fg)" stroke-width="2"/>
+<text x="60" y="84" text-anchor="middle" font-size="12" fill="currentColor">{{ t.e1 }}</text>
+<text x="60" y="104" text-anchor="middle" fill="var(--fg-soft)">{{ t.s1 }}</text>
+</g>
+<g class="step" style="--i:2">
+<text x="200" y="30" text-anchor="middle" fill="var(--fg-muted)">{{ t.d2 }}</text>
+<circle cx="200" cy="52" r="6" fill="var(--accent)"/>
+<text x="200" y="84" text-anchor="middle" font-size="12" fill="currentColor">{{ t.e2 }}</text>
+<text x="200" y="104" text-anchor="middle" fill="var(--accent)">{{ t.s2 }}</text>
+</g>
+<g class="step" style="--i:3">
+<text x="340" y="30" text-anchor="middle" fill="var(--fg-muted)">{{ t.d3 }}</text>
+<circle cx="340" cy="52" r="6" fill="var(--surface-card)" stroke="var(--fg-soft)" stroke-width="2"/>
+<text x="340" y="84" text-anchor="middle" font-size="12" fill="currentColor">{{ t.e3 }}</text>
+<text x="340" y="104" text-anchor="middle" fill="var(--fg-soft)">{{ t.s3 }}</text>
+</g>
+<g class="step" style="--i:4">
+<text x="640" y="30" text-anchor="middle" fill="var(--fg-muted)">{{ t.d4 }}</text>
+<circle cx="640" cy="52" r="6" fill="var(--status-ok)"/>
+<text x="640" y="84" text-anchor="middle" font-size="12" fill="currentColor">{{ t.e4 }}</text>
+<text x="640" y="104" text-anchor="middle" fill="var(--status-ok)">{{ t.s4 }}</text>
+</g>
+</svg>
