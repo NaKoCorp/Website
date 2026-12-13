@@ -5,12 +5,15 @@ import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 
 const SITE = "https://www.nakocorp.com";
-// The privacy policy and the support page, each with its translation.
+// The privacy policy, the support page and the moderation page, each with its
+// translation.
 const PAGES = [
   { lang: "en", url: "/en/privacy/", alt: "/fr/confidentialite/" },
   { lang: "fr", url: "/fr/confidentialite/", alt: "/en/privacy/" },
   { lang: "en", url: "/en/support/", alt: "/fr/support/" },
   { lang: "fr", url: "/fr/support/", alt: "/en/support/" },
+  { lang: "en", url: "/en/moderation/", alt: "/fr/moderation/" },
+  { lang: "fr", url: "/fr/moderation/", alt: "/en/moderation/" },
 ];
 
 let out;
