@@ -1,13 +1,8 @@
 {
   "schema": 1,
-  "exclusions": [
-    {
-      "id": "fde37c169a39dbeb765990f3fd3f6c48c72919410f5807172e3931ef0e083756",
-      "since": "2026-12-13"
-    }
-  ],
+  "exclusions": [],
   "counters": {
-    "lifted": 0,
+    "lifted": 1,
     "reports": 1,
     "by_category": {
       "illegal": 0,
