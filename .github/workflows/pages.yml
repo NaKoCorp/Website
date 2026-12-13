@@ -5,11 +5,41 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Hourly census of the Barking network for the map (/en/network/).
+  # Hourly: census of the Barking network for the map (/en/network/), and the
+  # documentation of any new Barking release.
   schedule:
     - cron: "17 * * * *"
 
 jobs:
+  # The admission gate's public day keys (Barking anti-abuse spec §8.5), read
+  # with the Barking command line in a job that holds no secret: the binary
+  # never runs next to the signing key. scripts/gate-keys.js falls back to
+  # the keys of the bulletin online when the gate does not answer; `sign`
+  # checks the file again before signing it.
+  gate-keys:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Read the gate's day keys
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/gate-keys.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gate-keys
+          path: moderation/gate-keys.fetched.json
+          retention-days: 1
+          if-no-files-found: error
+
   # The moderation bulletin (Barking anti-abuse spec §6.4), signed in a job of
   # its own: the only one that sees MODERATION_BULLETIN_KEY, a secret of the
   # github-pages environment, which only main may deploy to. No npm ci here:
@@ -17,7 +47,10 @@ jobs:
   # code runs next to the key. It checks the file against the keys Barking
   # pins before writing it; the build gets it as an artifact.
   sign:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # A failed gate-keys job does not stop the signing: the committed keys
+    # and the exclusions are signed without the fetched keys.
+    needs: gate-keys
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -29,6 +62,11 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
+      - if: needs.gate-keys.result == 'success'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gate-keys
+          path: moderation
       - name: Sign the moderation bulletin
         env:
           MODERATION_BULLETIN_KEY: ${{ secrets.MODERATION_BULLETIN_KEY }}
@@ -58,13 +96,17 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # The documentation: the docs/ of each Barking release in
-      # barking-docs.json (Renovate bumps its "latest"), cached per version of
-      # that file.
+      # The documentation: the docs/ of each Barking release from the floor in
+      # barking-docs.json up to the newest tag, so a new Barking release is
+      # published by the next hourly run. The cache is keyed on the releases
+      # picked, so it is saved again whenever one appears.
+      - id: docs-plan
+        run: echo "key=$(node scripts/fetch-docs.js --plan | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .docs-cache
-          key: docs-${{ hashFiles('barking-docs.json') }}
+          key: docs-${{ steps.docs-plan.outputs.key }}
+          restore-keys: docs-
       - run: node scripts/fetch-docs.js
       # The network map: a census with the CLI of each of the latest Barking
       # releases, merged (scripts/census.js), since a release only talks to
