@@ -39,6 +39,8 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 
 **The moderation list.** The app asks the nodes for NakoCorp's signed list of excluded identities, about once an hour. The request says nothing about you: every app makes it. See the [moderation page](/en/moderation/).
 
+**Admission requests.** Once a day, the app asks NakoCorp's admission gate for a batch of 128 tokens, through a node it already uses, and each message it sends carries one of them. The request is signed by your device, so the gate knows which identity asks, and sealed for the gate, so the node that passes it on cannot read it. The tokens are signed blind: the gate cannot recognise them afterwards, and a node that receives a message learns only that it comes from an identity NakoCorp has not excluded. See the [moderation page](/en/moderation/).
+
 **Delivery receipts.** When a message arrives, the recipient's app publishes a receipt that proves delivery without revealing who received it. Your contact then sees "Received". There are no read receipts and no typing indicators.
 
 **Notification tokens.** If instant notifications are on, your iPhone seals its Apple notification token so that only the notification relay can open it, and leaves that sealed token with a node. You can turn instant notifications off in Settings › Notifications. Messages then arrive when you open the app or during an iOS refresh.
@@ -52,6 +54,8 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 **Apple** delivers the notification. It sees that an iPhone receives a Barking notification, never the content: the notification only says "New message". The app then decrypts the message on the iPhone to show the sender's name or the text, depending on your preview setting. With the app lock on, notifications always say "New message".
 
 **The person you write to** can prove that you wrote a message: each message carries the signature of the device that sent it, checked on arrival. Barking used to let anyone deny a message afterwards; it no longer does, so that a report can be verified.
+
+**The admission gate**, run by NakoCorp, sees each day which identities and devices ask for tokens, and how many batches of 128 they take. It sees no IP address, no contact, no mailbox and not what the tokens are used for. It writes none of this down: it keeps its counters in memory for the day only and logs totals.
 
 **GitHub Pages**, which hosts nakocorp.com, sees the address of each node that fetches the moderation list.
 
@@ -79,7 +83,7 @@ You can turn media off at any time in Settings › Media. The Transparency scree
 
 ## What NakoCorp collects
 
-Nothing about your use of Barking, unless you report someone. NakoCorp has no account database, no copy of your contacts or messages, and no analytics. The privacy label of the App Store lists two items, neither linked to your identity and neither used to track you: a device identifier, which is the sealed notification token described above, and search history, which is what you type in the media search and goes to Klipy only if you turned media on.
+Nothing about your use of Barking, unless you report someone. The admission gate sees each day which identities ask for tokens, as described above, and forgets it with the day. NakoCorp has no account database, no copy of your contacts or messages, and no analytics. The privacy label of the App Store lists two items, neither linked to your identity and neither used to track you: a device identifier, which is the sealed notification token described above, and search history, which is what you type in the media search and goes to Klipy only if you turned media on.
 
 **A report.** When you report a contact and send the e-mail, NakoCorp receives your code, the contact's card (their name and their devices' public keys), the reason, and the text of the messages you chose, with their dates. Never a photo, a video or a file. We use it only to handle the report. If it leads to an exclusion, we keep it while the exclusion lasts and can be contested; otherwise we delete it once the report is settled. The person you reported is never told who reported them.
 
