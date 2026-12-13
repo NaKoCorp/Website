@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "exclusions": [],
+  "counters": {
+    "lifted": 0,
+    "reports": 0,
+    "by_category": {
+      "illegal": 0,
+      "harassment": 0,
+      "intimate_images": 0,
+      "spam": 0,
+      "other": 0
+    }
+  },
+  "retired_keys": []
+}
