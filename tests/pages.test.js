@@ -5,11 +5,13 @@ import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 
 const SITE = "https://www.nakocorp.com";
-// The privacy policy, the support page and the moderation page, each with its
-// translation.
+// The privacy policy, the terms of use, the support page and the moderation
+// page, each with its translation.
 const PAGES = [
   { lang: "en", url: "/en/privacy/", alt: "/fr/confidentialite/" },
   { lang: "fr", url: "/fr/confidentialite/", alt: "/en/privacy/" },
+  { lang: "en", url: "/en/terms/", alt: "/fr/conditions/" },
+  { lang: "fr", url: "/fr/conditions/", alt: "/en/terms/" },
   { lang: "en", url: "/en/support/", alt: "/fr/support/" },
   { lang: "fr", url: "/fr/support/", alt: "/en/support/" },
   { lang: "en", url: "/en/moderation/", alt: "/fr/moderation/" },
@@ -37,22 +39,24 @@ for (const p of PAGES) {
   });
 }
 
-test("the blog footer links both pages in its language", async () => {
+test("the blog footer links the pages in its language", async () => {
   const en = await readFile(join(await site(), "en/blog/index.html"), "utf8");
   const fr = await readFile(join(await site(), "fr/blog/index.html"), "utf8");
-  for (const url of ["/en/privacy/", "/en/support/"]) assert.ok(en.includes(`href="${url}"`), url);
-  for (const url of ["/fr/confidentialite/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
+  for (const url of ["/en/privacy/", "/en/terms/", "/en/support/"]) assert.ok(en.includes(`href="${url}"`), url);
+  for (const url of ["/fr/confidentialite/", "/fr/conditions/", "/fr/support/"]) assert.ok(fr.includes(`href="${url}"`), url);
 });
 
-test("the homepage footer links privacy in its language", async () => {
+test("the homepage footer links privacy and the terms in its language", async () => {
   const en = await readFile(join(await site(), "index.html"), "utf8");
   const fr = await readFile(join(await site(), "fr/index.html"), "utf8");
   const footer = (html) => /<footer[\s\S]*<\/footer>/.exec(html)[0];
   assert.ok(footer(en).includes('href="/en/privacy/"'));
   assert.ok(footer(fr).includes('href="/fr/confidentialite/"'));
+  assert.ok(footer(en).includes('href="/en/terms/"'));
+  assert.ok(footer(fr).includes('href="/fr/conditions/"'));
 });
 
-test("the sitemap lists both pages with their alternates", async () => {
+test("the sitemap lists the pages with their alternates", async () => {
   const xml = await readFile(join(await site(), "sitemap.xml"), "utf8");
   for (const p of PAGES) assert.ok(xml.includes(`<loc>${SITE}${p.url}</loc>`), p.url);
   assert.ok(xml.includes(`hreflang="fr" href="${SITE}/fr/confidentialite/"`));

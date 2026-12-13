@@ -6,7 +6,7 @@ altUrl: /en/privacy/
 eyebrow: confidentialité
 layout: layouts/page.njk
 permalink: /fr/confidentialite/
-updated: 2026-11-29
+updated: 2026-12-13
 ---
 
 Cette politique couvre l’app Barking pour iPhone et les services réseau que NakoCorp exploite pour elle (nœuds relais et relais de notifications). Barking est un logiciel libre sous AGPL-3.0 : chaque affirmation ci-dessous peut être vérifiée dans [le code source](https://github.com/nakocorp/barking).
@@ -17,8 +17,10 @@ Barking est un prototype. Il n’a pas fait l’objet d’un audit externe. Ne v
 
 - Pas de compte, pas de numéro de téléphone, pas d’adresse e-mail. Votre identité est une paire de clés créée sur votre iPhone.
 - Les messages sont chiffrés de bout en bout. Les nœuds ne transportent que des paquets scellés et ne voient jamais qui les envoie ni ce qu’ils disent.
+- Chaque message est signé par l’appareil qui l’envoie : son destinataire peut prouver qui l’a écrit, par exemple à NakoCorp dans un signalement.
 - Pas de publicité, pas de pistage, pas de statistiques d’usage, pas de rapports de plantage, aucun SDK tiers.
-- NakoCorp ne garde aucune trace de vos contacts, de vos messages ni de votre appareil.
+- Un seul service tiers, facultatif : les GIF, stickers, clips et memes viennent de Klipy, une entreprise américaine. Il reste désactivé tant que vous ne l’activez pas. Voir [Klipy](#klipy-gif-stickers-clips-et-memes).
+- NakoCorp ne garde aucune trace de vos contacts, de vos messages ni de votre appareil. Un signalement que vous envoyez fait exception : voir [Ce que NakoCorp collecte](#ce-que-nakocorp-collecte).
 
 ## Ce qui reste sur votre iPhone
 
@@ -35,6 +37,8 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 
 **Les messages.** Chaque message est chiffré pour chacun des appareils du destinataire (échange de clés PQXDH, puis Double Ratchet) avant de quitter votre iPhone. Il voyage dans un paquet scellé de taille fixe, déposé dans une boîte aux lettres dont l’identifiant change chaque jour. Un paquet ne contient pas l’identité de l’expéditeur.
 
+**La liste de modération.** L’app demande aux nœuds la liste signée des identités exclues par NakoCorp, environ une fois par heure. Cette demande ne dit rien de vous : toutes les apps la font. Voir la [page Modération](/fr/moderation/).
+
 **Les accusés de réception.** Quand un message arrive, l’app du destinataire publie un accusé qui prouve la remise sans révéler qui l’a reçu. Votre contact voit alors « Reçu ». Il n’y a ni accusé de lecture ni indicateur de saisie.
 
 **Les jetons de notification.** Si les notifications instantanées sont activées, votre iPhone scelle son jeton de notification Apple pour que seul le relais de notifications puisse l’ouvrir, et confie ce jeton scellé à un nœud. Vous pouvez désactiver les notifications instantanées dans Réglages › Notifications. Les messages arrivent alors à l’ouverture de l’app ou lors d’une actualisation d’iOS.
@@ -47,11 +51,41 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 
 **Apple** achemine la notification. Apple voit qu’un iPhone reçoit une notification Barking, jamais son contenu : la notification indique seulement « Nouveau message ». L’app déchiffre ensuite le message sur l’iPhone pour afficher le nom de l’expéditeur ou le texte, selon votre réglage d’aperçu. Avec le verrouillage de l’app, les notifications indiquent toujours « Nouveau message ».
 
+**La personne à qui vous écrivez** peut prouver que vous avez écrit un message : chaque message porte la signature de l’appareil qui l’a envoyé, vérifiée à l’arrivée. Barking permettait autrefois à chacun de nier un message après coup ; ce n’est plus le cas, pour qu’un signalement puisse être vérifié.
+
+**GitHub Pages**, qui héberge nakocorp.com, voit l’adresse de chaque nœud qui relève la liste de modération.
+
 **Aucun d’eux ne voit l’expéditeur ni le contenu.** Une limite demeure : un nœud qui coopère avec le relais de notifications ou avec Apple pourrait relier une boîte aux lettres à un iPhone. Désactiver les notifications instantanées l’empêche.
+
+## Klipy : GIF, stickers, clips et memes
+
+Les GIF, stickers, clips et memes que vous pouvez envoyer dans Barking viennent de Klipy, une entreprise établie aux États-Unis. L’app n’embarque aucun code de Klipy : elle appelle le service de Klipy en HTTPS. Cette fonction est **désactivée par défaut**, et tant qu’elle l’est, Barking ne contacte jamais Klipy.
+
+Vous l’activez dans Réglages › Médias, après un avertissement qui dit ce qui suit. Le réglage s’applique à tous vos appareils liés. Une fois la fonction activée, votre iPhone se connecte directement à Klipy, sans passer par NakoCorp ni par les nœuds, et Klipy reçoit :
+
+- votre adresse IP, qui révèle votre localisation approximative ;
+- les recherches que vous tapez ;
+- les éléments que vous envoyez et affichez, et à quel moment.
+
+En recoupant ces requêtes, Klipy peut déduire avec qui vous les échangez. Si un seul des deux correspondants a activé les médias, Klipy ne voit que son côté de l’échange.
+
+Barking n’envoie à Klipy ni nom, ni identifiant Barking, ni contact, ni message. Un message avec un GIF ne contient que l’identifiant de l’élément chez Klipy et sa taille, scellés comme tout autre message : les nœuds ne voient rien de plus.
+
+Quand vous recevez un élément alors que les médias sont désactivés, l’app affiche un emplacement vide et ne demande rien. Avec les médias activés et le **chargement automatique** désactivé (le réglage par défaut), chaque élément d’une conversation n’est demandé à Klipy que lorsque vous le touchez.
+
+**Hors de l’Union européenne.** Ces données partent chez Klipy, aux États-Unis. NakoCorp ne les reçoit pas et ne contrôle ni ce que Klipy en fait ni combien de temps Klipy les conserve : [la politique de confidentialité de Klipy](https://klipy.com/support/privacy-policy) s’applique.
+
+Vous pouvez désactiver les médias à tout moment dans Réglages › Médias. L’écran Transparence compte, jour par jour, combien de fois cet iPhone a contacté Klipy, sans ce qui a été cherché ou affiché.
 
 ## Ce que NakoCorp collecte
 
-Rien sur votre usage de Barking. NakoCorp n’a ni base de comptes, ni copie de vos contacts ou de vos messages, ni statistiques d’usage. L’étiquette de confidentialité de l’App Store indique « Aucune donnée collectée ».
+Rien sur votre usage de Barking, sauf si vous signalez quelqu’un. NakoCorp n’a ni base de comptes, ni copie de vos contacts ou de vos messages, ni statistiques d’usage. L’étiquette de confidentialité de l’App Store indique deux éléments, qui ne sont ni liés à votre identité ni utilisés pour vous suivre : un identifiant de l’appareil, c’est-à-dire le jeton de notification scellé décrit plus haut, et l’historique des recherches, c’est-à-dire ce que vous tapez dans la recherche de médias, transmis à Klipy seulement si vous avez activé les médias.
+
+**Un signalement.** Quand vous signalez un contact et envoyez l’e-mail, NakoCorp reçoit votre code, la carte du contact (son nom et les clés publiques de ses appareils), le motif, et le texte des messages que vous avez choisis, avec leurs dates. Jamais une photo, une vidéo ni un fichier. Nous ne l’utilisons que pour traiter le signalement. S’il conduit à une exclusion, nous le gardons tant qu’elle dure et peut être contestée ; sinon nous le supprimons une fois le signalement traité. La personne signalée n’apprend jamais qui l’a signalée.
+
+**La liste de modération.** Pour chaque identité exclue, NakoCorp publie un haché de cette identité et le jour de la décision, dans une liste signée que chacun peut lire, décrite sur la [page Modération](/fr/moderation/). Qui connaît le code d’une identité peut vérifier si elle est exclue.
+
+**Un recours.** Si vous contestez une exclusion, votre e-mail contient une déclaration signée par votre appareil. Nous ne l’utilisons, avec votre adresse, que pour vous répondre.
 
 Si vous écrivez à [support@nakocorp.com](mailto:support@nakocorp.com), nous utilisons votre adresse e-mail et votre message uniquement pour vous répondre, et les supprimons une fois votre demande réglée.
 
@@ -61,7 +95,7 @@ www.nakocorp.com n’utilise ni cookies, ni statistiques, ni publicité. Il reti
 
 ## Vos droits
 
-Le RGPD vous permet de demander l’accès à vos données personnelles, leur rectification ou leur effacement, ou de vous opposer à leur traitement. Comme NakoCorp ne détient aucune donnée sur votre usage de l’app, il n’y a en général rien à vous transmettre : vos données sont sur votre iPhone, et **Effacer Barking** les supprime. Pour toute question, écrivez à [support@nakocorp.com](mailto:support@nakocorp.com). Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr).
+Le RGPD vous permet de demander l’accès à vos données personnelles, leur rectification ou leur effacement, ou de vous opposer à leur traitement. Comme NakoCorp ne détient aucune donnée sur votre usage de l’app, hormis un signalement que vous avez envoyé, il n’y a en général rien à vous transmettre : vos données sont sur votre iPhone, et **Effacer Barking** les supprime. Pour les données que Klipy reçoit si vous avez activé les médias, adressez-vous à Klipy. Pour toute question, écrivez à [support@nakocorp.com](mailto:support@nakocorp.com). Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr) ou à votre autorité de protection des données.
 
 ## Enfants
 
@@ -74,3 +108,5 @@ Nous mettrons cette page à jour quand l’app ou les services changeront ce qu�
 ## Contact
 
 NakoCorp, France. [support@nakocorp.com](mailto:support@nakocorp.com)
+
+Voir aussi les [conditions d’utilisation](/fr/conditions/).
