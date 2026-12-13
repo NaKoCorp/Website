@@ -45,11 +45,11 @@ The tests build the site from temporary copies of `src/` named `.tmp-src-*` at t
 
 ## Documentation
 
-The documentation is not written here: it is the `docs/` folder of each [Barking](https://github.com/NaKoCorp/Barking) release, from the `floor` to the `latest` in [barking-docs.json](barking-docs.json). `npm run docs:fetch` downloads them into `.docs-cache/` (git-ignored), and the build reads that cache. The Pages workflow runs the same command before building, and it fails when `latest` is not a released tag of Barking: the site never documents a version that is still to come. So the site pull request that raises `floor` or `latest` by hand merges after that Barking release; until the tag exists, its CI stays red. (A local build without a cache simply has no documentation section.)
+The documentation is not written here: it is the `docs/` folder of each [Barking](https://github.com/NaKoCorp/Barking) release, from the `floor` in [barking-docs.json](barking-docs.json) up to the newest `vX.Y.Z` tag (the highest patch of each minor). `npm run docs:fetch` downloads them into `.docs-cache/` (git-ignored), and the build reads that cache. The Pages workflow runs the same command before building, every hour, so a new Barking release and its documentation reach the site within the hour, with no pull request here. (A local build without a cache simply has no documentation section.)
 
-To preview docs you are still writing, point the fetch at a Barking checkout: `BARKING_DOCS_LOCAL=../Barking npm run docs:fetch` uses its `docs/` as the latest release.
+To hold the site on a given release, add `"latest": "X.Y.Z"` to barking-docs.json: the fetch then stops there, and fails while that tag does not exist yet. `node scripts/fetch-docs.js --plan` prints the releases a build would publish.
 
-Renovate opens a pull request for each new Barking release, bumping `latest`. Merging it publishes that release's documentation.
+To preview docs you are still writing, point the fetch at a Barking checkout: `BARKING_DOCS_LOCAL=../Barking npm run docs:fetch` uses its `docs/` as the release in its `.release-please-manifest.json`.
 
 ## Writing an article
 

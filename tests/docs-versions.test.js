@@ -32,6 +32,14 @@ test("latest caps the range", () => {
   ]);
 });
 
+test("without latest, follows every release from the floor up", () => {
+  assert.deepEqual(pickReleases([...TAGS, "refs/tags/v0.13.1", "refs/tags/v0.13.0"], "0.11.0"), [
+    { id: "0.13", release: "0.13.1" },
+    { id: "0.11", release: "0.11.2" },
+  ]);
+  assert.deepEqual(pickReleases(TAGS, "0.11.0", null).map((r) => r.release), ["0.11.2"]);
+});
+
 test("ignores pre-releases and non-semver tags", () => {
   assert.deepEqual(pickReleases(["v0.12.0-rc.1", "nightly", "v1.0"], "0.1.0", "9.0.0"), []);
 });
