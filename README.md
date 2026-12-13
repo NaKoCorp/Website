@@ -90,6 +90,23 @@ cta: Try the prototype and tell us what breaks.   # optional, a line above the c
 
 [.github/workflows/pages.yml](.github/workflows/pages.yml) runs on every pull request, every push to `main` and on manual dispatch. It installs dependencies with `npm ci`, runs `npm test`, and builds the site. On `main` only, it then publishes `_site/` to GitHub Pages (**Settings → Pages → Source: GitHub Actions**, custom domain `www.nakocorp.com`).
 
+## Moderation
+
+[/en/moderation/](src/en/moderation/index.njk) explains how NakoCorp excludes a Barking identity, and `/moderation/bulletin.json` publishes the list the Barking app and relays read. The source is [moderation/exclusions.json](moderation/exclusions.json); [lib/moderation.js](lib/moderation.js) checks it, signs it and verifies the result against the keys built into Barking.
+
+- **Exclude an identity.** Open the report with `barking report open report.txt --key moderation.key`. It prints the line to add, `{ "id": "…", "since": "YYYY-MM-DD" }`. Add it to `exclusions` in id order, raise `counters.reports` and the report's category in `counters.by_category`, and open a pull request. The bulletin changes at the deployment that follows the merge.
+- **Lift an exclusion.** Remove its line, raise `counters.lifted`, and open a pull request.
+- **Answer an appeal.** `barking appeal verify appeal.txt` prints the identity the appeal proves. Compare it with the excluded entry before you lift anything.
+- **Signing.** The deployment signs the bulletin with the `MODERATION_BULLETIN_KEY` secret of the `github-pages` environment, in a job of its own that installs no dependency. A build without the secret, such as a pull request, publishes no bulletin, and a bulletin that does not verify fails the build. `node scripts/sign-bulletin.js --payload` prints what would be signed.
+- **The bulletin key is lost or stolen.** Add its key id, `43d9b95e045eff10`, to `retired_keys` in `moderation/exclusions.json`, then sign with the reserve key, offline:
+
+  ```sh
+  node scripts/sign-bulletin.js --payload > payload.json
+  barking bulletin sign-reserve --key reserve.key --payload payload.json --out moderation/bulletin.reserve.json
+  ```
+
+  Commit `moderation/bulletin.reserve.json` and delete the secret. A committed reserve bulletin takes precedence over signing, and it expires 72 hours after it was signed, so sign one again before then until Barking ships a new bulletin key.
+
 ## Contributing
 
 `main` is production: every merge deploys www.nakocorp.com. Nobody pushes to it directly.
