@@ -6,7 +6,7 @@ altUrl: /fr/confidentialite/
 eyebrow: privacy
 layout: layouts/page.njk
 permalink: /en/privacy/
-updated: 2026-11-29
+updated: 2026-12-13
 ---
 
 This policy covers the Barking app for iPhone and the network services NakoCorp runs for it (relay nodes and the notification relay). Barking is free software under AGPL-3.0: every statement below can be checked in [the source code](https://github.com/nakocorp/barking).
@@ -17,8 +17,10 @@ Barking is a prototype. It has not been externally audited. Do not rely on it fo
 
 - No account, no phone number, no e-mail address. Your identity is a key pair created on your iPhone.
 - Messages are end-to-end encrypted. Nodes only carry sealed packets and never see who sent them or what they say.
+- Each message is signed by the device that sent it: its recipient can prove who wrote it, for example to NakoCorp in a report.
 - No advertising, no tracking, no analytics, no crash reporting, no third-party SDK.
-- NakoCorp keeps no record of your contacts, your messages or your device.
+- One optional third-party service: GIFs, stickers, clips and memes come from Klipy, a US company. It is off until you turn it on. See [Klipy](#klipy-gifs-stickers-clips-and-memes).
+- NakoCorp keeps no record of your contacts, your messages or your device. A report you send is the exception: see [What NakoCorp collects](#what-nakocorp-collects).
 
 ## What stays on your iPhone
 
@@ -35,6 +37,8 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 
 **Messages.** Each message is encrypted for each of the recipient's devices (PQXDH key exchange, then the Double Ratchet) before it leaves your iPhone. It travels as a fixed-size sealed packet, left in a mailbox whose identifier changes every day. A packet holds no sender identity.
 
+**The moderation list.** The app asks the nodes for NakoCorp's signed list of excluded identities, about once an hour. The request says nothing about you: every app makes it. See the [moderation page](/en/moderation/).
+
 **Delivery receipts.** When a message arrives, the recipient's app publishes a receipt that proves delivery without revealing who received it. Your contact then sees "Received". There are no read receipts and no typing indicators.
 
 **Notification tokens.** If instant notifications are on, your iPhone seals its Apple notification token so that only the notification relay can open it, and leaves that sealed token with a node. You can turn instant notifications off in Settings › Notifications. Messages then arrive when you open the app or during an iOS refresh.
@@ -47,11 +51,41 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 
 **Apple** delivers the notification. It sees that an iPhone receives a Barking notification, never the content: the notification only says "New message". The app then decrypts the message on the iPhone to show the sender's name or the text, depending on your preview setting. With the app lock on, notifications always say "New message".
 
+**The person you write to** can prove that you wrote a message: each message carries the signature of the device that sent it, checked on arrival. Barking used to let anyone deny a message afterwards; it no longer does, so that a report can be verified.
+
+**GitHub Pages**, which hosts nakocorp.com, sees the address of each node that fetches the moderation list.
+
 **None of them sees the sender or the content.** One limit remains: a node that cooperates with the notification relay or with Apple could link a mailbox to an iPhone. Turning instant notifications off prevents it.
+
+## Klipy: GIFs, stickers, clips and memes
+
+The GIFs, stickers, clips and memes you can send in Barking come from Klipy, a company in the United States. The app embeds no code from Klipy: it calls Klipy's service over HTTPS. This is **off by default**, and while it is off Barking never contacts Klipy.
+
+You turn it on in Settings › Media, after a warning that says what follows. The setting applies to all your linked devices. Once it is on, your iPhone connects to Klipy directly, without going through NakoCorp or the nodes, and Klipy receives:
+
+- your IP address, which reveals your approximate location;
+- the searches you type;
+- which items you send and show, and when.
+
+By matching these requests, Klipy can work out who you exchange them with. If only one of two correspondents has turned media on, Klipy sees only that person's side.
+
+Barking sends Klipy no name, no Barking identifier, no contact and no message. A message with a GIF carries only the item's Klipy identifier and its size, sealed like any other message: nodes see nothing more.
+
+When you receive an item while media is off, the app shows a placeholder and requests nothing. With media on and **Load automatically** off (the default), each item in a conversation is requested from Klipy only when you tap it.
+
+**Outside the European Union.** This data goes to Klipy in the United States. NakoCorp does not receive it and does not control what Klipy does with it or how long Klipy keeps it: [Klipy's privacy policy](https://klipy.com/support/privacy-policy) applies.
+
+You can turn media off at any time in Settings › Media. The Transparency screen counts, day by day, how many times this iPhone contacted Klipy, without what was searched or shown.
 
 ## What NakoCorp collects
 
-Nothing about your use of Barking. NakoCorp has no account database, no copy of your contacts or messages, and no analytics. The privacy label of the App Store says "Data Not Collected".
+Nothing about your use of Barking, unless you report someone. NakoCorp has no account database, no copy of your contacts or messages, and no analytics. The privacy label of the App Store lists two items, neither linked to your identity and neither used to track you: a device identifier, which is the sealed notification token described above, and search history, which is what you type in the media search and goes to Klipy only if you turned media on.
+
+**A report.** When you report a contact and send the e-mail, NakoCorp receives your code, the contact's card (their name and their devices' public keys), the reason, and the text of the messages you chose, with their dates. Never a photo, a video or a file. We use it only to handle the report. If it leads to an exclusion, we keep it while the exclusion lasts and can be contested; otherwise we delete it once the report is settled. The person you reported is never told who reported them.
+
+**The moderation list.** For each excluded identity, NakoCorp publishes a hash of it and the day of the decision, in a signed list anyone can read, described on the [moderation page](/en/moderation/). Anyone who knows an identity's code can check whether it is excluded.
+
+**An appeal.** If you contest an exclusion, your e-mail carries a statement signed by your device. We use it, and your address, only to answer you.
 
 If you write to [support@nakocorp.com](mailto:support@nakocorp.com), we use your e-mail address and your message only to answer you, and delete them once your request is settled.
 
@@ -61,7 +95,7 @@ www.nakocorp.com uses no cookies, no analytics and no advertising. It remembers 
 
 ## Your rights
 
-Under the GDPR you may ask to access, correct or delete personal data about you, or object to its processing. Because NakoCorp holds no data about your use of the app, there is usually nothing to hand over: your data is on your iPhone, and **Erase Barking** deletes it. For any question, write to [support@nakocorp.com](mailto:support@nakocorp.com). You can also complain to the CNIL (cnil.fr) or to your own data protection authority.
+Under the GDPR you may ask to access, correct or delete personal data about you, or object to its processing. Because NakoCorp holds no data about your use of the app, apart from a report you sent, there is usually nothing to hand over: your data is on your iPhone, and **Erase Barking** deletes it. For the data Klipy receives if you turned media on, write to Klipy. For any question, write to [support@nakocorp.com](mailto:support@nakocorp.com). You can also complain to the CNIL (cnil.fr) or to your own data protection authority.
 
 ## Children
 
@@ -74,3 +108,5 @@ We will update this page when the app or the services change what they handle. T
 ## Contact
 
 NakoCorp, France. [support@nakocorp.com](mailto:support@nakocorp.com)
+
+See also the [terms of use](/en/terms/).
