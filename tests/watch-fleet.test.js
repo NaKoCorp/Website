@@ -79,3 +79,11 @@ test("a missing relay id is a problem, not a probe with a made-up id", async () 
   assert.ok(r.problems.some((p) => /BARKING_RELAY_ID/.test(p)));
   assert.ok(!f.asked.some(([t]) => t.endsWith(":4434")));
 });
+
+test("IPv6 addresses are skipped on a runner without IPv6", async () => {
+  const f = fleet({ "[2001:db8::11]:4435": { status: "timeout" } });
+  f.ipv6 = false;
+  const r = await watchFleet(f);
+  assert.deepEqual(r, { ok: true, problems: [] });
+  assert.ok(!f.asked.some(([t]) => t.startsWith("[")));
+});

@@ -10,13 +10,15 @@
 // means a copy is down. The gate identifier comes from the bulletin online,
 // once it verifies; the relay identifier from the repository variable
 // BARKING_RELAY_ID, which scripts/fleet.sh apply (Barking) keeps up to date.
-// Exits with 1 when any copy differs or does not answer, so the run fails
+// On a runner without IPv6 (GitHub's hosted runners), AAAA addresses are
+// skipped and the log says so. Exits with 1 when any copy differs or does not answer, so the run fails
 // and GitHub notifies. Only NakoCorp's own server addresses (public DNS)
 // reach the logs.
 
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { promises as dns } from "node:dns";
+import { connect } from "node:net";
 import { chmodSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -95,12 +97,29 @@ async function gateId() {
   return payload.admission?.gates?.[0]?.id ?? "";
 }
 
+/** Whether this machine reaches the IPv6 internet (GitHub's hosted runners do not). */
+function hasIpv6() {
+  return new Promise((resolve) => {
+    const socket = connect({ host: "2001:4860:4860::8888", port: 443, family: 6, timeout: 5000 });
+    const done = (ok) => {
+      socket.destroy();
+      resolve(ok);
+    };
+    socket.on("connect", () => done(true));
+    socket.on("timeout", () => done(false));
+    socket.on("error", () => done(false));
+  });
+}
+
+const ipv6 = await hasIpv6();
+if (!ipv6) console.log("No IPv6 here: only the IPv4 addresses of the fleet are checked.");
 const result = await watchFleet({
   resolve: resolveAll,
   gateKeys: gateKeysWith(await commandLine()),
   gateId: await gateId(),
   relayId: process.env.BARKING_RELAY_ID ?? "",
   now: new Date(),
+  ipv6,
 });
 for (const p of result.problems) console.log(`::error title=Barking fleet::${p}`);
 console.log(result.ok ? "Barking fleet: every gate and relay copy answers the same." : `Barking fleet: ${result.problems.length} problem(s).`);
