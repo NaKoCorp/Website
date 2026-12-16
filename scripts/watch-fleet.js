@@ -62,7 +62,11 @@ async function commandLine() {
   return exe;
 }
 
-/** `barking gate-keys target id`, as { status: "keys" | "refused" | "timeout", keys }. */
+/**
+ * `barking gate-keys target id`, as { status, keys }: "keys", "timeout" (does
+ * not respond in time), "wrongid" (the pinned handshake fails: "cannot connect
+ * to the node"), or "refused" (the copy has the identity but serves no keys).
+ */
 function gateKeysWith(exe) {
   return (target, id) =>
     new Promise((resolve) => {
@@ -82,7 +86,8 @@ function gateKeysWith(exe) {
             return resolve({ status: "refused" });
           }
         }
-        resolve({ status: /does not respond in time/.test(err) || status === null ? "timeout" : "refused" });
+        if (/does not respond in time/.test(err) || status === null) return resolve({ status: "timeout" });
+        resolve({ status: /cannot connect to the node/.test(err) ? "wrongid" : "refused" });
       });
     });
 }

@@ -87,3 +87,9 @@ test("IPv6 addresses are skipped on a runner without IPv6", async () => {
   assert.deepEqual(r, { ok: true, problems: [] });
   assert.ok(!f.asked.some(([t]) => t.startsWith("[")));
 });
+
+test("a relay copy with another identity", async () => {
+  const r = await watchFleet(fleet({ "192.0.2.12:4434": { status: "wrongid" } }));
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.problems, ["relay 192.0.2.12:4434 answers with another identity"]);
+});
