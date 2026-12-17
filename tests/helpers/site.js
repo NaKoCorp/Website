@@ -5,7 +5,7 @@ import { buildSite } from "./build.js";
 // Entries of src/ that produce passthrough copies. They are left out of the
 // temporary input so a build that rejects has no copy still in flight when the
 // input is removed.
-const PASSTHROUGH = new Set(["index.html", "assets", "CNAME"]);
+const PASSTHROUGH = new Set(["index.html", "assets", "CNAME", ".well-known"]);
 
 // Builds a temporary copy of src/ plus `files` ({ "en/blog/a.md": "..." }) and
 // calls `fn(outDir, inputDir)`. Temp input and output are always removed.
