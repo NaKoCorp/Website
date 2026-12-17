@@ -14,7 +14,7 @@
   },
   "retired_keys": [],
   "admission": {
-    "open": true,
+    "open": false,
     "gates": [
       {
         "id": "74JNORLMXFRHHW4I5SGMETTLQZBUTJBXIZEKEWT5J2TM3H5WVDCQ",
