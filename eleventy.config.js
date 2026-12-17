@@ -30,6 +30,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy({
     [join(from, "assets")]: "assets",
     [join(from, "CNAME")]: "CNAME",
+    // apple-app-site-association: the universal links of the Barking app
+    // (/card/, /node/). The Pages upload keeps it (include-hidden-files).
+    [join(from, ".well-known")]: ".well-known",
   });
   // The anonymized invoices of the public ledger (finances/README.md), for
   // the real site only: fixture builds in tests have no use for them, and a

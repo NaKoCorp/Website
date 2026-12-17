@@ -1,0 +1,90 @@
+{#- The web side of a Barking universal link (/card/, /node/; the app's
+    entitlements list www.nakocorp.com, .well-known/apple-app-site-association
+    lists the paths). With the app installed, iOS opens it and this page never
+    loads. Without it, the page offers the same link as barking://, and says
+    how to get the app.
+
+    The card or relay is in the fragment, which the browser never sends to a
+    server: Pages never sees it, and this page has no third-party script to
+    hand it to. The script only copies it into the barking:// link.
+
+    Data: `kind` ("card" or "node"). Both languages are in the page, the
+    script shows the visitor's (the "nakocorp-lang" key, else the browser's);
+    without JS, both show. -#}
+{%- set copy = {
+  card: {
+    en: { title: "Open this contact card in Barking", lead: "Someone shared their Barking contact card with you. Open it in the app to add them." },
+    fr: { title: "Ouvrez cette carte de contact dans Barking", lead: "Quelqu’un vous a partagé sa carte de contact Barking. Ouvrez-la dans l’app pour l’ajouter." }
+  },
+  node: {
+    en: { title: "Open this relay in Barking", lead: "Someone shared a Barking relay with you. Open it in the app to add it to your network." },
+    fr: { title: "Ouvrez ce relais dans Barking", lead: "Quelqu’un vous a partagé un relais Barking. Ouvrez-le dans l’app pour l’ajouter à votre réseau." }
+  }
+} -%}
+{%- set c = copy[kind] -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+{% include "partials/theme-script.njk" %}
+<title>Barking · NakoCorp</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
+<style>
+/* Brand values from tokens.css, inline like /blog/: Paper, and Ink on a dark
+   system or choice. */
+:root, :root[data-theme="light"] { --surface: #FBFAFC; --fg: #1B1720; --fg-muted: #4A4356; --accent: #6640AF; --on-accent: #FBFAFC; }
+:root[data-theme="dark"] { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; --on-accent: #120E19; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; --on-accent: #120E19; }
+}
+body { margin: 0; min-height: 100dvh; display: grid; place-content: center; padding: 1.5rem; background: var(--surface); color: var(--fg); font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-inline-size: 34rem; display: grid; gap: 2.5rem; }
+section { display: grid; gap: 1rem; }
+[hidden] { display: none !important; }
+h1 { margin: 0; font-size: 1.5rem; line-height: 1.3; }
+p { margin: 0; color: var(--fg-muted); }
+a { color: var(--accent); font-weight: 600; }
+.open { justify-self: start; display: inline-flex; align-items: center; min-block-size: 44px; padding: 0 1.25rem; border-radius: 0.5rem; background: var(--accent); color: var(--on-accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  {%- for lang in ["en", "fr"] %}
+  {%- set t = c[lang] %}
+  <section lang="{{ lang }}" data-lang="{{ lang }}">
+    <h1>{{ t.title }}</h1>
+    <p>{{ t.lead }}</p>
+    <a class="open" href="barking://{{ kind }}" data-app-link>{{ "Open in Barking" if lang == "en" else "Ouvrir dans Barking" }}</a>
+    {%- if lang == "en" %}
+    <p>Barking needs an iPhone with iOS 26 or later. Don’t have it yet? See <a href="/en/support/">how to get started</a>, or the <a href="/">Barking homepage</a>.</p>
+    {%- else %}
+    <p>Barking fonctionne sur iPhone, avec iOS 26 ou plus récent. Pas encore installé ? Voir <a href="/fr/support/">comment démarrer</a>, ou la <a href="/">page d’accueil de Barking</a>.</p>
+    {%- endif %}
+  </section>
+  {%- endfor %}
+</main>
+<script>
+(function () {
+  // The fragment carries the card or relay: copy it into the app link.
+  var hash = location.hash;
+  if (hash.length > 1) {
+    var links = document.querySelectorAll("[data-app-link]");
+    for (var i = 0; i < links.length; i++) links[i].href = "barking://{{ kind }}" + hash;
+  }
+  var lang = null;
+  try {
+    var saved = localStorage.getItem("nakocorp-lang");
+    if (saved === "en" || saved === "fr") lang = saved;
+  } catch (e) {}
+  if (!lang) lang = (navigator.language || "").slice(0, 2).toLowerCase() === "fr" ? "fr" : "en";
+  document.documentElement.lang = lang;
+  var sections = document.querySelectorAll("[data-lang]");
+  for (var j = 0; j < sections.length; j++) sections[j].hidden = sections[j].getAttribute("data-lang") !== lang;
+})();
+</script>
+</body>
+</html>
