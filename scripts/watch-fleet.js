@@ -69,8 +69,15 @@ async function commandLine() {
  */
 function gateKeysWith(exe) {
   return (target, id) =>
-    new Promise((resolve) => {
-      const child = spawn(exe, ["gate-keys", target, id], { stdio: ["ignore", "pipe", "pipe"], env: { PATH: process.env.PATH } });
+    new Promise((resolve, reject) => {
+      let child;
+      try {
+        child = spawn(exe, ["gate-keys", target, id], { stdio: ["ignore", "pipe", "pipe"], env: { PATH: process.env.PATH } });
+      } catch (e) {
+        // ENOEXEC and the like: the command line itself cannot run here (another
+        // platform's build: set CENSUS_TARGET). Not a fleet problem.
+        return reject(new Error(`cannot run ${exe}: ${e.code ?? e.message} (CENSUS_TARGET picks the build)`));
+      }
       let out = "";
       let err = "";
       child.stdout.on("data", (d) => (out += d));
