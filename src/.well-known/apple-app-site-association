@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["UFKR92LK76.com.nakocorp.barking"],
+        "components": [
+          { "/": "/card/", "comment": "A contact card, in the fragment: https://www.nakocorp.com/card/#<card>" },
+          { "/": "/node/", "comment": "A relay, in the fragment: https://www.nakocorp.com/node/#<id>@<host:port>" }
+        ]
+      }
+    ]
+  }
+}
