@@ -5,8 +5,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Hourly: census of the Barking network for the map (/en/network/), and the
-  # documentation of any new Barking release.
+  # Hourly: census of the Barking network for the map (/en/network/), the
+  # documentation of any new Barking release, and the watch of NakoCorp's fleet.
   schedule:
     - cron: "17 * * * *"
 
@@ -39,6 +39,32 @@ jobs:
           path: moderation/gate-keys.fetched.json
           retention-days: 1
           if-no-files-found: error
+
+  # The hourly watch of NakoCorp's Barking fleet (scripts/watch-fleet.js), in
+  # a job of its own without any secret: every gate copy behind
+  # gate.barking.nakocorp.com serves the same day keys (tomorrow's included)
+  # and every relay copy behind push.barking.nakocorp.com answers. A failure
+  # fails the run, so GitHub notifies; it blocks nothing else. The relay id is
+  # public: the repository variable BARKING_RELAY_ID, set by Barking's
+  # scripts/fleet.sh apply.
+  watch-fleet:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Every gate and relay copy answers the same
+        env:
+          BARKING_RELAY_ID: ${{ vars.BARKING_RELAY_ID }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/watch-fleet.js
 
   # The moderation bulletin (Barking anti-abuse spec §6.4), signed in a job of
   # its own: the only one that sees MODERATION_BULLETIN_KEY, a secret of the
