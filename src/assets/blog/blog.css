@@ -621,6 +621,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .topic[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
 .topic-count { color: var(--fg-soft); font-variant-numeric: tabular-nums; }
 .topic[aria-pressed="true"] .topic-count { color: inherit; opacity: .75; }
+/* The tag that filters, by its name, and its clear control (an
+   .index-clear, the `cross` icon before its word). */
+.index-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg); }
+.index-filter[hidden] { display: none; }
+.index-filter .index-clear { display: inline-flex; align-items: center; gap: 8px; }
 .index-count { margin: 0 0 16px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); font-variant-numeric: tabular-nums; }
 .index-count:empty { display: none; }
 /* The latest article is the feature card; its row in the list shows only
@@ -661,6 +666,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   text-align: start;
 }
 .index-clear:hover { border-color: var(--accent); color: var(--accent); }
+/* After the rule above, whose min-block-size would otherwise win over the
+   finger-sized target set with the topics. */
+@media (hover: none), (pointer: coarse) {
+  .index-clear { min-block-size: 44px; }
+}
 
 /* ARTICLE HEADER */
 .article-hero { padding: 64px 0 56px; }

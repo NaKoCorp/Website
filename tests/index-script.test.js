@@ -32,14 +32,15 @@ function el(attrs = {}, extra = {}) {
 }
 let doc;
 
-function page({ topicButtons = ["protocol"] } = {}) {
+function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
   const body = el();
   doc = { activeElement: body, body, listeners: {}, documentElement: { dataset: {} } };
   doc.addEventListener = (type, fn) => (doc.listeners[type] ??= []).push(fn);
 
   const rows = ["2026-12-01", "2026-11-20", "2026-11-18"].map((date, i) => {
     const li = el({ "data-date": `${date}T10:00:00Z`, "data-tags": i === 1 ? "protocol rust" : "barking", "data-search": `article ${i}` });
-    const tag = el({ href: "https://site/en/blog/?topic=protocol" }, { href: "https://site/en/blog/?topic=protocol", tagName: "A" });
+    const href = `https://site/en/blog/?topic=${tagName}`;
+    const tag = el({ href }, { href, tagName: "A" });
     tag.parent = li;
     tag.closest = (sel) => (sel === "a.tag" ? tag : null);
     li.children.push(tag);
@@ -58,9 +59,16 @@ function page({ topicButtons = ["protocol"] } = {}) {
   const topics = [el({ "data-topic": "" }), ...topicButtons.map((t) => el({ "data-topic": t }))];
   const orders = [el({ "data-order": "newest" }), el({ "data-order": "oldest" })];
   const tools = el({ "data-result-one": "1 article", "data-result-many": "{n} articles" });
-  tools.querySelector = (sel) => (sel === "[data-index-search]" ? input : null);
+  const filterText = el();
+  const filterClear = el({}, { tagName: "BUTTON" });
+  const filterNote = el({ "data-label": "Filtered by the topic {tag}" });
+  filterNote.hidden = true;
+  filterNote.querySelector = (sel) => (sel === "[data-index-filter-text]" ? filterText : sel === "[data-index-filter-clear]" ? filterClear : null);
+  const parts_ = { "[data-index-search]": input, "[data-index-filter]": filterNote };
+  tools.querySelector = (sel) => parts_[sel] ?? null;
   tools.querySelectorAll = (sel) => (sel === "[data-topic]" ? topics : sel === "[data-order]" ? orders : []);
-  const resultsTitle = el({ tabindex: "-1" });
+  const resultsTitle = el();
+  const count = el();
   const empty = el();
   empty.querySelector = () => el();
   const parts = {
@@ -69,7 +77,7 @@ function page({ topicButtons = ["protocol"] } = {}) {
     "[data-index-feature]": el(),
     "[data-index-title]": el(),
     "[data-index-results-title]": resultsTitle,
-    "[data-index-count]": el(),
+    "[data-index-count]": count,
     "[data-index-empty]": empty,
     "[data-index-clear]": el(),
   };
@@ -89,7 +97,7 @@ function page({ topicButtons = ["protocol"] } = {}) {
     clearTimeout,
   };
   sandbox.window = sandbox;
-  return { sandbox, rows, list, topics, input, resultsTitle, body };
+  return { sandbox, rows, list, topics, input, resultsTitle, body, filterNote, filterText, filterClear, count };
 }
 
 async function run(options) {
@@ -115,14 +123,45 @@ test("a tag pressed in the list filters in place and leaves the focus on the top
   assert.equal(doc.activeElement, protocol, "the focus is on the pressed topic, not lost to the page");
 });
 
-test("a tag with no topic button of its own leaves the focus on the results heading", async () => {
-  const template = await readFile("src/_includes/layouts/blog-index.njk", "utf8");
-  assert.match(template, /<h2 class="visually-hidden" tabindex="-1" data-index-results-title hidden>/, "the heading can take the focus");
-  const p = await run({ topicButtons: [] });
+test("a tag with no topic button of its own is said in sight, and the focus goes to the control that clears it", async () => {
+  // As #reliability or #p2p: a tag of one article only has no topic button.
+  const p = await run({ topicButtons: ["protocol"], tag: "rust" });
+  assert.equal(p.filterNote.hidden, true, "nothing is said while no tag filters");
   p.rows[1].tag.focus();
   clickTag(p, p.rows[1]);
-  assert.equal(doc.activeElement, p.resultsTitle);
-  assert.notEqual(doc.activeElement, p.body);
+  assert.equal(p.filterNote.hidden, false, "the page says which tag filters");
+  assert.equal(p.filterText.textContent, "Filtered by the topic #rust");
+  assert.ok(p.topics.every((b) => b.getAttribute("aria-pressed") === "false"), "no topic is pressed: the sentence says it");
+  assert.equal(doc.activeElement, p.filterClear, "the focus is on a control in sight, not a hidden heading");
+  assert.equal(p.count.textContent, "1 article", "the live region still says the count");
+  // The control clears the tag; the focus goes to "All", pressed again.
+  for (const fn of p.filterClear.listeners.click) fn({});
+  assert.equal(p.filterNote.hidden, true);
+  assert.equal(p.topics[0].getAttribute("aria-pressed"), "true");
+  assert.equal(doc.activeElement, p.topics[0]);
+  assert.ok(p.rows.every((li) => !li.hidden));
+});
+
+test("a tag with a topic button is said in sight too, the focus on its pressed topic", async () => {
+  const p = await run();
+  p.rows[1].tag.focus();
+  clickTag(p, p.rows[1]);
+  assert.equal(p.filterNote.hidden, false);
+  assert.equal(p.filterText.textContent, "Filtered by the topic #protocol");
+  assert.equal(doc.activeElement, p.topics.find((b) => b.getAttribute("data-topic") === "protocol"));
+});
+
+test("the sentence and its control are in the tools, hidden without a script, in both languages", async () => {
+  const template = await readFile("src/_includes/layouts/blog-index.njk", "utf8");
+  const tools = /<div class="index-tools"[\s\S]*?data-index-tools hidden[\s\S]*?\n  <\/div>/.exec(template)?.[0] ?? "";
+  assert.match(tools, /<p class="index-filter" data-index-filter data-label="\{\{ l\.filteredBy \}\}" hidden>/);
+  assert.match(tools, /<button type="button" class="index-clear" data-index-filter-clear>\{% icon "cross", 12, "control" %\}<span>\{\{ l\.clearTopic \}\}<\/span><\/button>/);
+  const { labels } = await import("../lib/i18n.js");
+  for (const lang of ["en", "fr"]) {
+    assert.match(labels[lang].filteredBy, /\{tag\}/, lang);
+    assert.ok(labels[lang].clearTopic, lang);
+  }
+  assert.notEqual(labels.en.clearTopic, labels.fr.clearTopic);
 });
 
 test("no single character key moves the focus: the page keeps the browser's own keys", async () => {

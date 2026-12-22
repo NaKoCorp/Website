@@ -37,6 +37,10 @@
   // heading (visually hidden) keeps one above the results.
   var resultsTitle = root.querySelector("[data-index-results-title]");
   var count = root.querySelector("[data-index-count]");
+  // The tag that filters, said in sight with the control that clears it.
+  var filterNote = tools.querySelector("[data-index-filter]");
+  var filterText = filterNote.querySelector("[data-index-filter-text]");
+  var filterClear = filterNote.querySelector("[data-index-filter-clear]");
   // No result: one tile (the quiet sky, a sentence, the clear button) in
   // place of the card and the list.
   var empty = root.querySelector("[data-index-empty]");
@@ -93,6 +97,8 @@
     sorted.forEach(function (li) { list.appendChild(li); });
 
     topicButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-topic") === state.topic)); });
+    filterNote.hidden = !state.topic;
+    filterText.textContent = state.topic ? filterNote.getAttribute("data-label").replace("{tag}", "#" + state.topic) : "";
     orderButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-order") === state.order)); });
 
     // The count is the live region: with no result it says the empty
@@ -140,9 +146,17 @@
     tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     // Sorting the list moved the row that held the focus, and the browser
     // dropped it to the page: it goes to the topic just pressed, else to the
-    // results heading, so the next Tab goes on from the results.
+    // control that clears the tag, beside the sentence that names it; the
+    // next Tab goes on from there to the results.
     var pressed = topicButtons.filter(function (b) { return b.getAttribute("data-topic") === t; })[0];
-    (pressed || resultsTitle).focus({ preventScroll: true });
+    (pressed || filterClear).focus({ preventScroll: true });
+  });
+  // Clearing the tag keeps the search and the order; the focus goes to
+  // "All", now pressed, else to the search field.
+  filterClear.addEventListener("click", function () {
+    state.topic = "";
+    apply();
+    (topicButtons[0] || input).focus();
   });
   root.querySelector("[data-index-clear]").addEventListener("click", function () {
     state = { q: "", topic: "", order: "newest" };
