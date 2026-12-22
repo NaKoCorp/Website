@@ -338,3 +338,41 @@
 @media (max-width: 400px) {
   .site-nav .brand-name { display: none; }
 }
+
+/* SKY: a live scene's figure in the page's column. design/web/sky.css draws
+   it; here it takes the column's width and sits on the dot grid, 12 pitches
+   under what comes before it. */
+.sky-figure { margin-block: calc(12 * var(--pitch)) 0; }
+/* Under 18em sky.css hides the sky, its key and Pause: no margin for nothing. */
+@media (width < 18em) {
+  .sky-figure { margin-block: 0; }
+}
+
+/* The Pause control comes with sky.js, which adds it only with a script and
+   without reduced motion: its band is reserved under the key in exactly those
+   conditions, and the control takes the band's place when it arrives, so
+   nothing moves and no empty band shows where no control comes. The band is
+   the control's margin and height as sky.css sets them: 3 pitches, then a
+   line of body-sm text, a pitch of padding above and below and a 1px border,
+   at least 24px (44px under a coarse pointer). The control is a block here,
+   so no line box around it adds height. A label that wraps (a narrow figure,
+   large text) pushes the text below down rather than cover the key. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .sky-figure[data-cycle]:not([data-cycle="0"]) {
+    --sky-pause-size: max(24px, 2 * var(--pitch) + 1.5 * var(--size-body-sm) + 2px);
+    padding-block-end: calc(3 * var(--pitch) + var(--sky-pause-size));
+  }
+  .sky-figure[data-cycle]:not([data-cycle="0"]):has(> .sky-pause) { padding-block-end: 0; }
+  @media (pointer: coarse) {
+    .sky-figure[data-cycle]:not([data-cycle="0"]) {
+      --sky-pause-size: max(44px, 2 * var(--pitch) + 1.5 * var(--size-body-sm) + 2px);
+    }
+  }
+  /* sky.css hides the control under 18em of text and in print: no band there. */
+  @media (width >= 18em) {
+    .sky-figure > .sky-pause { display: flex; inline-size: fit-content; }
+  }
+  @media (width < 18em), print {
+    .sky-figure[data-cycle]:not([data-cycle="0"]) { padding-block-end: 0; }
+  }
+}

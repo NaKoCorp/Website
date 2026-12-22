@@ -532,8 +532,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-home-figure:not(:has(*)) { display: none; }
 .docs-home-figure { position: sticky; top: calc(var(--docs-top) + 24px); margin: 0; }
 .docs-home .docs-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+/* At large text on a phone, "Documentation" is wider than the column: it
+   breaks (with a hyphen where the language allows) rather than scroll. */
 .docs-home .docs-head h1 {
   max-width: 18ch;
+  overflow-wrap: break-word;
+  hyphens: auto;
   margin-bottom: 16px;
   font-size: var(--size-display-hero);
   line-height: 1.1;
@@ -619,6 +623,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   .docs-grid { grid-template-columns: 13rem minmax(0, 70ch); column-gap: 32px; justify-content: start; }
   .docs-onpage { display: none; }
   .docs-onpage-top { display: block; }
+}
+/* The docs home's figure column is 26rem: in em, this query follows the
+   reader's text size (1100px at the default 16px), so at large text the main
+   column never shrinks beside it. */
+@media (max-width: 68.75em) {
   .docs-home { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
   .docs-home-figure { position: static; max-width: 36rem; }
 }

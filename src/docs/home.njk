@@ -5,8 +5,9 @@ pagination:
   alias: home
 permalink: "{{ home.url }}"
 ---
-{#- The docs home of one version and language (lib/docs.js `homes`): four
-    task cards, then the start and contribute sections, then the route figure.
+{#- The docs home of one version and language (lib/docs.js `homes`): the
+    head and its scene, four task cards, then the start and contribute
+    sections, then the route figure.
     The release is named once, in the docs bar above, not under the H1.
     Each card lists three pages; Security has two of its own, so it borrows
     the limits page ("know the limits before you rely on it"). -#}
@@ -25,6 +26,9 @@ permalink: "{{ home.url }}"
       <h1>{{ l.docsTitle }}</h1>
       <p class="article-lead">{{ l.docsLead }}</p>
     </header>
+    {#- The docs home's one shared scene, at its head (grade 3): many relays
+        and people, no hub. Not the home page's. -#}
+    {% sky "no-centre", lang %}
     <div class="docs-cards">
       {%- for task in tasks %}
       {%- for s in sections %}{% if s.id == task.id %}
