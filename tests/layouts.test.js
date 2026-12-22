@@ -290,3 +290,35 @@ test("cover and diagram motion is opt-in and never loops forever", async () => {
       assert.match(decl, /^animation(-name)?:\s*none\b/, `${file}: ${decl}`);
   }
 });
+
+// Every rule of a stylesheet, with the at-rules that hold it (comments out).
+function rulesOf(css) {
+  const found = [];
+  const walk = (text, within) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open < 0) break;
+      const prelude = text.slice(i, open).trim().split(";").pop().trim();
+      let depth = 1, j = open + 1;
+      for (; j < text.length && depth; j++) depth += text[j] === "{" ? 1 : text[j] === "}" ? -1 : 0;
+      const body = text.slice(open + 1, j - 1);
+      if (prelude.startsWith("@")) walk(body, [...within, prelude]);
+      else found.push({ selector: prelude, body, within });
+      i = j;
+    }
+  };
+  walk(css.replace(/\/\*[\s\S]*?\*\//g, ""), []);
+  return found;
+}
+
+test("a heading's word is hyphenated only on a screen under 18em, in every stylesheet of the site and the blog", async () => {
+  for (const file of ["src/assets/css/site.css", "src/assets/blog/blog.css"]) {
+    const rules = rulesOf(await readFile(file, "utf8"));
+    const headings = rules.filter((r) => /\bh[1-3]\b/.test(r.selector) && /hyphens:\s*auto/.test(r.body));
+    assert.ok(headings.length > 0, `${file}: no heading is ever hyphenated`);
+    for (const rule of headings) {
+      assert.deepEqual(rule.within, ["@media (width < 18em)"], `${file}: "${rule.selector}" hyphenates outside the narrow-screen query`);
+    }
+  }
+});

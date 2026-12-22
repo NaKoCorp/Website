@@ -61,9 +61,16 @@ main p { margin: 0; }
 /* A word longer than its column (large text on a narrow screen) breaks
    rather than pushes the page sideways. */
 main { overflow-wrap: break-word; }
-/* Headings and table cells break with a hyphen at a syllable, in the page's
-   language; a word that still cannot fit breaks anywhere. */
-main :is(h1, h2, h3), .compare :is(th, td) { hyphens: auto; }
+/* Table cells break with a hyphen at a syllable, in the page's language.
+   A word of a heading is split only when it cannot fit on a line of its
+   own: with a hyphen only on a screen under 18em, where the text is so
+   large for the screen that the longest heading words no longer fit
+   (measured: none fails from 17.6em up, at every text size); elsewhere it
+   is never split. The same rule and width as the blog's headings. */
+.compare :is(th, td) { hyphens: auto; }
+@media (width < 18em) {
+  main :is(h1, h2, h3) { hyphens: auto; }
+}
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .section { padding: var(--section-y) 0; }

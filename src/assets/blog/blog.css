@@ -492,10 +492,17 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .post-item h3 a { color: var(--fg); }
 .post-item h3 a:hover { color: var(--accent); }
 .post-item p { margin: 8px 0 0; color: var(--fg-muted); }
-/* A word longer than its column (large text on a narrow screen) breaks at a
-   syllable, in the page's language, else anywhere: nothing scrolls sideways
-   and nothing is clipped. */
-.feature-body h2, .post-item h3, .article-head h1 { hyphens: auto; overflow-wrap: break-word; }
+/* A word of a heading is split only when it cannot fit on a line of its
+   own: always where it must (nothing scrolls sideways, nothing is clipped),
+   with a hyphen at a syllable only on a screen under 18em, where the text
+   is so large for the screen that the longest heading words no longer fit
+   (measured: none fails from 17.6em up, at every text size). The same rule
+   and width as the home page's headings (site.css) and the sky (sky.css);
+   the article's own headings break by .prose's overflow-wrap. */
+.feature-body h2, .post-item h3, .article-head h1 { overflow-wrap: break-word; }
+@media (width < 18em) {
+  .feature-body h2, .post-item h3, .article-head h1, .prose :is(h2, h3) { hyphens: auto; }
+}
 
 .post-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
 .post-item .post-tags { margin-top: 12px; }
