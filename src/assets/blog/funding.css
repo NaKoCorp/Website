@@ -19,10 +19,13 @@
   border-radius: var(--radius-chip);
   background: var(--surface-alt);
 }
+/* A tab is a flex box that centres one label; the label is a line of text,
+   the icon before the first word, so a label that wraps keeps every line
+   centred with the icon on the first. */
 .funding-tabs a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
   min-block-size: 36px;
   padding: 0 14px;
   border-radius: var(--radius-btn);
@@ -30,8 +33,9 @@
   font-size: 0.8125rem;
   color: var(--fg-muted);
   text-decoration: none;
-  transition: color .15s ease, background-color .15s ease;
 }
+/* The icon centres on the words without making their line taller. */
+.funding-tabs .icon { margin-block: -4px; margin-inline-end: 8px; }
 .funding-tabs a:hover { color: var(--fg); background: var(--surface-card); }
 .funding-tabs a[aria-current] { color: var(--fg); font-weight: 600; background: var(--surface-card); box-shadow: 0 0 0 1px var(--border-strong); }
 /* Each tab: its 24px pixel icon, then its word, both in the word's colour. */
@@ -57,7 +61,6 @@
   background: var(--surface-card);
   color: var(--fg);
   text-decoration: none;
-  transition: border-color .15s ease;
 }
 .prose .ledger-link:hover { border-color: var(--accent); color: var(--fg); }
 .prose .ledger-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -163,9 +166,12 @@
 .prose .buys-no li { color: var(--fg-muted); }
 
 /* LEDGER SUMMARY (transparency): four figures, one row. */
+/* The figures wrap to as many rows as their words need: a figure is never
+   cut, at any width or text size. A row the figures do not fill is shared
+   by the ones on it, so the hairline grid shows no empty cell. */
 .prose .ledger-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1px;
   margin: 1em 0 0;
   border: 1px solid var(--border);
@@ -173,7 +179,7 @@
   background: var(--border);
   overflow: hidden;
 }
-.ledger-summary > div { display: grid; grid-template-rows: 1fr auto; align-content: space-between; padding: 14px 16px; background: var(--surface-card); }
+.ledger-summary > div { flex: 1 1 8em; min-inline-size: 0; overflow-wrap: break-word; display: grid; grid-template-rows: 1fr auto; align-content: space-between; padding: 14px 16px; background: var(--surface-card); }
 .ledger-summary dt { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
 .prose .ledger-summary dd { margin: 8px 0 0; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
 .prose .ledger-summary + p { margin-top: 12px; }
@@ -230,25 +236,21 @@
   /* $45 and $50 sit 20% apart: on a narrow bar only the ends keep a label. */
   .prose .goal-ticks li:not(:first-child, :last-child) { visibility: hidden; }
   .funding-tabs { display: flex; }
-  /* Both tabs centred alike, also when a large text size wraps a tab's
-     words: the tab lays its icon and words out as one line of text, so
-     each line is centred, the icon before the first word. */
-  .funding-tabs a { flex: 1; display: block; align-content: center; text-align: center; padding: 0 4px; }
-  /* The icon centres on the words without making their line taller. */
-  .funding-tabs a .icon { margin-block: -4px; margin-inline-end: 8px; }
+  /* Both tabs centred alike, with room above and below a label that wraps. */
+  .funding-tabs a { flex: 1; padding: 6px 4px; text-align: center; }
   .prose .goal, .prose .spend { padding: 16px; }
   .goal-value { font-size: 1.375rem; }
   .prose .tier { grid-template-columns: 4.75rem minmax(0, 1fr); gap: 12px; padding: 14px 16px; }
   .prose .buys { grid-template-columns: 1fr; }
-  .prose .ledger-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .prose .spend-months li { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }
   .prose .spend-months .spend-bar { grid-column: 1 / -1; grid-row: 2; }
   .prose .spend-legend li { grid-template-columns: 10px minmax(0, 1fr) auto; }
   .prose .spend-legend .spend-share { grid-column: 2 / -1; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .funding-tabs a, .prose .ledger-link { transition: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .funding-tabs a { transition: color .15s ease, background-color .15s ease; }
+  .prose .ledger-link { transition: border-color .15s ease; }
 }
 @media (forced-colors: active) {
   .goal-part, .goal-fill, .spend-seg, .spend-swatch, .goal-swatch, .spend-share::after { forced-color-adjust: none; }

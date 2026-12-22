@@ -3,6 +3,6 @@
     `fundingTabs: true` on a page (layouts/page.njk). -#}
 {%- set l = site.labels[lang] -%}
 <nav class="funding-tabs" aria-label="{{ l.fundingTabs }}">
-  <a href="{{ l.sponsorUrl }}"{% if page.url == l.sponsorUrl %} aria-current="page"{% endif %}>{% icon "heart", 24, "control" %}{{ l.navSponsor }}</a>
-  <a href="{{ l.transparencyUrl }}"{% if page.url == l.transparencyUrl %} aria-current="page"{% endif %}>{% icon "invoice", 24, "control" %}{{ l.transparency }}</a>
+  <a href="{{ l.sponsorUrl }}"{% if page.url == l.sponsorUrl %} aria-current="page"{% endif %}><span>{% icon "heart", 24, "control" %}{{ l.navSponsor }}</span></a>
+  <a href="{{ l.transparencyUrl }}"{% if page.url == l.transparencyUrl %} aria-current="page"{% endif %}><span>{% icon "invoice", 24, "control" %}{{ l.transparency }}</span></a>
 </nav>
