@@ -1,5 +1,4 @@
-// Network map page: how old the census is, and the link between a country on
-// the map and its rows in the list. The page reads fine without it.
+// Network map page: how old the census is. The page reads fine without it.
 (function () {
   var STALE_SECS = 3 * 3600;
   var JUST_NOW = { en: "just now", fr: "à l’instant" };
@@ -34,25 +33,4 @@
       if (!document.hidden) { tick(); timer = setInterval(tick, 60000); }
     });
   }
-
-  var canvas = document.querySelector(".net-canvas");
-  if (!canvas) return;
-  var linked = document.querySelectorAll(".net-lit[data-country], .net-marker[data-country], .net-table tr[data-country]");
-
-  var focus = function (code) {
-    if (code) canvas.setAttribute("data-focus", code);
-    else canvas.removeAttribute("data-focus");
-    linked.forEach(function (el) {
-      el.classList.toggle("is-focus", !!code && el.getAttribute("data-country") === code);
-    });
-  };
-
-  document.querySelectorAll(".net-marker, .net-table tbody tr").forEach(function (el) {
-    var code = el.getAttribute("data-country");
-    if (!code) return;
-    el.addEventListener("mouseenter", function () { focus(code); });
-    el.addEventListener("mouseleave", function () { focus(null); });
-    el.addEventListener("focusin", function () { focus(code); });
-    el.addEventListener("focusout", function () { focus(null); });
-  });
 })();

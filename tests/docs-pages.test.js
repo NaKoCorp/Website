@@ -98,11 +98,75 @@ test("a French page declares its language and its English twin", async () => {
   assert.match(html, /Synchronisation/);
 });
 
+// On a phone, in French or at large text, the path is wider than the room
+// beside the version switch: it wraps rather than run into itself or under
+// the switch, the current page's name whole or on several lines, never cut;
+// when even the shortest path cannot sit beside the switch, the switch goes
+// to a line of its own, on the right. The bar is then taller than one line,
+// so the docs bar says its height to the offsets under it.
+test("the docs path wraps, never cut or under the version switch, and the bar says its height", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (sel) => {
+    const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
+    assert.ok(m, sel);
+    return m[1];
+  };
+  const crumbs = css.match(/[^{}]*\.docs-crumbs[^{}]*\{[^}]*\}/g).join("\n");
+  assert.doesNotMatch(crumbs, /text-overflow|overflow: hidden/, "the path is never cut");
+  assert.match(rule(".docs-crumbs ol"), /flex-wrap: wrap;/);
+  assert.doesNotMatch(rule(".docs-crumbs ol"), /white-space: nowrap/);
+  // A step of the path never shrinks under its word; the current page wraps.
+  assert.match(rule(".docs-crumbs a"), /white-space: nowrap;/);
+  assert.match(rule(".docs-crumbs [aria-current]"), /overflow-wrap: anywhere;/);
+  assert.match(rule(".docs-bar-inner"), /flex-wrap: wrap;/);
+  assert.match(rule(".docs-crumbs"), /flex: 1 1 \d+em;/);
+  assert.match(rule(".docs-bar-right"), /margin-inline-start: auto;/);
+  // The bar's height, measured, for the sticky offsets and the scroll padding.
+  const bar = await readFile("src/_includes/partials/docs-bar.njk", "utf8");
+  assert.match(bar, /new ResizeObserver\(function \(\) \{ document\.documentElement\.style\.setProperty\("--docs-bar-h", b\.offsetHeight \+ "px"\); \}\)\.observe\(b\);/);
+  assert.match(css, /--docs-bar-h: 49px;/, "without a script, one line");
+});
+
+// With large text on a phone the path wraps over two or three lines, and the
+// site nav and the docs bar stuck together took a third of a 320 x 640
+// screen. Where the screen is under 20em wide or high (320px at the default
+// text size, so a phone with its text at 200 %), the bar stays at the top of
+// the page and scrolls away with it; the site nav alone sticks, and the
+// scroll padding counts it alone. Elsewhere nothing changes.
+test("on a screen small for its text the docs bar scrolls away, and the scroll padding no longer counts it", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const blocks = [...css.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^}]*\})*)\s*\}/g)].map((m) => ({ query: m[1].trim(), body: m[2] }));
+  const small = blocks.filter((b) => b.query === "(width < 20em) or (height < 20em)").map((b) => b.body).join("\n");
+  assert.match(small, /\.docs-bar \{[^}]*position: relative;[^}]*top: auto;/, "the docs bar still sticks on a screen small for its text");
+  assert.match(small, /:root \{[^}]*--docs-top: var\(--docs-nav-h\);/, "the scroll padding still counts a bar that no longer sticks");
+  // The bar is sticky everywhere else, under the site nav.
+  assert.match(css, /(?:^|\n)\.docs-bar \{[^}]*position: sticky;[^}]*top: var\(--docs-nav-h\);/);
+  for (const b of blocks) {
+    if (b.query === "(width < 20em) or (height < 20em)") continue;
+    assert.doesNotMatch(b.body, /(?:^|\})\s*\.docs-bar \{[^}]*position:/, `${b.query}: the bar's position changes under another query`);
+  }
+  // The scroll padding is the stuck height: the nav and the bar, or the nav alone.
+  assert.match(css, /html:has\(\.docs-bar\) \{ scroll-padding-top: calc\(var\(--docs-top\) \+ 16px\); \}/);
+});
+
+// The open version list hangs from the right of its switch, which sits on
+// the right gutter. At 11rem it ran 88px off the left edge of a 280px screen
+// with large text (48px at 320px): it is never wider than the screen between
+// its gutters, so it stays inside it, anchored where it was.
+test("the open version list is never wider than the screen between its gutters", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const list = /(?:^|\n)\.docs-version ul \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(list, /right: 0;/);
+  assert.match(list, /min-width: min\(11rem, 100vw - 2 \* var\(--gutter-mobile\)\);/, "the list is at least 11rem even on a screen narrower than that");
+  assert.match(list, /max-width: calc\(100vw - 2 \* var\(--gutter-mobile\)\);/, "the list can be wider than the screen");
+});
+
 test("a page has its sidebar, body, on-this-page list, meta line and prev link", async () => {
   const f = await site();
   const html = f["en/docs/cli/sync"];
   assert.match(html, /class="docs-sidebar"[\s\S]*?href="\/en\/docs\/cli\/sync\/" aria-current="page"/);
-  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<\/summary>/);
+  // Its word, then the chevron pixel icon.
+  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<svg class="icon"[^>]* width="12" height="12"[^>]*>[\s\S]*?<\/svg><\/summary>/);
   assert.match(html, /The sync command pulls new messages\./);
   assert.match(html, /class="docs-onpage"[\s\S]*?href="#syncing"/);
   assert.match(html, /Barking 0\.11\.2/);
@@ -245,6 +309,9 @@ test("a page carries the copy labels, steps and callouts the script and styles u
   assert.match(html, /<ol class="steps" role="list">/);
   assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
   assert.match(html, /<aside class="callout callout-warning">/);
+  // docs.js puts the copy button's icons beside its word, from the page.
+  for (const name of ["copy", "done"])
+    assert.match(html, new RegExp(`<template data-copy-icon="${name}"><svg class="icon"[^>]* width="12" height="12"[^>]*>[\\s\\S]*?</svg></template>`), name);
 });
 
 test("the sidebar and on-this-page list, written twice, repeat no id", async () => {
@@ -264,6 +331,34 @@ test("a figure comment renders its figure, in the page's language, revealed by d
   assert.match(en, /<title id="sync-cycle-title">One sync with the relays<\/title>/);
   assert.match(fr, /<title id="sync-cycle-title">Une synchronisation avec les relais<\/title>/);
   assert.doesNotMatch(f["en/docs/cli/sync"], /<!--\s*figure/);
+});
+
+test("the docs home holds one live scene, named and described in the page's language, with its key", async () => {
+  const f = await site();
+  const expected = {
+    "en/docs": { lang: "en", title: "No centre", key: "Key", pause: "Pause: No centre" },
+    "fr/docs": { lang: "fr", title: "Pas de centre", key: "Légende", pause: "Pause\u00a0: Pas de centre" },
+    "en/docs/0.10": { lang: "en", title: "No centre", key: "Key", pause: "Pause: No centre" },
+  };
+  for (const [p, want] of Object.entries(expected)) {
+    const html = f[p];
+    assert.equal(html.match(/<figure class="sky-figure"/g)?.length, 1, `${p}: one live scene`);
+    const figure = /<figure class="sky-figure"[\s\S]*?<\/ul>\s*<\/figure>/.exec(html)?.[0] ?? "";
+    assert.match(figure, new RegExp(`^<figure class="sky-figure" data-sky="no-centre-${want.lang}" data-cycle="\\d+" data-pause-label="${want.pause}"[^>]* lang="${want.lang}">`), p);
+    // Each layout is one image named by its title and described.
+    const images = figure.match(/<svg [^>]*role="img"[^>]*>/g) ?? [];
+    assert.ok(images.length > 0, p);
+    for (const svg of images) {
+      const id = /aria-labelledby="([^"]+)"/.exec(svg)?.[1];
+      const desc = /aria-describedby="([^"]+)"/.exec(svg)?.[1];
+      assert.match(figure, new RegExp(`<title id="${id}">${want.title}</title>`), p);
+      assert.match(figure, new RegExp(`<desc id="${desc}">[^<]{40,}</desc>`), p);
+    }
+    assert.match(figure, new RegExp(`<ul class="sky-key" role="list" aria-label="${want.key}">[\\s\\S]*?<li>`), p);
+    // At the head: after the page's header, before the task cards.
+    const at = html.indexOf('<figure class="sky-figure"');
+    assert.ok(html.indexOf('<header class="docs-head">') < at && at < html.indexOf('class="docs-cards"'), p);
+  }
 });
 
 test("the docs home shows the route figure where docs.js reveals figures", async () => {
@@ -316,4 +411,47 @@ test("the folded section tree is a nav landmark before the article; a section's 
 test("a screenshot carries its width and height", async () => {
   const f = await site();
   assert.match(f["en/docs/cli/sync"], /<img src="\/docs-assets\/0\.11\/screens\/x-light\.png" alt="[^"]*" width="60" height="130"/);
+});
+
+test("a screenshot in the docs keeps the prose rhythm above it, at every width", async () => {
+  const docs = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const blog = await readFile("src/assets/blog/blog.css", "utf8");
+  // The prose rhythm: the space between two blocks (after a callout, a
+  // paragraph, a list or a code block), and the shorter one after a heading.
+  const between = /\.prose > \* \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  const afterHeading = /\.prose h2 \+ \*, \.prose h3 \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  assert.ok(between && afterHeading, "blog.css keeps its prose rhythm");
+  // The articles' own screenshot rule zeroes the figure's margins on a
+  // narrow screen and outranks the rhythm, so the docs' rule states the top
+  // margin itself, at every width, rather than inherit a zero.
+  const own = /^\.docs-main \.prose figure\.shot \{([^}]*)\}/m.exec(docs)?.[1] ?? "";
+  assert.match(own, new RegExp(`margin: ${between.replace(".", "\\.")} 0 0;`), `the screenshot's rule: ${own.trim()}`);
+  assert.match(docs, new RegExp(`^\\.docs-main \\.prose :is\\(h2, h3\\) \\+ figure\\.shot \\{ margin-top: ${afterHeading.replace(".", "\\.")}; \\}`, "m"));
+  // No query of the docs takes that top margin away again.
+  for (const [, selector, body] of docs.matchAll(/([^{}]*figure\.shot[^{}]*)\{([^}]*)\}/g)) {
+    if (/>\s*picture/.test(selector) || body === own) continue;
+    assert.doesNotMatch(body, /(^|;)\s*margin(-top|-block-start|-block)?\s*:\s*0(;|\s*$)/, selector.trim());
+  }
+});
+
+test("at large text the docs home takes one column, and its title breaks rather than scroll sideways", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  // In em, so that a larger default text size counts as a narrower window:
+  // the main column never shrinks beside the route figure's 26rem.
+  const query = [...css.matchAll(/@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/g)].map((m) => m[1]).find((q) => q.includes(".docs-home")) ?? "";
+  assert.match(query, /\.docs-home \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 48px; \}/);
+  assert.match(query, /\.docs-home-figure \{ position: static; max-width: 36rem; \}/);
+  // The docs columns are in rem, so the queries that drop them are in em too.
+  for (const m of css.matchAll(/@media \(max-width: ([^)]+)\) \{\s*\.docs-grid \{/g)) assert.match(m[1], /em$/, m[0]);
+  assert.match(css, /\.docs-home \.docs-head h1 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: auto;/);
+});
+
+test("Edit on GitHub keeps its arrow on the line of its last word: the two share a box that does not break", async () => {
+  const f = await site();
+  const edit = (html) => /<p class="docs-meta">[\s\S]*?<a href="https:\/\/github\.com[^"]*">([\s\S]*?)<\/a>/.exec(html)?.[1] ?? "";
+  for (const [path, words] of [["en/docs/cli/sync", "Edit on"], ["fr/docs/cli/sync", "Modifier sur"]]) {
+    const link = edit(f[path]);
+    assert.ok(link.startsWith(`${words} <span class="link-end">GitHub<svg class="icon"`), `${path}: ${link.slice(0, 60)}`);
+    assert.match(link, /aria-hidden="true"[\s\S]*<\/svg><\/span>$/, `${path}: the arrow, hidden, ends the box`);
+  }
 });

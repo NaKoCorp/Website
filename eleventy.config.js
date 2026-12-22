@@ -1,5 +1,5 @@
 import { join, relative } from "node:path";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { IdAttributePlugin } from "@11ty/eleventy";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
 import { feedPlugin } from "@11ty/eleventy-plugin-rss";
@@ -12,8 +12,50 @@ import nunjucks from "nunjucks";
 import MarkdownIt from "markdown-it";
 import { imageSize, leadPages, loadDocs, urlFor } from "./lib/docs.js";
 import { createDocsMarkdown, pageHeadings, renderDocBody } from "./lib/docs-render.js";
+import {
+  coverFragment,
+  coverKeyOf,
+  coverStill,
+  iconSvg,
+  pictoSvg,
+  sceneFragment,
+  sceneStill,
+} from "./lib/design.js";
 
 const DEFAULT_INPUT = "src";
+
+// Files of design/ a page points at rather than inlines, served under
+// /assets/design/: the pixel icons by name, the mascot by pose (its Paper and
+// Ink files). Everything else of design/ is inlined by a shortcode.
+// The icons: the markers of blog.css's status lists (.is-done, .is-planned,
+// .is-limit), and of the home page (site.css): its checks, its threats and
+// the join of its post-quantum figure.
+export const SERVED_ICONS = ["arrow", "check", "clock", "cross", "warning"];
+// The mascot: Blanche on the pages that stand alone (/card/, /node/, a page
+// that moved, /blog/), one still picture each.
+export const SERVED_MASCOT = ["attentive"];
+
+const STILL = /^[a-z0-9]+(-[a-z0-9]+)*\.still-(paper|ink)\.svg$/;
+const stillsOf = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => STILL.test(name)) : []);
+
+// Everything the real build serves from design/ and covers/: its URL and the
+// file it is copied from. The passthrough copy and the link test both read it.
+export function servedFiles() {
+  return [
+    ...["tokens.css", "sky.css", "sky.js"].map((name) => [`/assets/design/${name}`, `design/web/${name}`]),
+    ...stillsOf("design/art/scenes").map((name) => [`/assets/design/stills/${name}`, `design/art/scenes/${name}`]),
+    ...stillsOf("covers/dist").map((name) => [`/assets/covers/${name}`, `covers/dist/${name}`]),
+    ...SERVED_ICONS.map((name) => [`/assets/design/icons/${name}-icon.svg`, `design/art/pictograms/${name}-icon.svg`]),
+    ...SERVED_MASCOT.flatMap((pose) =>
+      ["paper", "ink"].map((theme) => [`/assets/design/mascot/${pose}-${theme}.svg`, `design/art/mascot/${pose}-${theme}.svg`]),
+    ),
+  ].map(([url, source]) => ({ url, source }));
+}
+
+// The file a served URL is copied from, or null when the build does not serve it.
+export function servedSource(url) {
+  return servedFiles().find((file) => file.url === url)?.source ?? null;
+}
 
 export default function (eleventyConfig) {
   // For programmatic builds (the test helper) the `dir` returned below would
@@ -44,6 +86,15 @@ export default function (eleventyConfig) {
     "node_modules/@fontsource/fira-code/files/fira-code-latin-{400,500,600}-normal.woff2":
       "assets/blog/fonts",
   });
+  // The foundation's copy and the drawn covers sit outside src/: only what a
+  // page loads is served, as the tools wrote it. design/ and covers/ are
+  // written by Barking-Cloud's sync.mjs and covers.mjs (README, Design). For
+  // the real site only, like the receipts: a copy still running when a
+  // fixture build fails races its cleanup.
+  if (from === DEFAULT_INPUT)
+    eleventyConfig.addPassthroughCopy(
+      Object.fromEntries(servedFiles().map(({ url, source }) => [source, url.slice(1)])),
+    );
 
   // Prism classes at build time (no client JS); blog.css colours the tokens.
   eleventyConfig.addPlugin(syntaxHighlight);
@@ -51,7 +102,13 @@ export default function (eleventyConfig) {
   // Ids on h2/h3 so a section can be linked (design spec §5.6). Existing ids
   // are matched too, so a heading never takes an id already on the page, and
   // two equal ids fail the build.
-  eleventyConfig.addPlugin(IdAttributePlugin, { selector: "[id],h2,h3" });
+  // A soft hyphen (a syllable break written into a heading) is not part of
+  // its id.
+  const slugify = eleventyConfig.getFilter("slugify");
+  eleventyConfig.addPlugin(IdAttributePlugin, {
+    selector: "[id],h2,h3",
+    slugify: (text) => slugify(text.replace(/\u00ad/g, "")),
+  });
 
   // Newest first, to the second: `date` may carry a time, so two articles
   // published the same day keep their order.
@@ -259,13 +316,80 @@ export default function (eleventyConfig) {
     return this.env.renderString(`{% include "${rel}" %}`, this.ctx?.getAll?.() ?? this.ctx);
   });
 
-  // Cover illustration of an article: _includes/covers/<translationKey>.njk,
-  // else the generic cover. Used by the list and the article header.
-  eleventyConfig.addFilter("coverInclude", (key) =>
-    key && existsSync(join(input, "_includes", "covers", `${key}.njk`))
-      ? `covers/${key}.njk`
-      : "covers/default.njk",
-  );
+  // Scenes, covers, pictograms and icons of the foundation (lib/design.js).
+  // Every error names the page that asked. A page never shows the same live
+  // scene twice in one language, hero or not (its ids would repeat): the
+  // record is keyed on the page and, within it, on the scene and the
+  // language, covers apart from shared scenes. One record lives as long as
+  // this config function: `eleventy.before` empties it for the rebuilds of
+  // --serve, but a second `new Eleventy()` in the same process (the tests)
+  // empties its own record while the shortcodes that run may still be the
+  // first instance's, which keep theirs. A page is therefore keyed by what
+  // differs between builds when it can be: its output path.
+  const onPage = (page, make) => {
+    try {
+      return make();
+    } catch (error) {
+      throw new Error(`${page?.inputPath ?? "a page"}: ${error.message}`, { cause: error });
+    }
+  };
+  const asked = new Map();
+  eleventyConfig.on("eleventy.before", () => asked.clear());
+  const pageKey = (page) => page.outputPath || page.url || page.inputPath;
+  const once = (page, what, fragment) => {
+    // A page that writes nothing (a draft without BLOG_DRAFTS) is not
+    // recorded. Its only key would be its input path, the same in every
+    // build of one process, so a later build would find it already asked.
+    // Skipping it is safe: no file holds its fragment, so no reader meets a
+    // repeated id, and its layout's holdsScene loads nothing that is served.
+    if (page.outputPath === false) return fragment;
+    const key = pageKey(page);
+    const seen = asked.get(key) ?? asked.set(key, new Set()).get(key);
+    if (seen.has(what)) throw new Error(`the ${what} is asked twice on one page`);
+    seen.add(what);
+    return fragment;
+  };
+  // {{ page | holdsScene }}: whether this page asked for a live scene or a
+  // cover, read from the same record. A layout is rendered after its page's
+  // content, so layouts/base.njk loads sky.css and sky.js exactly where a
+  // shortcode wrote a fragment, with no flag to keep in step.
+  eleventyConfig.addFilter("holdsScene", (page) => (asked.get(pageKey(page))?.size ?? 0) > 0);
+  // {% sky id, lang %}, {% sky id, lang, "hero" %}
+  eleventyConfig.addShortcode("sky", function (id, lang, mode) {
+    return onPage(this.page, () => {
+      if (mode !== undefined && mode !== "hero") throw new Error(`sky "${id}": unknown mode "${mode}"`);
+      const fragment = sceneFragment(id, lang, { hero: mode === "hero" });
+      return once(this.page, `scene "${id}" (${lang})`, fragment);
+    });
+  });
+  // {% cover key, lang %}: the default cover when the key has no description.
+  eleventyConfig.addShortcode("cover", function (key, lang) {
+    return onPage(this.page, () => {
+      const fragment = coverFragment(key, lang);
+      return once(this.page, `cover "${coverKeyOf(key)}" (${lang})`, fragment);
+    });
+  });
+  // {% icon name, size %}, {% icon name, size, "control" %}
+  eleventyConfig.addShortcode("icon", function (name, size, role) {
+    return onPage(this.page, () => {
+      if (role !== undefined && role !== "control") throw new Error(`icon "${name}": unknown role "${role}"`);
+      return iconSvg(name, size, { control: role === "control" });
+    });
+  });
+  // {% picto name %}
+  eleventyConfig.addShortcode("picto", function (name) {
+    return onPage(this.page, () => pictoSvg(name));
+  });
+  // {{ id | still("paper") }}, {{ key | coverStill("ink") }},
+  // {{ translationKey | coverKey(cover) }}
+  eleventyConfig.addFilter("still", function (id, theme) {
+    return onPage(this.page, () => sceneStill(id, theme));
+  });
+  eleventyConfig.addFilter("coverStill", function (key, theme) {
+    return onPage(this.page, () => coverStill(key, theme));
+  });
+  eleventyConfig.addFilter("coverKey", (translationKey, cover) => coverKeyOf(translationKey, cover));
+
   // An article body's sideways-scrolling blocks take the keyboard focus
   // (lib/blog-data.js).
   eleventyConfig.addFilter("scrollRegions", (html, lang) => scrollRegions(html, labels[lang] ?? labels.en));

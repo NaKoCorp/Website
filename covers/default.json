@@ -1,0 +1,25 @@
+{
+  "id": "default",
+  "stars": {
+    "seed": 61,
+    "density": 0.017
+  },
+  "key": [],
+  "routes": [],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre"
+    }
+  },
+  "title": {
+    "en": "A quiet sky",
+    "fr": "Un ciel calme"
+  },
+  "desc": {
+    "en": "Nothing is on its way and the stars twinkle.",
+    "fr": "Rien n’est en route et les étoiles scintillent."
+  }
+}

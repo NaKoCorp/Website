@@ -1,0 +1,193 @@
+{
+  "id": "why-barking",
+  "stars": {
+    "seed": 19,
+    "density": 0.017
+  },
+  "labels": {
+    "you": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "lea": {
+      "en": "Léa",
+      "fr": "Léa"
+    }
+  },
+  "key": [
+    {
+      "kind": "relay",
+      "en": "relay anyone can run",
+      "fr": "relais que chacun peut lancer"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    },
+    {
+      "kind": "received",
+      "en": "message received",
+      "fr": "message reçu"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "you",
+      "via": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "to": "lea",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            17,
+            14
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            33,
+            28
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            48,
+            12
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            5,
+            32
+          ]
+        },
+        {
+          "id": "lea",
+          "at": [
+            66,
+            26
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "lea",
+          "side": "below"
+        }
+      ],
+      "mascot": {
+        "pose": "sitting",
+        "at": [
+          40,
+          26
+        ]
+      }
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            30,
+            12
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            54,
+            28
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            78,
+            10
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            8,
+            32
+          ]
+        },
+        {
+          "id": "lea",
+          "at": [
+            106,
+            24
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "lea",
+          "side": "below"
+        }
+      ],
+      "mascot": {
+        "pose": "sitting",
+        "at": [
+          84,
+          25
+        ]
+      }
+    }
+  },
+  "title": {
+    "en": "Relays anyone can run",
+    "fr": "Des relais que chacun peut lancer"
+  },
+  "desc": {
+    "en": "Your message leaves your phone, crosses three relays that anyone can run and reaches Léa’s phone, which lights up.",
+    "fr": "Le message que vous envoyez quitte votre téléphone, traverse trois relais que chacun peut lancer et arrive sur le téléphone de Léa, qui s’allume."
+  }
+}

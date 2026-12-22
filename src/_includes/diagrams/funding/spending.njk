@@ -7,9 +7,9 @@
     into view (blog.js). -#}
 {%- set t = {
   en: { title: "Spending per month, by category", received: "received", share: "of all spending",
-        infrastructure: "Relay servers", "app-stores": "App stores", sponsorships: "Sponsorships" },
+        infrastructure: "Relay servers", "app-stores": "App stores", sponsorships: "Sponsorships", sep: ";" },
   fr: { title: "Dépenses par mois, par catégorie", received: "reçu", share: "de toutes les dépenses",
-        infrastructure: "Serveurs relais", "app-stores": "Boutiques d’applications", sponsorships: "Dons" }
+        infrastructure: "Serveurs relais", "app-stores": "Boutiques d’applications", sponsorships: "Dons", sep: " ;" }
 }[lang] -%}
 <figure class="spend">
   <p class="spend-title">{{ t.title }}</p>
@@ -18,12 +18,19 @@
     {%- set row = loop.index0 %}
     <li>
       <a class="spend-month" href="#{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</a>
-      <span class="spend-bar" style="--w:{{ (m.spent / finances.largest * 100) if finances.largest else 0 }}%">
+      <span class="spend-bar" aria-hidden="true" style="--w:{{ (m.spent / finances.largest * 100) if finances.largest else 0 }}%">
         {%- for c in m.byCategory %}
-        <span class="spend-seg grow" data-category="{{ c.category }}" style="--share:{{ c.spent / m.spent * 100 }}%;--i:{{ row * 2 + loop.index0 }}"><span class="visually-hidden">{{ t[c.category] or c.category }}: {{ c.spent | euros(lang) }}</span></span>
+        <span class="spend-seg grow" data-category="{{ c.category }}" style="--share:{{ c.spent / m.spent * 100 }}%;--i:{{ row * 2 + loop.index0 }}"></span>
         {%- endfor %}
       </span>
       <span class="spend-total"><strong>{{ m.spent | euros(lang) }}</strong><span>{{ t.received }} {{ m.received | euros(lang) }}</span></span>
+      {#- The bar's split in words, in the bar's order: the two colours are
+          close, so the words carry it. A semicolon ends each part but the
+          last, seen and read alike (a comma would run into the French
+          decimal comma). -#}
+      <p class="spend-split">
+        {%- for c in m.byCategory %}<span class="spend-part" data-category="{{ c.category }}"><span class="spend-swatch" aria-hidden="true"></span>{{ t[c.category] or c.category }} {{ c.spent | euros(lang) }}{{ t.sep if not loop.last }}</span>{{ " " if not loop.last }}{% endfor -%}
+      </p>
     </li>
     {%- endfor %}
   </ol>

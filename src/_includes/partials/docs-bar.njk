@@ -24,4 +24,7 @@
       {% include "partials/docs-version-menu.njk" %}
     </div>
   </div>
+  {#- The bar's height, for the offsets under it (docs.css): one line is
+      49px, a path that wraps makes it taller. As the site nav does. -#}
+  <script>(function (b) { if (!window.ResizeObserver) return; new ResizeObserver(function () { document.documentElement.style.setProperty("--docs-bar-h", b.offsetHeight + "px"); }).observe(b); })(document.currentScript.parentNode);</script>
 </div>

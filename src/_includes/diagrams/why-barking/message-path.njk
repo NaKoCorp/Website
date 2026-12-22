@@ -2,7 +2,7 @@
     packet is sealed end to end and carries no sender; it is addressed to a
     mailbox only the two correspondents can compute, which changes every day;
     several relays responsible for that mailbox keep a copy; the recipient
-    fetches it. The relay path uses the net transport colour. ids are
+    fetches it. Relays, phones, the route and the message take the colours they have in a sky: dot-node, dot-route, dot-route and dot-lit. ids are
     prefixed with the diagram name. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -24,32 +24,32 @@
 <title id="message-path-title">{{ t.title }}</title>
 <desc id="message-path-desc">{{ t.desc }}</desc>
 <text x="360" y="22" text-anchor="middle" font-size="12" fill="var(--fg-muted)">{{ t.relays }}</text>
-<g fill="none" stroke="var(--transport-net)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round">
+<g fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round">
 <path d="M130 150C210 150 226 72 300 72"/><path d="M130 150H300"/><path d="M130 150C210 150 226 228 300 228"/>
 <path d="M420 72C494 72 510 150 590 150"/><path d="M420 150H590"/><path d="M420 228C494 228 510 150 590 150"/>
 </g>
-<g fill="var(--surface-alt)" stroke="var(--transport-net)" stroke-width="1.5">
+<g fill="var(--surface-alt)" stroke="var(--dot-node)" stroke-width="1.5">
 <rect x="300" y="50" width="120" height="44" rx="22"/><rect x="300" y="128" width="120" height="44" rx="22"/><rect x="300" y="206" width="120" height="44" rx="22"/>
 </g>
 <g font-size="12" fill="currentColor" text-anchor="middle">
 <text x="360" y="76">{{ t.relay }}</text><text x="360" y="154">{{ t.relay }}</text><text x="360" y="232">{{ t.relay }}</text>
 </g>
 <text x="360" y="280" text-anchor="middle" font-size="12" fill="var(--fg-soft)">{{ t.copies }}</text>
-<g fill="var(--surface-card)" stroke="currentColor" stroke-width="1.5">
+<g fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.5">
 <rect x="50" y="96" width="80" height="108" rx="14"/>
 <rect x="590" y="96" width="80" height="108" rx="14"/>
 </g>
-<g fill="currentColor" opacity=".55"><rect x="80" y="106" width="20" height="3" rx="1.5"/><rect x="620" y="106" width="20" height="3" rx="1.5"/></g>
+<g fill="var(--dot-route)" opacity=".55"><rect x="80" y="106" width="20" height="3" rx="1.5"/><rect x="620" y="106" width="20" height="3" rx="1.5"/></g>
 <text x="90" y="228" text-anchor="middle" font-weight="600" fill="currentColor">Alice</text>
 <text x="630" y="228" text-anchor="middle" font-weight="600" fill="currentColor">Bob</text>
 <g font-size="12" text-anchor="middle">
-<text x="90" y="248" fill="var(--accent)">{{ t.sealed }}</text>
+<text x="90" y="248" fill="currentColor">{{ t.sealed }}</text>
 <text x="90" y="266" fill="var(--fg-soft)">{{ t.nosender }}</text>
 <text x="90" y="284" fill="var(--fg-soft)">{{ t.daily }}</text>
 <text x="630" y="248" fill="var(--fg-soft)">{{ t.fetch }}</text>
 </g>
 <g class="diagram-packet">
-<rect x="-15" y="-11" width="30" height="22" rx="4" fill="var(--accent)"/>
+<rect x="-15" y="-11" width="30" height="22" rx="4" fill="var(--dot-lit)"/>
 <path d="M-15 -8L0 3L15 -8" fill="none" stroke="var(--surface-card)" stroke-width="1.5"/>
 </g>
 </svg>

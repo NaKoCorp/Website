@@ -44,30 +44,30 @@
 <title id="relay-in-the-network-n-title">{{ t.title }}</title>
 <desc id="relay-in-the-network-n-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="relay-in-the-network-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="relay-in-the-network-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
 {%- for c in [{ x: 16, label: t.deposit }, { x: 112, label: t.fetch }] %}
-<rect x="{{ c.x }}" y="16" width="84" height="56" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="{{ c.x }}" y="16" width="84" height="56" rx="12" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="{{ c.x + 42 }}" y="40" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.client }}</text>
 <text x="{{ c.x + 42 }}" y="58" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ c.label }}</text>
 {%- endfor %}
-<g fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-end="url(#relay-in-the-network-n-net)">
+<g fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-end="url(#relay-in-the-network-n-net)">
 <path d="M58 72V106"/>
 <path d="M154 112V78"/>
 </g>
-<rect x="16" y="112" width="180" height="120" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="16" y="112" width="180" height="120" rx="14" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="2"/>
 <text x="106" y="144" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.relay }}</text>
 <text x="106" y="164" text-anchor="middle" font-size="11" fill="var(--fg-soft)">barking-node</text>
-<rect x="54" y="180" width="104" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="106" y="198" text-anchor="middle" font-size="11" fill="var(--accent)">UDP 4433</text>
+<rect x="54" y="180" width="104" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--border-control)" stroke-width="1.5"/>
+<text x="106" y="198" text-anchor="middle" font-size="11" fill="currentColor">UDP 4433</text>
 <text x="344" y="100" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.peers }}</text>
 {%- for y in [112, 154, 196] %}
-<path d="M196 172C222 172 222 {{ y + 18 }} 242 {{ y + 18 }}" fill="none" stroke="var(--transport-net)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" marker-end="url(#relay-in-the-network-n-net)"/>
-<rect x="248" y="{{ y }}" width="96" height="36" rx="10" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
-<circle cx="266" cy="{{ y + 18 }}" r="5" fill="var(--surface-alt)" stroke="currentColor" stroke-width="1.2"/>
+<path d="M196 172C222 172 222 {{ y + 18 }} 242 {{ y + 18 }}" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 6" stroke-linecap="round" marker-end="url(#relay-in-the-network-n-net)"/>
+<rect x="248" y="{{ y }}" width="96" height="36" rx="10" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.2"/>
+<circle cx="266" cy="{{ y + 18 }}" r="5" fill="var(--surface-alt)" stroke="var(--dot-node)" stroke-width="1.2"/>
 <text x="280" y="{{ y + 22 }}" fill="currentColor">{{ t.peer }}</text>
 {%- endfor %}
-<text x="296" y="252" text-anchor="middle" font-size="11" fill="var(--transport-net)">{{ t.replication }}</text>
+<text x="296" y="252" text-anchor="middle" font-size="11" fill="var(--dot-route)">{{ t.replication }}</text>
 <path d="M106 232V272" stroke="var(--border-strong)" stroke-width="1.2"/>
 <rect x="16" y="272" width="328" height="76" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
 <text x="36" y="296" font-size="11" fill="var(--fg-soft)">{{ t.stores }}</text>

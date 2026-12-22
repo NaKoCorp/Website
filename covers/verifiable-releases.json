@@ -1,0 +1,181 @@
+{
+  "id": "verifiable-releases",
+  "stars": {
+    "seed": 103,
+    "density": 0.017
+  },
+  "labels": {
+    "ci": {
+      "en": "published build",
+      "fr": "build publié"
+    },
+    "mine": {
+      "en": "your build",
+      "fr": "votre build"
+    },
+    "same": {
+      "en": "identical",
+      "fr": "identiques"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "machine",
+      "en": "build machine",
+      "fr": "machine de build"
+    },
+    {
+      "kind": "picto",
+      "name": "terminal",
+      "en": "your terminal",
+      "fr": "votre terminal"
+    },
+    {
+      "kind": "picto",
+      "name": "check",
+      "en": "identical, byte for byte",
+      "fr": "identiques, octet par octet"
+    },
+    {
+      "kind": "route",
+      "en": "result compared",
+      "fr": "résultat comparé"
+    },
+    {
+      "kind": "message",
+      "en": "binary",
+      "fr": "binaire"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "ci",
+      "via": [],
+      "to": "same",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    },
+    {
+      "id": "b",
+      "from": "mine",
+      "via": [],
+      "to": "same",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 1300
+    }
+  ],
+  "events": [
+    {
+      "at": 2700,
+      "light": "same"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "ci",
+          "name": "machine",
+          "at": [
+            10,
+            6
+          ]
+        },
+        {
+          "id": "mine",
+          "name": "terminal",
+          "at": [
+            10,
+            23
+          ]
+        },
+        {
+          "id": "same",
+          "name": "check",
+          "at": [
+            55,
+            14
+          ],
+          "dim": true
+        }
+      ],
+      "plates": [
+        {
+          "for": "ci",
+          "side": "above"
+        },
+        {
+          "for": "mine",
+          "side": "below"
+        },
+        {
+          "for": "same",
+          "side": "above"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "ci",
+          "name": "machine",
+          "at": [
+            34,
+            6
+          ]
+        },
+        {
+          "id": "mine",
+          "name": "terminal",
+          "at": [
+            34,
+            23
+          ]
+        },
+        {
+          "id": "same",
+          "name": "check",
+          "at": [
+            79,
+            14
+          ],
+          "dim": true
+        }
+      ],
+      "plates": [
+        {
+          "for": "ci",
+          "side": "above"
+        },
+        {
+          "for": "mine",
+          "side": "below"
+        },
+        {
+          "for": "same",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "The published build and yours are the same",
+    "fr": "Le build publié et le vôtre sont identiques"
+  },
+  "desc": {
+    "en": "The published build, made on a build machine, and your build, made from your own terminal, give the same binary, and the check lights only once both are identical.",
+    "fr": "Le build publié, fait sur une machine de build, et votre build, fait depuis votre terminal, donnent le même binaire, et la coche ne s’allume qu’une fois les deux identiques."
+  }
+}

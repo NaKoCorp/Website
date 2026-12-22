@@ -7,8 +7,9 @@
 :root {
   /* Three columns need more room than the blog's 1180px wrap. */
   --docs-wrap: 1320px;
-  /* The site nav (68px + its 1px border) and the docs bar under it. */
-  --docs-nav-h: 69px;
+  /* The site nav (68px + its 1px border, or its real height when the nav's
+     script measures one) and the docs bar under it. */
+  --docs-nav-h: var(--site-nav-h, 69px);
   --docs-bar-h: 49px;
   --docs-top: calc(var(--docs-nav-h) + var(--docs-bar-h));
 }
@@ -29,7 +30,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-grid,
 .docs-home { max-width: var(--docs-wrap); }
 
-/* Shared chevron for the <details> of this section: drawn, not a glyph. */
+/* Shared chevron for the <details> of this section: the `chevron` pixel
+   icon at the end of each summary (12px), turned while it is open. */
 .docs-bar summary,
 .docs-sidebar summary,
 .docs-fold > summary,
@@ -37,22 +39,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-bar summary::-webkit-details-marker,
 .docs-fold > summary::-webkit-details-marker,
 .docs-sidebar summary::-webkit-details-marker { display: none; }
-.docs-version > summary::after,
-.docs-section > summary::after,
-.docs-fold > summary::after {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-inline-start: 8px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform .2s ease;
-}
-.docs-version[open] > summary::after,
-.docs-section[open] > summary::after,
-.docs-fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+/* It turns in one step: a pixel icon is never smoothed. */
+:is(.docs-version, .docs-section, .docs-fold)[open] > summary > .icon:last-child { rotate: 180deg; }
 
 /* DOCS BAR: under the site nav, sticky, one line. */
 .docs-bar {
@@ -67,20 +55,36 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-size: var(--size-caption);
   line-height: normal;
 }
+/* A screen under 20em wide or high (320px at the default text size, so a
+   phone with its text at 200 %, upright or turned): the path wraps over
+   several lines, and the nav and the bar stuck together would take a third
+   of the screen. The bar stays at the top of the page and scrolls away with
+   it (scroll back up to reach the version switch); the site nav alone
+   sticks, and the scroll padding counts it alone. The bar keeps its stacking
+   level, so the open version list stays over the page. */
+@media (width < 20em) or (height < 20em) {
+  :root { --docs-top: var(--docs-nav-h); }
+  .docs-bar { position: relative; top: auto; }
+}
 /* 8px above and below the tallest control (the 32px version summary), so
-   nothing sits on the bar's border; one line, so the bar stays 48px + 1px
-   border (--docs-bar-h). */
-.docs-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
-.docs-crumbs { min-width: 0; }
-.docs-crumbs ol { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
-.docs-crumbs li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+   nothing sits on the bar's border: 48px + 1px border (--docs-bar-h) on one
+   line. Where the path is wider than the room beside the version switch (a
+   phone, French, large text) it wraps, and the bar grows: the partial
+   measures it into --docs-bar-h. The path keeps at least 10em beside the
+   switch; with less, the switch takes a line of its own, on the right. */
+.docs-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+.docs-crumbs { flex: 1 1 10em; min-width: 0; }
+/* The path wraps between its steps, never inside an ancestor's word; the
+   current page's name, last, wraps inside itself if it must. Nothing is
+   cut and nothing runs into its separator. */
+.docs-crumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
+.docs-crumbs li { display: flex; align-items: baseline; gap: 8px; }
+.docs-crumbs li:last-child { min-width: 0; }
 .docs-crumbs li + li::before { content: "/"; color: var(--fg-soft); }
-.docs-crumbs li:last-child { overflow: hidden; }
-.docs-crumbs li:last-child > * { overflow: hidden; text-overflow: ellipsis; }
-.docs-crumbs a { color: var(--fg-muted); transition: color .15s ease; }
+.docs-crumbs a { color: var(--fg-muted); white-space: nowrap; transition: color .15s ease; }
 .docs-crumbs a:hover { color: var(--fg); }
-.docs-crumbs [aria-current] { color: var(--fg); }
-.docs-bar-right { display: flex; align-items: center; gap: 16px; flex: none; }
+.docs-crumbs [aria-current] { color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+.docs-bar-right { display: flex; align-items: center; gap: 16px; flex: none; margin-inline-start: auto; }
 
 /* Version menu: a <details> whose list opens as a popover under its summary. */
 .docs-version { position: relative; }
@@ -97,6 +101,19 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .docs-version > summary:hover, .docs-version[open] > summary { border-color: var(--accent); }
 .docs-version-label { color: var(--fg-muted); }
+/* The chevron is in the colour of the words beside it ("latest"). */
+.docs-version > summary > .icon { color: var(--fg-muted); }
+/* The bar's height is fixed (32px summary): under a coarse pointer the
+   target grows instead, a box laid over the summary, 44px high, that takes
+   the tap and moves nothing. */
+@media (pointer: coarse) {
+  .docs-version > summary { position: relative; }
+  .docs-version > summary::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
 /* One version only: the release, no menu. */
 .docs-version-single { color: var(--fg-muted); white-space: nowrap; }
 .docs-latest {
@@ -113,7 +130,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   z-index: 60;
   display: grid;
   gap: 2px;
-  min-width: 11rem;
+  /* Hung from the switch's right edge, on the right gutter: never wider
+     than the screen between its gutters, so a phone with large text keeps
+     it inside the screen. */
+  min-width: min(11rem, 100vw - 2 * var(--gutter-mobile));
+  max-width: calc(100vw - 2 * var(--gutter-mobile));
   margin: 0;
   padding: 4px;
   list-style: none;
@@ -144,7 +165,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   line-height: 1.5;
 }
 .docs-old p { margin: 0; padding: 12px 0; }
-.docs-old a { color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+/* The link, then its 24px arrow 8px after it, out of the underline. */
+.docs-old a { display: inline-flex; align-items: center; gap: 8px; color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .docs-old a:hover { color: var(--warn-strong); text-decoration-thickness: 2px; }
 
 /* GRID: section tree, prose at 70ch, "On this page". */
@@ -195,6 +217,9 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   transition: color .15s ease;
 }
 .docs-section > summary:hover, .docs-section[open] > summary { color: var(--fg); }
+@media (pointer: coarse) {
+  .docs-section > summary { min-height: 44px; }
+}
 .docs-section ul {
   display: grid;
   gap: 4px;
@@ -221,12 +246,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 /* PAGE HEADER */
 .docs-head { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
 .docs-head .eyebrow { margin-bottom: 12px; }
+/* A long word at large text breaks (with a hyphen where the language
+   allows) rather than push the column past the screen's edge. */
 .docs-head h1 {
   margin: 0 0 12px;
   font-size: var(--size-display-cta);
   line-height: 1.12;
   letter-spacing: -1px;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .docs-head .article-lead { margin-bottom: 16px; }
 .docs-meta {
@@ -239,7 +268,15 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-size: var(--size-caption);
   color: var(--fg-soft);
 }
-.docs-meta a { color: var(--fg-muted); transition: color .15s ease; }
+/* "Edit on GitHub" sits among the meta line's words, same face and size:
+   underlined at rest, not told by its colour alone. The link stays inline
+   so its words wrap like text; the last word and the arrow share a box that
+   does not break, so the arrow always ends the last line, 4px after its
+   word across a margin rather than a space: the underline runs under the
+   words only. */
+.docs-meta .link-end { white-space: nowrap; }
+.docs-meta .link-end .icon { margin-inline-start: 4px; }
+.docs-meta a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color .15s ease; }
 .docs-meta a:hover { color: var(--accent-hover); }
 
 /* THE TWO <details> ON TOP (narrow widths): the section tree, in its own
@@ -334,16 +371,14 @@ body:has(.docs-bar) .site-footer .blog-wrap,
    than widen a phone's page. */
 .docs-main .prose :is(p, li) code { overflow-wrap: break-word; }
 .docs-main .prose img { max-width: 100%; height: auto; }
-/* App screenshots: a <picture> whose dark source follows the site theme. */
-.docs-main .prose picture { display: block; }
-.docs-main .prose picture img {
-  display: block;
-  width: 100%;
-  max-width: 240px;
-  border: 1px solid var(--border);
-  border-radius: 24px;
-  background: var(--surface-alt);
-}
+/* App screenshots: a picture in figure.shot (lib/docs-render.js), whose dark
+   source follows the site theme, in the device frame (chrome.css). In the
+   docs it stands in the column at a small phone's width, never floats beside
+   a step. It keeps the prose rhythm above it (blog.css), stated here
+   because the articles' own screenshot rule zeroes it on a narrow screen;
+   after a heading, the heading's shorter gap. */
+.docs-main .prose figure.shot { float: none; inline-size: auto; max-inline-size: 240px; margin: 1.1em 0 0; }
+.docs-main .prose :is(h2, h3) + figure.shot { margin-top: 0.6em; }
 
 /* CODE BLOCKS: a "// shell" head with the copy button, terminal colours in
    both themes. The pre scrolls sideways inside the block. */
@@ -370,7 +405,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .code-copy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-block-size: 28px;
   padding: 0 10px;
   border: 1px solid var(--ink-line);
@@ -381,13 +416,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   cursor: pointer;
   transition: color .15s ease, border-color .15s ease;
 }
-.code-copy svg { flex: none; }
 .code-copy:hover { color: var(--on-dark); border-color: var(--purple-l); }
 .code-copy:focus-visible { outline-color: var(--purple-l); }
 .code-copy.is-copied { color: var(--ok); border-color: var(--ok); }
 .code-copy.is-failed { color: var(--threat); border-color: var(--threat); }
-@media (hover: none) {
-  .code-copy { min-block-size: 36px; padding: 0 12px; }
+@media (hover: none), (pointer: coarse) {
+  .code-copy { min-block-size: 44px; padding: 0 12px; }
 }
 /* A block too wide for its column scrolls, and takes focus to do so from
    the keyboard (docs.js). */
@@ -444,7 +478,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .prose .callout > * { margin: 0; }
 .prose .callout > * + * { margin-top: .5em; }
+/* The title: the kind's 12px pixel icon (lib/docs-render.js), then its word,
+   both in the title's colour. */
 .prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: var(--size-caption);
   font-weight: 600;
@@ -487,14 +526,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
    - .a-tok: a packet or file that travels from (--x, --y) to where it is
      drawn, through (--mx, --my) when set, in --t; it exists only while it
      moves (opacity="0" in the SVG).
-   Only transform and opacity move. */
-.docs-figure.is-revealed .docs-anim .a-in {
-  animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+   Only transform and opacity move, and only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-figure.is-revealed .docs-anim .a-in {
+    animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok {
+    animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 }
-.docs-figure.is-revealed .docs-anim .a-tok {
-  animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
-}
-.docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 @keyframes docs-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
@@ -532,8 +573,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-home-figure:not(:has(*)) { display: none; }
 .docs-home-figure { position: sticky; top: calc(var(--docs-top) + 24px); margin: 0; }
 .docs-home .docs-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+/* At large text on a phone, "Documentation" is wider than the column: it
+   breaks (with a hyphen where the language allows) rather than scroll. */
 .docs-home .docs-head h1 {
   max-width: 18ch;
+  overflow-wrap: break-word;
+  hyphens: auto;
   margin-bottom: 16px;
   font-size: var(--size-display-hero);
   line-height: 1.1;
@@ -588,7 +633,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-family: var(--font-mono);
   font-size: var(--size-body-sm);
 }
-.docs-more a { color: var(--fg); transition: color .15s ease; }
+/* A target is at least 24 px high, 44 px under a coarse pointer: the line
+   box alone, with a 12 px arrow, is about 23 px. */
+.docs-more a { display: inline-flex; align-items: center; gap: 8px; min-block-size: 24px; color: var(--fg); transition: color .15s ease; }
+@media (pointer: coarse) {
+  .docs-more a { min-block-size: 44px; }
+}
 .docs-more a:hover { color: var(--accent-hover); }
 @media (hover: none) {
   .docs-card li a { min-height: 40px; }
@@ -597,8 +647,6 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 @media (prefers-reduced-motion: reduce) {
   :is(.docs-bar, .docs-sidebar, .docs-main, .docs-onpage, .docs-home) :is(*, *::before, *::after) { transition: none !important; }
   .docs-figure.is-pending:not(.is-revealed) { opacity: 1; transform: none; }
-  /* The figure as drawn: every step in place, no token. */
-  .docs-anim :is(.a-in, .a-tok) { animation: none !important; }
 }
 
 /* PRINT: every figure whole, as drawn, and not cut at the column edge. */
@@ -608,17 +656,28 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   .docs-anim .a-in { opacity: 1 !important; }
 }
 
-/* RESPONSIVE: under 1100px "On this page" leaves its column for a <details>
-   on top; under 760px the section tree does the same. */
+/* RESPONSIVE: under 68.75em (1100px at the default text size) "On this
+   page" leaves its column for a <details> on top; under 47.5em (760px) the
+   section tree does the same. In em, like the columns in rem, so that larger
+   text gives up a column sooner instead of pushing the prose past the
+   screen's edge. */
 /* Just above the breakpoint the three columns tighten, so the prose keeps
    its width. */
-@media (max-width: 1320px) {
+@media (max-width: 82.5em) {
   .docs-grid { grid-template-columns: 13rem minmax(0, 70ch) 12rem; column-gap: 32px; }
 }
-@media (max-width: 1100px) {
-  .docs-grid { grid-template-columns: 13rem minmax(0, 70ch); column-gap: 32px; justify-content: start; }
+/* The section tree may give up some of its 13rem: only with a root text
+   size larger than these queries see (a page zoom of the root alone), where
+   the two columns then share the room rather than run past the edge. */
+@media (max-width: 68.75em) {
+  .docs-grid { grid-template-columns: minmax(0, 13rem) minmax(0, 70ch); column-gap: 32px; justify-content: start; }
   .docs-onpage { display: none; }
   .docs-onpage-top { display: block; }
+}
+/* The docs home's figure column is 26rem: in em, this query follows the
+   reader's text size (1100px at the default 16px), so at large text the main
+   column never shrinks beside it. */
+@media (max-width: 68.75em) {
   .docs-home { grid-template-columns: minmax(0, 1fr); row-gap: 48px; }
   .docs-home-figure { position: static; max-width: 36rem; }
 }
@@ -632,7 +691,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 @media (max-width: 720px) {
   body:has(.docs-bar) .blog-wrap { padding-inline: var(--gutter-mobile); }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .docs-grid { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
   .docs-main { grid-column: 1; }
   .docs-sidebar { display: none; }

@@ -1,9 +1,7 @@
-/* Network map page (layouts/network.njk). Builds on tokens.css and blog.css.
-   One authored moment: the census sweep. A line crosses the map west to
-   east once and each country holding relays lights up as it passes, then
-   its count lands. Nothing loops; without motion, everything is simply there. */
-
-.net { --ease-out: cubic-bezier(.16, 1, .3, 1); --sweep: 900ms; }
+/* Network map page (layouts/network.njk). Builds on the token file and
+   blog.css. The map is a data map: dots on the grid with the dot tokens, a
+   picture of the census and nothing more. It tells no story, so nothing on
+   it moves, fades or loops; its words and its table are the page's own text. */
 
 /* HEADER */
 .net-hero { padding: 64px 0 32px; }
@@ -14,13 +12,20 @@
   line-height: 1.12;
   letter-spacing: -1px;
   text-wrap: balance;
+  overflow-wrap: break-word;
+}
+/* A word is split only when it cannot fit on a line of its own. */
+@media (width < 18em) {
+  .net-hero h1 { hyphens: auto; }
 }
 .net-hero .article-lead { margin-bottom: 20px; }
+/* The census line, set like an article's meta line: its separator lives in
+   the item it introduces (.meta-part, blog.css). */
 .net-status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px 12px;
   margin: 0;
   font-family: var(--font-mono);
   font-size: var(--size-caption);
@@ -30,72 +35,36 @@
 .net-status time { color: var(--fg-muted); }
 .net-status.is-stale .net-stale { color: var(--warn-fg); }
 
-/* MAP */
+/* MAP: one dot per 2 degrees, six map units apart (lib/network.js). Dots are
+   round and take their share of the pitch: 60 % for the quiet land, 76 % for
+   what is lit. The canvas is surface, the only ground of dots, in the solid
+   hairline of a settled figure. Nothing is drawn over it: no label, no link,
+   so nothing can spill past its frame. */
 .net-map { margin: 0; container-type: inline-size; }
 .net-canvas {
-  position: relative;
-  overflow: hidden;
   padding: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
-  background: var(--surface-alt);
+  background: var(--surface);
 }
 .net-canvas svg { display: block; width: 100%; height: 100%; }
-.net-land, .net-lit { fill: none; stroke-linecap: round; }
-/* Land at about 2:1 against the canvas in both themes: a quiet ground the
-   lit countries stand out of. */
-.net-land { stroke: color-mix(in srgb, var(--fg-soft) 50%, var(--surface-alt)); stroke-width: 3.2; }
-.net-lit { stroke: var(--accent); stroke-width: 3.8; transition: opacity .2s linear; }
-.net-canvas[data-focus] .net-lit:not(.is-focus) { opacity: .3; }
+.net-land, .net-lit, .net-relay { fill: none; stroke-linecap: round; }
+/* The land is the field of off dots: decoration, quiet on purpose. */
+.net-land { stroke: var(--dot-off); stroke-width: 3.6; }
+/* A country holding relays, in the colour of a travelled route, at the
+   land's size: a plus is set apart by its size as well as its form, since on
+   Paper its colour and the route's differ by 1.37:1 only. */
+.net-lit { stroke: var(--dot-route); stroke-width: 3.6; }
+/* A relay: the plus of five dots of a sky, in the relay's colour, at the
+   place of a country holding relays; close neighbours share one. Its clear
+   ring keeps lit dots from touching it (lib/network.js), so it reads by its
+   form. */
+.net-relay { stroke: var(--dot-node); stroke-width: 4.56; }
 
-/* A 28px target around a 24px pin; lib/network.js keeps their centres apart
-   enough that no two targets meet on the narrowest map that shows them. */
-.net-marker {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  min-inline-size: 28px;
-  min-block-size: 28px;
-  transform: translate(-50%, -50%);
-  border-radius: 14px;
-  color: var(--surface);
-  text-decoration: none;
-}
-.net-marker:hover { color: var(--surface); }
-.net-pin {
-  display: grid;
-  place-items: center;
-  min-inline-size: 24px;
-  min-block-size: 24px;
-  padding: 0 6px;
-  border-radius: 12px;
-  background: var(--accent);
-  box-shadow: 0 0 0 2px var(--surface-alt);
-  font-family: var(--font-mono);
-  font-size: var(--size-caption);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  transition: opacity .2s linear;
-}
-.net-canvas[data-focus] .net-marker:not(.is-focus) .net-pin { opacity: .45; }
-.net-marker:focus-visible { outline: none; }
-.net-marker:focus-visible .net-pin { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
-
-/* The sweep: a hairline crossing the map once, meeting each country at the
-   delay lib/network.js gave it. Invisible at rest, and absent without motion. */
-.net-scan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to right, transparent calc(100% - 1px), var(--accent) calc(100% - 1px));
-  transform: translateX(-100%);
-  opacity: 0;
-}
-
-/* The same links as the pins, for a map too narrow to hold them apart. */
+/* Each country with its count, a link to its rows: the way from the map to
+   the table at every width (the map holds no link and no number). */
 .net-places {
-  display: none;
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin: 12px 0 0;
@@ -114,31 +83,26 @@
   text-decoration: none;
 }
 .net-places a:hover { border-color: var(--accent); color: var(--accent); }
+@media (pointer: coarse) {
+  .net-places a { min-block-size: 44px; border-radius: 22px; }
+}
 
+/* On a narrow map a dot at its share of the pitch is under 2px: the dots
+   grow so that what is lit still shows. */
 @container (width < 480px) {
-  .net-marker, .net-scan { display: none; }
-  .net-places { display: flex; }
   .net-land { stroke-width: 4.2; }
-  .net-lit { stroke-width: 6; }
+  .net-lit { stroke-width: 4.2; }
+  .net-relay { stroke-width: 6; }
 }
-
 @media (prefers-reduced-motion: no-preference) {
-  .net-lit { animation: net-light .5s var(--ease-out) calc(var(--d) + 120ms) both; }
-  .net-pin {
-    transition: transform .15s var(--ease-out), opacity .2s linear;
-    animation: net-pin .42s var(--ease-out) calc(var(--d) + 240ms) both;
-  }
-  .net-marker:hover .net-pin, .net-marker.is-focus .net-pin { transform: scale(1.12); }
-  .net-scan { animation: net-scan var(--sweep) linear 120ms 1 none; }
-  .net-table tr { transition: background-color .15s var(--ease-out); }
+  .net-places a { transition: color .15s ease, border-color .15s ease; }
+  .net-table tr { transition: background-color .15s ease; }
 }
-
-@keyframes net-light { from { opacity: 0; } }
-@keyframes net-pin { from { opacity: 0; transform: scale(.6); } }
-@keyframes net-scan {
-  0% { opacity: .9; transform: translateX(-100%); }
-  90% { opacity: .9; }
-  100% { opacity: 0; transform: translateX(0); }
+/* Forced colours: the land is decoration and goes; what is lit and the
+   relays take the system's text colour; meaning rests on form. */
+@media (forced-colors: active) {
+  .net-land { stroke: transparent; }
+  .net-lit, .net-relay { stroke: CanvasText; }
 }
 
 .net-map figcaption {
@@ -187,7 +151,7 @@
 }
 .net-table tr > :first-child { padding-left: 12px; }
 .net-table tr { scroll-margin-top: 96px; }
-.net-table tbody tr:hover, .net-table tr.is-focus { background: var(--surface-alt); }
+.net-table tbody tr:hover { background: var(--surface-alt); }
 .net-table tr:target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .net-id { font-family: var(--font-mono); font-size: var(--size-body-sm); font-weight: 500; color: var(--fg); letter-spacing: .02em; }
 .net-code { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
@@ -202,6 +166,8 @@
 .net-check.is-warn { color: var(--warn-fg); }
 .net-check.is-warn::before { border-color: currentColor; border-radius: 1px; transform: rotate(45deg); }
 .net-note { margin: 16px 0 0; font-size: var(--size-body-sm); color: var(--fg-soft); }
+/* A link inside a note is told from its sentence by more than colour. */
+.net-note a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
 @container (width < 600px) {
   .net-table, .net-table tbody, .net-table tr, .net-table th, .net-table td { display: block; }

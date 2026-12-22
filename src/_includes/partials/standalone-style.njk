@@ -1,0 +1,41 @@
+{#- The style of the pages that stand alone: /card/, /node/, a page that
+    moved, /blog/ and the not-found page. Most of them hand the visitor on
+    almost at once, so they fetch no stylesheet of the site and paint from
+    this copy of the palette. Each colour is the token file's (design/web/tokens.css), under
+    the token's own name; tests/pages.test.js checks them value for value.
+    Ink on a dark system without a choice, or without scripts. -#}
+<style>
+@font-face { font-family: "Fira Code"; font-style: normal; font-weight: 600; font-display: swap; src: url("/assets/blog/fonts/fira-code-latin-600-normal.woff2") format("woff2"); }
+:root { --purple: #6640AF; --purple-d: #4E3189; --white: #ffffff; }
+:root, :root[data-theme="light"] { --surface: #FBFAFC; --fg: #1B1720; --fg-muted: #4A4356; --accent: #6640AF; --accent-hover: #4E3189; --focus-ring: #6640AF; color-scheme: light; }
+:root[data-theme="dark"] { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; --accent-hover: #F2EFF7; --focus-ring: #B9A6E0; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; --accent-hover: #F2EFF7; --focus-ring: #B9A6E0; color-scheme: dark; }
+}
+html { background: var(--surface); }
+body { margin: 0; min-block-size: 100dvh; display: grid; padding: 24px 16px; box-sizing: border-box; background: var(--surface); color: var(--fg); font: 1.0625rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+/* Centred by its margins: taller than the screen, it starts at the top. */
+main { margin: auto; inline-size: 100%; max-inline-size: 34rem; display: grid; gap: 24px; }
+section { display: grid; gap: 12px; }
+/* A grid item is as wide as its longest word: let a word longer than the
+   column break (overflow-wrap) rather than widen it. */
+main, main > *, section > * { min-inline-size: 0; }
+section + section { margin-block-start: 16px; }
+[hidden] { display: none !important; }
+h1 { margin: 0; font: 600 1.375rem/1.3 "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: break-word; text-wrap: balance; }
+p { margin: 0; color: var(--fg-muted); }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent-hover); }
+a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* The page's action: Fira Code, a target of 44 px. An arrow trails its word,
+   inline, so it follows the last word when the label wraps. */
+.action { justify-self: start; display: inline-block; box-sizing: border-box; min-block-size: 44px; padding-block: 12px; font: 600 0.9375rem/1.3 "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace; text-decoration: none; }
+.action .icon { margin-inline-start: 8px; vertical-align: -6px; }
+/* Blanche, 2x: whole pixels, and the first thing to go when room is short. */
+.mascot img { display: block; image-rendering: pixelated; }
+@media (width < 18em) {
+  h1 { hyphens: auto; }
+  .mascot { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) { a { transition: color .15s ease, background-color .15s ease; } }
+</style>
