@@ -1,0 +1,171 @@
+{
+  "id": "post-quantum",
+  "stars": {
+    "seed": 73,
+    "density": 0.017
+  },
+  "labels": {
+    "k1": {
+      "en": "classical",
+      "fr": "classique"
+    },
+    "k2": {
+      "en": "post-quantum",
+      "fr": "post-quantique"
+    },
+    "lock": {
+      "en": "your session",
+      "fr": "votre session"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "key",
+      "en": "key, classical or post-quantum",
+      "fr": "clé, classique ou post-quantique"
+    },
+    {
+      "kind": "picto",
+      "name": "padlock",
+      "en": "padlock",
+      "fr": "cadenas"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "shared secret",
+      "fr": "secret partagé"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "k1",
+      "via": [],
+      "to": "lock",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "b",
+      "from": "k2",
+      "via": [],
+      "to": "lock",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    }
+  ],
+  "events": [
+    {
+      "at": 2400,
+      "dim": "k1"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "k1",
+          "name": "key",
+          "at": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "k2",
+          "name": "key",
+          "at": [
+            60,
+            9
+          ]
+        },
+        {
+          "id": "lock",
+          "name": "padlock",
+          "at": [
+            30,
+            29
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "k1",
+          "side": "right"
+        },
+        {
+          "for": "k2",
+          "side": "left"
+        },
+        {
+          "for": "lock",
+          "side": "left"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "k1",
+          "name": "key",
+          "at": [
+            22,
+            6
+          ]
+        },
+        {
+          "id": "k2",
+          "name": "key",
+          "at": [
+            86,
+            6
+          ]
+        },
+        {
+          "id": "lock",
+          "name": "padlock",
+          "at": [
+            54,
+            29
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "k1",
+          "side": "above"
+        },
+        {
+          "for": "k2",
+          "side": "above"
+        },
+        {
+          "for": "lock",
+          "side": "left"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "Two locks, one that resists quantum computers",
+    "fr": "Deux verrous, dont un résiste aux ordinateurs quantiques"
+  },
+  "desc": {
+    "en": "Your session is locked by a classical key, X25519, and a post-quantum one, ML-KEM-768, whose secrets both enter the padlock, so when a quantum computer breaks the classical key, which dims, the padlock stays shut.",
+    "fr": "Votre session est verrouillée par une clé classique, X25519, et une clé post-quantique, ML-KEM-768, dont les secrets entrent tous deux dans le cadenas, si bien que lorsqu’un ordinateur quantique casse la clé classique, qui s’éteint, le cadenas reste fermé."
+  }
+}
