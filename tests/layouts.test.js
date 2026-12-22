@@ -182,6 +182,29 @@ test("the footer carries the FrenchMark with both coqs, swapped by theme", async
   assert.match(footer(en), /coq-dark\.svg/);
 });
 
+// With large text on a 280 or 300px screen the footer's row of links was as
+// wide as its widest link, "github.com/nakocorp" (285px at 25px Fira Code),
+// and pushed the page 21px sideways. That link may break after its slash,
+// where an address breaks; every other link is one word, so the row wraps
+// between links. Each link's target is at least 24px high (44px under a
+// coarse pointer): a box laid over it that moves nothing.
+test("the footer's links wrap between links on any screen, and each keeps its target", async () => {
+  const { en, fr } = await pages();
+  const footer = (html) => /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  for (const html of [en, fr]) {
+    const links = [...footer(html).matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].trim());
+    assert.ok(links.length > 8, "the footer lists its links");
+    for (const text of links) {
+      assert.doesNotMatch(text.replace(/<wbr>/g, ""), /\s/, `"${text}": a footer link of several words`);
+      if (text.replace(/<wbr>/g, "").includes("/")) assert.match(text, /^[^/]*\/<wbr>[^/]*$/, `"${text}": an address that cannot break after its slash`);
+    }
+  }
+  const css = (await readFile("src/assets/blog/chrome.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.site-footer a \{[^}]*position: relative;/);
+  assert.match(css, /\.site-footer a::after \{[^}]*content: "";[^}]*position: absolute;[^}]*inset: min\(0px, \(100% - 24px\) \/ 2\);/);
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.site-footer a::after \{ inset: min\(0px, \(100% - 44px\) \/ 2\); \}/);
+});
+
 test("blog header is the site header: lockup, sections, EN / FR, GitHub, in the page's language", async () => {
   const { en, fr, frIndex } = await pages();
   const nav = (html) => /<header class="site-nav">[\s\S]*?<\/header>/.exec(html)[0];

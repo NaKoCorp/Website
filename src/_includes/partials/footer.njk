@@ -1,5 +1,8 @@
 {%- set l = site.labels[lang] -%}
 {#- The site footer, on every page with the homepage: links, feeds and the FrenchMark. It follows the theme. -#}
+{#- Every link is one word, so the row wraps between links. The address of
+    the organisation may break after its slash, where an address breaks: with
+    large text on a 280px screen it is wider than the column. -#}
 <footer class="site-footer">
   <div class="blog-wrap footer-inner">
     <p class="footer-copy"><span class="logo-tile logo-tile-sm"><img src="/assets/nakocorp-logo.svg" alt="" width="36" height="34"></span><span>{{ l.footerCopy }}</span></p>
@@ -18,7 +21,7 @@
       <a href="{{ l.supportUrl }}">{{ l.support }}</a>
       {%- endif %}
       <a href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/nakocorp" target="_blank" rel="noopener">github.com/nakocorp</a>
+      <a href="https://github.com/nakocorp" target="_blank" rel="noopener">github.com/<wbr>nakocorp</a>
       <a href="/{{ lang }}/rss.xml">RSS</a>
       <a href="/{{ lang }}/feed.xml">Atom</a>
       <span class="french-mark"><img class="coq-light" src="/assets/blog/coq-light.svg" alt="" width="18" height="18"><img class="coq-dark" src="/assets/blog/coq-dark.svg" alt="" width="18" height="18">{{ l.frenchMark }}</span>
