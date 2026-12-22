@@ -266,6 +266,34 @@ test("a figure comment renders its figure, in the page's language, revealed by d
   assert.doesNotMatch(f["en/docs/cli/sync"], /<!--\s*figure/);
 });
 
+test("the docs home holds one live scene, named and described in the page's language, with its key", async () => {
+  const f = await site();
+  const expected = {
+    "en/docs": { lang: "en", title: "No centre", key: "Key", pause: "Pause: No centre" },
+    "fr/docs": { lang: "fr", title: "Pas de centre", key: "Légende", pause: "Pause\u00a0: Pas de centre" },
+    "en/docs/0.10": { lang: "en", title: "No centre", key: "Key", pause: "Pause: No centre" },
+  };
+  for (const [p, want] of Object.entries(expected)) {
+    const html = f[p];
+    assert.equal(html.match(/<figure class="sky-figure"/g)?.length, 1, `${p}: one live scene`);
+    const figure = /<figure class="sky-figure"[\s\S]*?<\/ul>\s*<\/figure>/.exec(html)?.[0] ?? "";
+    assert.match(figure, new RegExp(`^<figure class="sky-figure" data-sky="no-centre-${want.lang}" data-cycle="\\d+" data-pause-label="${want.pause}"[^>]* lang="${want.lang}">`), p);
+    // Each layout is one image named by its title and described.
+    const images = figure.match(/<svg [^>]*role="img"[^>]*>/g) ?? [];
+    assert.ok(images.length > 0, p);
+    for (const svg of images) {
+      const id = /aria-labelledby="([^"]+)"/.exec(svg)?.[1];
+      const desc = /aria-describedby="([^"]+)"/.exec(svg)?.[1];
+      assert.match(figure, new RegExp(`<title id="${id}">${want.title}</title>`), p);
+      assert.match(figure, new RegExp(`<desc id="${desc}">[^<]{40,}</desc>`), p);
+    }
+    assert.match(figure, new RegExp(`<ul class="sky-key" role="list" aria-label="${want.key}">[\\s\\S]*?<li>`), p);
+    // At the head: after the page's header, before the task cards.
+    const at = html.indexOf('<figure class="sky-figure"');
+    assert.ok(html.indexOf('<header class="docs-head">') < at && at < html.indexOf('class="docs-cards"'), p);
+  }
+});
+
 test("the docs home shows the route figure where docs.js reveals figures", async () => {
   const f = await site();
   assert.match(f["en/docs"], /<figure class="docs-home-figure docs-figure" aria-labelledby="docs-route-title">\s*<svg class="diagram docs-anim"[^>]*aria-labelledby="docs-route-title/);

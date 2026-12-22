@@ -327,13 +327,19 @@ export default function (eleventyConfig) {
   };
   const asked = new Map();
   eleventyConfig.on("eleventy.before", () => asked.clear());
+  const pageKey = (page) => page.outputPath || page.url || page.inputPath;
   const once = (page, what, fragment) => {
-    const key = page.outputPath || page.url || page.inputPath;
+    const key = pageKey(page);
     const seen = asked.get(key) ?? asked.set(key, new Set()).get(key);
     if (seen.has(what)) throw new Error(`the ${what} is asked twice on one page`);
     seen.add(what);
     return fragment;
   };
+  // {{ page | holdsScene }}: whether this page asked for a live scene or a
+  // cover, read from the same record. A layout is rendered after its page's
+  // content, so layouts/base.njk loads sky.css and sky.js exactly where a
+  // shortcode wrote a fragment, with no flag to keep in step.
+  eleventyConfig.addFilter("holdsScene", (page) => (asked.get(pageKey(page))?.size ?? 0) > 0);
   // {% sky id, lang %}, {% sky id, lang, "hero" %}
   eleventyConfig.addShortcode("sky", function (id, lang, mode) {
     return onPage(this.page, () => {
