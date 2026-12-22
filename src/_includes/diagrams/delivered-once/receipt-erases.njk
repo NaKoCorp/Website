@@ -3,7 +3,10 @@
     (B to E) get the receipt from A at the next hourly replication pass and
     run the same check. The receipt travels as a packet: its route is in
     the route colour (dot-route), Bob's phone too, each relay's marker in the
-    relay colour (dot-node), as in a sky. Hex values are illustrative.
+    relay colour (dot-node), as in a sky. Each holder's row is a relay, so
+    it is outlined in dot-node too; relay A, the first, by a heavier line
+    and its word. The secret is drawn as a key: a pictogram (dot-node).
+    Hex values are illustrative.
     ids are prefixed with the diagram name. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -37,11 +40,11 @@
 </defs>
 <rect x="16" y="112" width="132" height="92" rx="12" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="82" y="140" text-anchor="middle" font-weight="600" fill="currentColor">Bob</text>
-<g fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round">
+<g fill="none" stroke="var(--dot-node)" stroke-width="2" stroke-linecap="round">
 <circle cx="40" cy="170" r="7"/>
 <path d="M47 170H66M60 170V176M65 170V174"/>
 </g>
-<text x="74" y="174" fill="var(--accent)">{{ t.secret }}</text>
+<text x="74" y="174" fill="currentColor">{{ t.secret }}</text>
 <text x="82" y="194" text-anchor="middle" font-size="11" fill="var(--fg-soft)">4e1f…9a07</text>
 <g fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round">
 <path d="M148 140C190 140 186 50 234 50" marker-end="url(#receipt-erases-net)"/>
@@ -51,13 +54,13 @@
 <text x="20" y="96" fill="var(--dot-route)" font-size="11">{{ t.publish }}</text>
 {%- for n in ["A", "B", "C", "D", "E"] %}
 {%- set y = 30 + 52 * loop.index0 %}
-<rect x="240" y="{{ y }}" width="464" height="40" rx="10" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if loop.first else 'var(--border-strong)' }}" stroke-width="{{ '2' if loop.first else '1.2' }}"/>
+<rect x="240" y="{{ y }}" width="464" height="40" rx="10" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="{{ '2' if loop.first else '1.2' }}"/>
 <circle cx="262" cy="{{ y + 20 }}" r="6" fill="var(--surface-alt)" stroke="var(--dot-node)" stroke-width="1.2"/>
 <text x="276" y="{{ y + 24 }}" fill="currentColor">{{ t.relay }} {{ n }}</text>
 <text x="372" y="{{ y + 24 }}" fill="var(--fg-soft)">{{ t.check }}</text>
 <path d="M562 {{ y + 20 }}l5 5l9 -10" fill="none" stroke="var(--yes)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="584" y="{{ y + 24 }}" fill="currentColor">{{ t.deleted }}</text>
 {%- endfor %}
-<text x="704" y="20" text-anchor="end" font-size="11" fill="var(--accent)">A · {{ t.now }}</text>
+<text x="704" y="20" text-anchor="end" font-size="11" fill="currentColor">A · {{ t.now }}</text>
 <text x="704" y="304" text-anchor="end" font-size="11" fill="var(--fg-soft)">B–E · {{ t.pass }}</text>
 </svg>

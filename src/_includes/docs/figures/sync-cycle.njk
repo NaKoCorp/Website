@@ -89,7 +89,7 @@
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
 <path d="M{{ s.from }} {{ s.y }}H{{ s.to }}" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-end="url(#sync-cycle-net)"/>
-<text x="254" y="{{ s.y - 10 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+<text x="254" y="{{ s.y - 10 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
 </g>
 <rect class="a-tok" x="{{ s.to - 20 if s.to > s.from else s.to + 6 }}" y="{{ s.y - 5 }}" width="14" height="10" rx="2" fill="var(--dot-lit)" opacity="0" style="--d:{{ s.d }};--t:.9s;--x:{{ (s.from - s.to) + (-6 if s.to > s.from else 6) }}px"/>
 {%- endfor %}
@@ -127,8 +127,8 @@
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
 <path d="{{ 'M' ~ s.x ~ ' 312V146' if s.up else 'M' ~ s.x ~ ' 140V306' }}" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-end="url(#sync-cycle-n-net)"/>
-<text x="{{ s.x + 6 }}" y="232" font-size="11" font-weight="600" fill="var(--accent)">{{ s.i }}</text>
-<text x="148" y="{{ 150 + s.i * 28 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+<text x="{{ s.x + 6 }}" y="232" font-size="11" font-weight="600" fill="currentColor">{{ s.i }}</text>
+<text x="148" y="{{ 150 + s.i * 28 }}" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
 </g>
 <rect class="a-tok" x="{{ s.x - 7 }}" y="{{ 150 if s.up else 290 }}" width="14" height="10" rx="2" fill="var(--dot-lit)" opacity="0" style="--d:{{ s.d }};--t:.9s;--y:{{ 140 if s.up else -140 }}px"/>
 {%- endfor %}

@@ -3,7 +3,10 @@
     responsibles. Conversation mailboxes change every day, so the key and the
     responsibles move. No message path here, so no route colour. The nodes
     are relays, in the relay colour of a sky (dot-node): the responsibles
-    filled and larger, the others hollow. Coordinates come
+    filled and larger, the others hollow. The mailbox key's tick is the
+    mailbox of the cover, a pictogram (dot-node too, told from the relays by
+    its form and its word). The pale band that groups the responsibles is a
+    range, not a thing: it keeps the accent. Coordinates come
     from a small generator script. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -37,8 +40,8 @@
 <circle cx="86" cy="125.8" r="5" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.5"/>
 <circle cx="115.7" cy="83.4" r="5" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.5"/>
 <circle cx="154.1" cy="63.4" r="5" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.5"/>
-<path d="M250.1 76.5L258.4 66.5" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
-<text x="266.1" y="61.4" text-anchor="start" font-size="12" fill="var(--accent)">{{ t.key }}</text>
+<path d="M250.1 76.5L258.4 66.5" stroke="var(--dot-node)" stroke-width="2.5" stroke-linecap="round"/>
+<text x="266.1" y="61.4" text-anchor="start" font-size="12" fill="currentColor">{{ t.key }}</text>
 <text x="224.1" y="102.1" text-anchor="end" font-size="12" fill="currentColor">{{ t.resp }}</text>
 <text x="180" y="164" text-anchor="middle" font-size="12" fill="var(--fg-soft)">{{ t.ids }}</text>
 <text x="180" y="304" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.dayN }}</text>
@@ -59,8 +62,8 @@
 <circle cx="446" cy="125.8" r="6.5" fill="var(--dot-node)"/>
 <circle cx="475.7" cy="83.4" r="5" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.5"/>
 <circle cx="514.1" cy="63.4" r="5" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.5"/>
-<path d="M441.2 206.1L429.4 211.6" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
-<text x="418.6" y="220.6" text-anchor="end" font-size="12" fill="var(--accent)">{{ t.key }}</text>
+<path d="M441.2 206.1L429.4 211.6" stroke="var(--dot-node)" stroke-width="2.5" stroke-linecap="round"/>
+<text x="418.6" y="220.6" text-anchor="end" font-size="12" fill="currentColor">{{ t.key }}</text>
 <text x="471.1" y="196.1" text-anchor="start" font-size="12" fill="currentColor">{{ t.resp }}</text>
 <text x="540" y="164" text-anchor="middle" font-size="12" fill="var(--fg-soft)">{{ t.ids }}</text>
 <text x="540" y="304" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.dayN1 }}</text>

@@ -225,7 +225,9 @@ main { overflow-wrap: break-word; }
 .receipt .rt { font: 600 12px var(--mono); fill: var(--fg); }
 .receipt .rs { font: 12px var(--mono); fill: var(--fg-soft); }
 .receipt .rok { font: 600 12px var(--mono); fill: var(--status-ok); }
-.receipt .ron { font: 600 12px var(--mono); fill: var(--on-brand); }
+/* The secret Bob reveals is the receipt, a message: a dot-lit chip, its
+   word on the page's ground. */
+.receipt .ron { font: 600 12px var(--mono); fill: var(--surface); }
 
 /* TRANSPARENCY: each line opens on the `check` pixel icon, 24px, drawn as a
    mask from the served icon (SERVED_ICONS) in the colour of its words. */
@@ -360,9 +362,13 @@ main { overflow-wrap: break-word; }
 .idtree .it { font: 600 13px var(--mono); fill: var(--fg); }
 .idtree .it-danger { fill: var(--danger); }
 .idtree .is { font: 12px var(--mono); fill: var(--fg-soft); }
-.idtree .iw { font: 600 12px var(--mono); fill: var(--accent); }
-.idtree .ion { font: 600 14px var(--mono); fill: var(--on-brand); }
-.idtree .ion-s { font: 12px var(--mono); fill: var(--on-brand); fill-opacity: .85; }
+/* As on the cover of the article about keys: the root key is a key
+   (dot-node, its words on the page's ground), the signatures routes
+   (dot-route), the devices phones (dot-route), the signed list a message
+   (outlined in dot-lit). Words stay in the text colour. */
+.idtree .iw { font: 600 12px var(--mono); fill: var(--fg); }
+.idtree .ion { font: 600 14px var(--mono); fill: var(--surface); }
+.idtree .ion-s { font: 12px var(--mono); fill: var(--surface); }
 .feature-list { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
 .feature-list h3, .node-facts h3 { font-size: var(--size-body); margin-bottom: 8px; }
 .feature-list p { font-size: var(--size-body-sm); line-height: 1.6; color: var(--fg-muted); }

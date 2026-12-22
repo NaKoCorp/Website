@@ -4,8 +4,11 @@
     the middle, relay A and relay B, which replicates the packet. Relay A and
     relay B are in the relay colour (dot-node); solid lines in the route
     colour (dot-route) carry the message, as in a sky; replication, dashed in
-    the same colour, carries it from A to B; the dashed
-    accent line is the signed receipt, the only thing that comes back. The
+    the same colour, carries it from A to B; the other dashed route, with its
+    word, carries the signed receipt, the only thing that comes back. A
+    receipt is a message: its steps' bullets and its word are dot-lit; a
+    route step's bullet is dot-route. The six log cards are neutral boxes,
+    outlined in border-control, so the relays stand out in both themes. The
     bottom row is each phone's blind spot, drawn as an empty dashed card.
     Each step is a group with --i, its order: when the figure scrolls into
     view, blog.css plays them one after the other. No blank line. -#}
@@ -58,7 +61,7 @@
 <desc id="two-views-desc">{{ t.desc }}</desc>
 <defs>
 <marker id="two-views-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
-<marker id="two-views-ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker>
+<marker id="two-views-ack" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
 <text x="126" y="28" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.left1 }}</text>
 <text x="126" y="46" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.left2 }}</text>
@@ -69,13 +72,13 @@
 <rect x="280" y="188" width="160" height="52" rx="12" fill="var(--surface-alt)" stroke="var(--dot-node)" stroke-width="1.2"/>
 <text x="360" y="219" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.relayB }}</text>
 <g class="step" style="--i:0">
-<rect x="16" y="72" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="72" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
 <circle cx="36" cy="94" r="4" fill="var(--fg-soft)"/>
 <text x="52" y="98" fill="currentColor">{{ t.sealed }}</text>
 </g>
 <g class="step" style="--i:1">
 <path d="M236 158C258 158 258 114 274 114" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-end="url(#two-views-net)"/>
-<rect x="16" y="136" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="136" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
 <circle cx="36" cy="158" r="4" fill="var(--dot-route)"/>
 <text x="52" y="162" fill="currentColor">{{ t.deposited }}</text>
 </g>
@@ -85,32 +88,32 @@
 </g>
 <g class="step" style="--i:3">
 <path d="M440 214C466 214 458 94 478 94" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-end="url(#two-views-net)"/>
-<rect x="484" y="72" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="484" y="72" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
 <circle cx="504" cy="94" r="4" fill="var(--dot-route)"/>
 <text x="520" y="98" fill="currentColor">{{ t.fetched }}</text>
 </g>
 <g class="step" style="--i:4">
-<rect x="484" y="136" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="484" y="136" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
 <circle cx="504" cy="158" r="4" fill="var(--yes)"/>
 <text x="520" y="162" fill="currentColor">{{ t.opened }}</text>
 </g>
 <g class="step" style="--i:5">
-<rect x="484" y="200" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
-<circle cx="504" cy="222" r="4" fill="var(--accent)"/>
+<rect x="484" y="200" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
+<circle cx="504" cy="222" r="4" fill="var(--dot-lit)"/>
 <text x="520" y="226" fill="currentColor">{{ t.queued }}</text>
 </g>
 <g class="step" style="--i:6">
-<path d="M594 244V276H126V252" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#two-views-ack)"/>
+<path d="M594 244V276H126V252" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#two-views-ack)"/>
 <rect x="300" y="266" width="120" height="20" rx="6" fill="var(--surface-card)"/>
-<text x="360" y="280" text-anchor="middle" font-size="11" fill="var(--accent)">{{ t.receipt }}</text>
-<rect x="16" y="200" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
-<circle cx="36" cy="222" r="4" fill="var(--accent)"/>
+<text x="360" y="280" text-anchor="middle" font-size="11" fill="var(--dot-lit)">{{ t.receipt }}</text>
+<rect x="16" y="200" width="220" height="44" rx="10" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
+<circle cx="36" cy="222" r="4" fill="var(--dot-lit)"/>
 <text x="52" y="226" fill="currentColor">{{ t.ackVerified }}</text>
 </g>
 <g class="step" style="--i:7">
-<rect x="16" y="308" width="220" height="40" rx="10" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="16" y="308" width="220" height="40" rx="10" fill="none" stroke="var(--border-control)" stroke-width="1.2" stroke-dasharray="4 4"/>
 <text x="126" y="333" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.ghostLeft }}</text>
-<rect x="484" y="308" width="220" height="40" rx="10" fill="none" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="4 4"/>
+<rect x="484" y="308" width="220" height="40" rx="10" fill="none" stroke="var(--border-control)" stroke-width="1.2" stroke-dasharray="4 4"/>
 <text x="594" y="333" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.ghostRight }}</text>
 <text x="360" y="388" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.note }}</text>
 </g>

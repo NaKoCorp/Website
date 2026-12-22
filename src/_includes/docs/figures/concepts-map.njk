@@ -5,7 +5,10 @@
     invitation) goes; sync deposits, fetches and sends receipts between
     your devices and the relays (the route colour of a sky, dot-route: it
     carries the packets; the devices are phones, dot-route, the relays
-    dot-node and the packet the message, dot-lit). Still. ids are prefixed with the figure name (-n- in the
+    dot-node and the packet the message, dot-lit). The identity is a key
+    and the mailbox a pictogram of the covers, both dot-node like the
+    relays: told apart by their words, the identity also by its heavier
+    outline. The contact card is a neutral box (border-control). Still. ids are prefixed with the figure name (-n- in the
     portrait drawing, .diagram-narrow, which docs.css shows instead under
     560px: the card, the identity, the devices, the packet, the mailbox and
     the relays in one column, the first-message line down the right edge
@@ -88,7 +91,7 @@
   { x: 296, y: 164, w: 184, title: t.packet, l1: t.packet1, l2: t.packet2 },
   { x: 552, y: 164, w: 152, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 }
 ] %}
-<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else ('var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if b.title == t.relays else 'currentColor'))) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if (b.accent or b.title == t.relays or b.title == t.mailbox) else 'var(--border-control)')) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 26 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 46 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 63 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>
@@ -133,7 +136,7 @@
   { y: 464, w: 220, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 },
   { y: 576, w: 304, title: t.relays, l1: t.relays1, l2: t.relays2 }
 ] %}
-<rect x="40" y="{{ b.y }}" width="{{ b.w }}" height="{{ 68 if loop.last else 72 }}" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else ('var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if b.title == t.relays else 'currentColor'))) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<rect x="40" y="{{ b.y }}" width="{{ b.w }}" height="{{ 68 if loop.last else 72 }}" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if (b.accent or b.title == t.relays or b.title == t.mailbox) else 'var(--border-control)')) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
 <text x="56" y="{{ b.y + 24 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
 <text x="56" y="{{ b.y + 43 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
 <text x="56" y="{{ b.y + 59 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>

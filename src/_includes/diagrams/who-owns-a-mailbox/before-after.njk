@@ -5,7 +5,9 @@
     After: the mailbox is f(sig, dh, day); the owner gets MailboxFull,
     sends SubscribeOwned with a signature and takes the oldest unproved
     slot. Not a message route: no transport colours. The refusal is in the
-    warning colour, not the threat red. Each panel plays in three steps
+    warning colour, not the threat red. As on the article's cover, the
+    mailbox the signature proves is a pictogram (dot-node) and the owner's
+    proved request a message (dot-lit); their words stay text. Each panel plays in three steps
     (--i). ids are prefixed with the diagram name. No blank line
     (Markdown). -#}
 {%- set t = {
@@ -48,7 +50,7 @@
 <text x="{{ p.x + 14 }}" y="54" fill="var(--fg-muted)">{{ t.card }}</text>
 <path d="M{{ p.x + 164 }} 70V86" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
 {%- if p.after %}
-<rect x="{{ p.x }}" y="90" width="328" height="36" rx="8" fill="color-mix(in srgb, var(--accent) 12%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<rect x="{{ p.x }}" y="90" width="328" height="36" rx="8" fill="color-mix(in srgb, var(--dot-node) 10%, var(--surface-card))" stroke="var(--dot-node)" stroke-width="1.5"/>
 <text x="{{ p.x + 14 }}" y="112" font-size="12" fill="currentColor">{{ t.fAfter }}</text>
 {%- else %}
 <rect x="{{ p.x }}" y="90" width="328" height="36" rx="8" fill="var(--surface-card)" stroke="var(--border-strong)" stroke-width="1.2"/>
@@ -62,8 +64,8 @@
 {%- for k in range(0, 4) %}
 {%- set sx = p.x + 14 + k * 78 %}
 {%- if p.after and k == 0 %}
-<rect x="{{ sx }}" y="180" width="68" height="36" rx="6" fill="color-mix(in srgb, var(--accent) 18%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M{{ sx + 10 }} 198l3 3 6-7" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="{{ sx }}" y="180" width="68" height="36" rx="6" fill="color-mix(in srgb, var(--dot-lit) 8%, var(--surface-card))" stroke="var(--dot-lit)" stroke-width="1.5"/>
+<path d="M{{ sx + 10 }} 198l3 3 6-7" fill="none" stroke="var(--dot-lit)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="{{ sx + 24 }}" y="202" fill="currentColor">{{ t.owner }}</text>
 {%- else %}
 <rect x="{{ sx }}" y="180" width="68" height="36" rx="6" fill="var(--surface-alt)" stroke="var(--fg-soft)" stroke-width="1" stroke-dasharray="3 3"/>
@@ -77,7 +79,7 @@
 <text x="{{ p.x + 86 }}" y="262" fill="var(--warn-fg)">{{ t.full }}</text>
 {%- if p.after %}
 <path d="M{{ p.x + 170 }} 258H{{ p.x + 194 }}" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#before-after-head)"/>
-<text x="{{ p.x + 200 }}" y="262" fill="var(--accent)">{{ t.owned }}</text>
+<text x="{{ p.x + 200 }}" y="262" fill="currentColor">{{ t.owned }}</text>
 <text x="{{ p.x }}" y="286" fill="var(--status-ok)">{{ t.won }}</text>
 {%- else %}
 <text x="{{ p.x }}" y="286" fill="var(--fg-muted)">{{ t.lost }}</text>

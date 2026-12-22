@@ -595,7 +595,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-family: var(--font-mono);
   font-size: var(--size-body-sm);
 }
-.docs-more a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); transition: color .15s ease; }
+/* A target is at least 24 px high, 44 px under a coarse pointer: the line
+   box alone, with a 12 px arrow, is about 23 px. */
+.docs-more a { display: inline-flex; align-items: center; gap: 8px; min-block-size: 24px; color: var(--fg); transition: color .15s ease; }
+@media (pointer: coarse) {
+  .docs-more a { min-block-size: 44px; }
+}
 .docs-more a:hover { color: var(--accent-hover); }
 @media (hover: none) {
   .docs-card li a { min-height: 40px; }

@@ -44,7 +44,7 @@
 <text x="32" y="50" font-weight="600" fill="currentColor">{{ t.client }}</text>
 <rect x="32" y="62" width="14" height="10" rx="2" fill="var(--dot-lit)"/>
 <text x="54" y="71" font-size="11" fill="var(--fg-soft)">{{ t.client2 }}</text>
-<text x="16" y="114" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.deposit }}</text>
+<text x="16" y="114" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">1</tspan> {{ t.deposit }}</text>
 {%- for n in [1, 2, 3, 4, 5] %}
 {%- set x = 96 + n * 104 %}
 <rect x="{{ x }}" y="150" width="88" height="52" rx="12" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="{{ 2 if n <= 3 else 1.5 }}"/>
@@ -61,7 +61,7 @@
 <path d="M452 202C464 250 544 250 556 208"/>
 <path d="M348 202C372 290 636 290 660 208"/>
 </g>
-<text x="200" y="256" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.copy }}</text>
+<text x="200" y="256" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">2</tspan> {{ t.copy }}</text>
 <text x="214" y="272" font-size="11" fill="var(--fg-soft)">{{ t.copy2 }}</text>
 </g>
 {%- for k in [
@@ -91,7 +91,7 @@
 <text x="32" y="42" font-weight="600" fill="currentColor">{{ t.client }}</text>
 <rect x="32" y="54" width="14" height="10" rx="2" fill="var(--dot-lit)"/>
 <text x="54" y="63" font-size="11" fill="var(--fg-soft)">{{ t.client2 }}</text>
-<text x="196" y="118" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">1</tspan> {{ t.deposit }}</text>
+<text x="196" y="118" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">1</tspan> {{ t.deposit }}</text>
 {%- for n in [1, 2, 3, 4, 5] %}
 {%- set x = n * 68 - 52 %}
 <rect x="{{ x }}" y="150" width="56" height="52" rx="12" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="{{ 2 if n <= 3 else 1.5 }}"/>
@@ -108,7 +108,7 @@
 <path d="M180 202C186 236 242 236 248 208"/>
 <path d="M112 202C124 272 304 272 316 208"/>
 </g>
-<text x="16" y="280" font-size="11" fill="var(--fg-muted)"><tspan fill="var(--accent)" font-weight="600">2</tspan> {{ t.copy }}</text>
+<text x="16" y="280" font-size="11" fill="var(--fg-muted)"><tspan fill="currentColor" font-weight="600">2</tspan> {{ t.copy }}</text>
 <text x="30" y="296" font-size="11" fill="var(--fg-soft)">{{ t.copy2 }}</text>
 </g>
 <rect class="a-tok" x="37" y="182" width="14" height="10" rx="2" fill="var(--dot-lit)" opacity="0" style="--d:.3s;--t:1s;--y:-105px"/>

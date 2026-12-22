@@ -5,7 +5,9 @@
     arrows carry the packet: the route colour of a sky (dot-route), the
     iPhone a phone (dot-route), the node a relay (dot-node), the travelling
     packet the message (dot-lit). The command line
-    runs on a person's device: dot-route too. Portrait, for the
+    runs on a person's device: dot-route too. The message in the app's
+    screen and the packets the node keeps are messages (dot-lit); the `$`
+    prompt keeps the accent, as every prompt of the site does. Portrait, for the
     home's narrow column. Animated (docs.css, .docs-anim): the packet
     travels down, each part settles in as it arrives. ids are prefixed with
     the figure name. No blank line (Markdown). -#}
@@ -50,12 +52,12 @@
 <rect x="68" y="12" width="80" height="136" rx="16" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <path d="M96 24H120" stroke="var(--border-strong)" stroke-width="4" stroke-linecap="round"/>
 <rect x="78" y="56" width="60" height="30" rx="8" fill="var(--surface-alt)" stroke="var(--border)" stroke-width="1"/>
-<rect x="86" y="66" width="10" height="10" rx="2" fill="var(--accent)"/>
+<rect x="86" y="66" width="10" height="10" rx="2" fill="var(--dot-lit)"/>
 <path d="M102 68H128M102 75H120" stroke="var(--fg-soft)" stroke-width="2" stroke-linecap="round"/>
 <rect x="40" y="208" width="136" height="76" rx="12" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="2"/>
 {%- for y in [224, 252] %}
 <rect x="54" y="{{ y }}" width="108" height="18" rx="5" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
-<circle cx="66" cy="{{ y + 9 }}" r="3" fill="var(--accent)"/>
+<circle cx="66" cy="{{ y + 9 }}" r="3" fill="var(--dot-lit)"/>
 <path d="M78 {{ y + 9 }}H146" stroke="var(--border-strong)" stroke-width="2" stroke-linecap="round"/>
 {%- endfor %}
 <rect x="16" y="344" width="184" height="96" rx="10" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>

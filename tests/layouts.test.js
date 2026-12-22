@@ -381,12 +381,15 @@ test("an app screenshot is a picture inside figure.shot, in an article (as writt
   }
 });
 
-test("a figure's frame is the dotted hairline and its caption the meta role", async () => {
+test("a figure's frame is the hairline and its caption the meta role", async () => {
   const rules = rulesOf(await readFile("src/assets/blog/blog.css", "utf8"));
   // One rule frames an article's diagram and a docs figure alike.
   const frame = rules.filter((r) => r.within.length === 0 && selectorsOf(r.selector).includes(".prose figure:has(> .diagram)") && selectorsOf(r.selector).includes(".docs-figure"));
   assert.equal(frame.length, 1, "no single rule frames the article's diagrams and the docs figures");
-  assert.match(frame[0].body, /border:\s*1px dotted var\(--border-control\)/);
+  // A solid hairline, the identity's settled frame: a dotted or dashed one
+  // means "not settled yet", and a drawing uses that inside the frame.
+  assert.match(frame[0].body, /border:\s*1px solid var\(--border-strong\)/);
+  assert.doesNotMatch(frame[0].body, /dotted|dashed/);
   assert.match(frame[0].body, /border-radius:\s*var\(--radius-card\)/);
   // The caption: the meta role (Fira Code 400 at the caption size, 1.5), in
   // the muted text colour, as a sky's key is.

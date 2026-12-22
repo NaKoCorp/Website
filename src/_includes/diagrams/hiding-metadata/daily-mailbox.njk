@@ -1,9 +1,11 @@
 {#- Article 07: one direction of one conversation over three days. Each day
-    has its own mailbox ID (accent chip, truncated hex, illustrative values)
+    has its own mailbox ID (a chip outlined in dot-node, as a cover draws
+    the mailbox pictogram; truncated hex, illustrative values)
     and so its own set of responsible nodes, picked from the same fifteen
     nodes drawn in each column. No route colour: nothing travels here. The nodes
     are relays, in the relay colour (dot-node) as in a sky: a responsible
-    node filled and larger, any other one hollow.
+    node filled and larger, any other one hollow. Each day is a neutral
+    card, outlined in border-control.
     ids are prefixed with the diagram name. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -34,10 +36,10 @@
 <text x="360" y="22" text-anchor="middle" fill="currentColor" font-weight="600">{{ t.top }}</text>
 <path d="M30 36H690" stroke="var(--border-strong)"/>
 {%- for c in cols %}
-<rect x="{{ c.x - 100 }}" y="48" width="200" height="208" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="{{ c.x - 100 }}" y="48" width="200" height="208" rx="12" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"/>
 <text x="{{ c.x }}" y="74" text-anchor="middle" fill="var(--fg-soft)">{{ t.days[loop.index0] }}</text>
-<rect x="{{ c.x - 72 }}" y="88" width="144" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="2"/>
-<text x="{{ c.x }}" y="109" text-anchor="middle" fill="var(--accent)" font-weight="600">{{ c.id }}</text>
+<rect x="{{ c.x - 72 }}" y="88" width="144" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--dot-node)" stroke-width="2"/>
+<text x="{{ c.x }}" y="109" text-anchor="middle" fill="currentColor" font-weight="600">{{ c.id }}</text>
 {%- for n in range(0, 15) %}
 {%- set on = n in c.on %}
 <circle cx="{{ c.x - 56 + 28 * (n % 5) }}" cy="{{ 148 + 30 * ((n / 5) | round(0, 'floor')) }}" r="{{ 7 if on else 5 }}" fill="{{ 'var(--dot-node)' if on else 'var(--surface-alt)' }}" stroke="var(--dot-node)" stroke-width="1.2"/>

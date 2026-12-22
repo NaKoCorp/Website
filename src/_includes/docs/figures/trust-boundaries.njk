@@ -3,8 +3,11 @@
     (sealed packets), the push path through Apple (only wakes iPhones) and
     the release pipeline (the binaries you run), each with what it sees.
     Packets: the route colour of a sky (dot-route), your
-    devices phones (dot-route), the relays dot-node; the wake-up token: dashed neutral;
-    binaries: neutral. Still. ids are prefixed with the figure name (-n- in
+    devices phones (dot-route), the relays dot-node; the wake-up token: a
+    route too, dashed and named in the key; the push path and the release
+    pipeline run at providers (Apple, GitHub): a provider's outline
+    (dot-ahead); binaries: neutral, so that they are never taken for
+    packets. The arrowheads take their line's colour (context-stroke). Still. ids are prefixed with the figure name (-n- in
     the portrait drawing, .diagram-narrow, which docs.css shows instead
     under 560px: the devices on top, the three boundaries under them; the
     packets cross the gap between devices and relays, the token and the
@@ -87,7 +90,7 @@
 <desc id="trust-boundaries-desc">{{ t.desc }}</desc>
 <defs>
 <marker id="trust-boundaries-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
-<marker id="trust-boundaries-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="trust-boundaries-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
 </defs>
 <rect x="16" y="116" width="216" height="180" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="2"/>
 <text x="32" y="144" font-size="13" font-weight="600" fill="currentColor">{{ t.devices }}</text>
@@ -101,7 +104,7 @@
   { y: 152, title: t.push, role: t.push2, lines: [t.p1, t.p2], last: t.p3 },
   { y: 288, title: t.release, role: t.release2, lines: [t.b1, t.b2], last: t.b3 }
 ] %}
-<rect x="336" y="{{ p.y }}" width="368" height="124" rx="14" fill="var(--surface-card)" stroke="{{ 'var(--dot-node)' if p.title == t.relays else 'currentColor' }}" stroke-width="1.2"/>
+<rect x="336" y="{{ p.y }}" width="368" height="124" rx="14" fill="var(--surface-card)" stroke="{{ 'var(--dot-node)' if p.title == t.relays else 'var(--dot-ahead)' }}" stroke-width="1.2"/>
 <text x="352" y="{{ p.y + 26 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
 <text x="688" y="{{ p.y + 26 }}" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ p.role }}</text>
 <path d="M352 {{ p.y + 38 }}H688" stroke="var(--border)" stroke-width="1"/>
@@ -111,12 +114,12 @@
 <text x="352" y="{{ p.y + 58 + (p.lines | length) * 18 }}" font-size="11" fill="var(--fg-soft)">{{ p.last }}</text>
 {%- endfor %}
 <path d="M238 160C284 160 284 78 330 78" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-start="url(#trust-boundaries-net)" marker-end="url(#trust-boundaries-net)"/>
-<path d="M232 214H330" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
+<path d="M232 214H330" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
 <path d="M336 350C284 350 284 268 238 268" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#trust-boundaries-arrow)"/>
 <g font-size="11" fill="var(--fg-soft)">
 <path d="M16 332H48" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round"/>
 <text x="56" y="336">{{ t.legendPackets }}</text>
-<path d="M16 356H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+<path d="M16 356H48" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
 <text x="56" y="360">{{ t.legendToken }}</text>
 <path d="M16 380H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round"/>
 <text x="56" y="384">{{ t.legendBinaries }}</text>
@@ -148,7 +151,7 @@
 <desc id="trust-boundaries-n-desc">{{ t.desc }}</desc>
 <defs>
 <marker id="trust-boundaries-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
-<marker id="trust-boundaries-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="trust-boundaries-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
 </defs>
 <rect x="16" y="16" width="328" height="112" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="2"/>
 <text x="32" y="42" font-size="13" font-weight="600" fill="currentColor">{{ t.devices }}</text>
@@ -158,7 +161,7 @@
 <text x="32" y="92" font-size="11" fill="currentColor">{{ t.d2 }}</text>
 <text x="32" y="110" font-size="11" fill="var(--fg-soft)">{{ t.d3 }} {{ t.d4 }}</text>
 {%- for p in panels %}
-<rect x="60" y="{{ p.y }}" width="284" height="{{ p.h }}" rx="14" fill="var(--surface-card)" stroke="{{ 'var(--dot-node)' if p.title == t.relays else 'currentColor' }}" stroke-width="1.2"/>
+<rect x="60" y="{{ p.y }}" width="284" height="{{ p.h }}" rx="14" fill="var(--surface-card)" stroke="{{ 'var(--dot-node)' if p.title == t.relays else 'var(--dot-ahead)' }}" stroke-width="1.2"/>
 <text x="76" y="{{ p.y + 26 }}" font-size="13" font-weight="600" fill="currentColor">{{ p.title }}</text>
 <text x="76" y="{{ p.y + 44 }}" font-size="11" fill="var(--fg-soft)">{{ p.role }}</text>
 <path d="M76 {{ p.y + 56 }}H328" stroke="var(--border)" stroke-width="1"/>
@@ -167,12 +170,12 @@
 {%- endfor %}
 {%- endfor %}
 <path d="M188 136V{{ panels[0].y - 8 }}" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-start="url(#trust-boundaries-n-net)" marker-end="url(#trust-boundaries-n-net)"/>
-<path d="M40 128V{{ panels[1].y + 22 }}H56" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
+<path d="M40 128V{{ panels[1].y + 22 }}H56" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
 <path d="M60 {{ panels[2].y + 22 }}H18V131" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#trust-boundaries-n-arrow)"/>
 <g font-size="11" fill="var(--fg-soft)">
 <path d="M16 {{ end + 24 }}H48" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round"/>
 <text x="56" y="{{ end + 28 }}">{{ t.legendPackets }}</text>
-<path d="M16 {{ end + 48 }}H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+<path d="M16 {{ end + 48 }}H48" stroke="var(--dot-route)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
 <text x="56" y="{{ end + 52 }}">{{ t.legendToken }}</text>
 <path d="M16 {{ end + 72 }}H48" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round"/>
 <text x="56" y="{{ end + 76 }}">{{ t.legendBinaries }}</text>
