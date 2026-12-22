@@ -182,7 +182,9 @@ main:focus { outline: none; }
 .prose .ledger-original { display: block; font-size: var(--size-body-sm); color: var(--fg-soft); }
 @container (width < 560px) {
   .prose .ledger, .prose .ledger :is(thead, tbody, tr, td) { display: block; }
-  .prose .ledger thead { display: none; }
+  /* The headers leave the eye, not the accessibility tree: each cell is
+     still read with its column's name. */
+  .prose .ledger thead { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .prose .ledger tr {
     display: grid;
     grid-template-columns: 1fr auto;
