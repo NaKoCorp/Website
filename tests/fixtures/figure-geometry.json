@@ -36,7 +36,7 @@
     "lines": 28
   },
   "src/_includes/diagrams/funding/zones.njk": {
-    "sha256": "9aab43b5647223a05d55e5d3d3d6682d4a40bc26eb2ba3ecc270008c1121e583",
+    "sha256": "366e1789465155a57167731dce87c35598f35b8f5d9aa3828bb6b3c144bfe528",
     "lines": 69
   },
   "src/_includes/diagrams/hiding-metadata/daily-mailbox.njk": {

@@ -18,7 +18,9 @@
     is faded by opacity.
     Each state is a drawing of its own in the solid hairline every diagram's
     figure takes (border-strong); the figure around the three adds no second
-    frame, so that no frame sits inside another. -#}
+    frame, so that no frame sits inside another. The title is the figure's
+    caption, under the three, in the meta role as every diagram's caption;
+    it names the figure for assistive technology too. -#}
 {%- set t = {
   en: {
     title: "Why 2 relays per zone, in 3 zones",
@@ -50,8 +52,7 @@
 {{ relay(x + 10, y + 25, zoneDown) }}
 {{ relay(x + 50, y + 25, down or zoneDown) }}
 {%- endmacro -%}
-<div class="zones diagram-steps" role="group" aria-labelledby="zones-title">
-<p class="visually-hidden" id="zones-title">{{ t.title }}</p>
+<div class="zones diagram-steps">
 {%- for state in t.states %}
 {%- set k = loop.index0 %}
 {%- set ox = 0 %}
@@ -70,3 +71,4 @@
 </svg>
 {%- endfor %}
 </div>
+<figcaption id="zones-title">{{ t.title }}</figcaption>
