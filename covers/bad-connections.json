@@ -35,6 +35,11 @@
       "fr": "relais"
     },
     {
+      "kind": "kept",
+      "en": "relay keeping the message",
+      "fr": "relais qui garde le message"
+    },
+    {
       "kind": "phone",
       "en": "phone",
       "fr": "téléphone"
@@ -59,20 +64,50 @@
     {
       "id": "a",
       "from": "you",
-      "via": [
-        "r1",
-        "r2"
-      ],
+      "via": [],
+      "to": "r1",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "b",
+      "from": "you",
+      "via": [],
+      "to": "r2",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "c",
+      "from": "you",
+      "via": [],
+      "to": "r3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "d",
+      "from": "r2",
+      "via": [],
       "to": "bob",
       "transport": null,
       "travelled": 1,
       "abandoned": false,
-      "start": 0
+      "start": 1700
     }
   ],
   "events": [
     {
-      "at": 600,
+      "at": 1300,
       "dim": "sig"
     }
   ],
@@ -86,16 +121,16 @@
           "id": "sig",
           "name": "signal",
           "at": [
-            13,
-            6
+            3,
+            8
           ]
         },
         {
           "id": "bsig",
           "name": "signal",
           "at": [
-            47,
-            6
+            58,
+            8
           ]
         }
       ],
@@ -103,15 +138,22 @@
         {
           "id": "r1",
           "at": [
-            14,
-            33
+            34,
+            9
           ]
         },
         {
           "id": "r2",
           "at": [
-            58,
-            33
+            37,
+            24
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            36,
+            35
           ]
         }
       ],
@@ -120,25 +162,25 @@
           "id": "you",
           "at": [
             8,
-            7
+            24
           ]
         },
         {
           "id": "bob",
           "at": [
-            64,
-            7
+            63,
+            24
           ]
         }
       ],
       "plates": [
         {
           "for": "you",
-          "side": "above"
+          "side": "below"
         },
         {
           "for": "bob",
-          "side": "above"
+          "side": "below"
         }
       ]
     },
@@ -151,16 +193,16 @@
           "id": "sig",
           "name": "signal",
           "at": [
-            37,
-            6
+            27,
+            8
           ]
         },
         {
           "id": "bsig",
           "name": "signal",
           "at": [
-            71,
-            6
+            82,
+            8
           ]
         }
       ],
@@ -168,15 +210,22 @@
         {
           "id": "r1",
           "at": [
-            38,
-            33
+            58,
+            9
           ]
         },
         {
           "id": "r2",
           "at": [
-            82,
-            33
+            61,
+            24
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            60,
+            35
           ]
         }
       ],
@@ -185,25 +234,25 @@
           "id": "you",
           "at": [
             32,
-            7
+            24
           ]
         },
         {
           "id": "bob",
           "at": [
-            88,
-            7
+            87,
+            24
           ]
         }
       ],
       "plates": [
         {
           "for": "you",
-          "side": "above"
+          "side": "below"
         },
         {
           "for": "bob",
-          "side": "above"
+          "side": "below"
         }
       ]
     }
@@ -213,7 +262,7 @@
     "fr": "Le signal tombe, le message arrive quand même"
   },
   "desc": {
-    "en": "Your message has left your phone when your signal drops, and it still crosses both relays to Bob, where Bob’s signal holds.",
-    "fr": "Le message que vous envoyez a quitté votre téléphone quand votre signal tombe, et il traverse quand même les deux relais jusqu’à Bob, où le signal de Bob tient bon."
+    "en": "Your message is already on three relays when your signal drops, and since Bob’s signal holds, Bob’s phone fetches it from one of them.",
+    "fr": "Le message que vous envoyez est déjà sur trois relais quand votre signal tombe, et comme le signal de Bob tient bon, le téléphone de Bob le récupère auprès de l’un d’eux."
   }
 }
