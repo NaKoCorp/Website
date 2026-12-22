@@ -1,0 +1,264 @@
+{
+  "id": "hiding-metadata",
+  "stars": {
+    "seed": 88,
+    "density": 0.017
+  },
+  "labels": {
+    "you": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "mon": {
+      "en": "Monday",
+      "fr": "lundi"
+    },
+    "tue": {
+      "en": "Tuesday",
+      "fr": "mardi"
+    },
+    "clock": {
+      "en": "midnight",
+      "fr": "minuit"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "mailbox",
+      "en": "mailbox name",
+      "fr": "nom de boîte"
+    },
+    {
+      "kind": "picto",
+      "name": "clock",
+      "en": "a new day",
+      "fr": "un nouveau jour"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "sealed",
+      "en": "sealed message",
+      "fr": "message scellé"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "you",
+      "via": [
+        "sealed",
+        "r1"
+      ],
+      "to": "mon",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    },
+    {
+      "id": "b",
+      "from": "you",
+      "via": [
+        "sealed",
+        "r1"
+      ],
+      "to": "tue",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 1800
+    }
+  ],
+  "events": [
+    {
+      "at": 1500,
+      "dim": "mon"
+    },
+    {
+      "at": 1500,
+      "light": "tue"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "mon",
+          "name": "mailbox",
+          "at": [
+            44,
+            3
+          ]
+        },
+        {
+          "id": "tue",
+          "name": "mailbox",
+          "at": [
+            44,
+            23
+          ],
+          "dim": true
+        },
+        {
+          "id": "clock",
+          "name": "clock",
+          "at": [
+            59,
+            12
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            36,
+            20
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            5,
+            20
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          14,
+          18
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "mon",
+          "side": "left"
+        },
+        {
+          "for": "tue",
+          "side": "below"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "mon",
+          "name": "mailbox",
+          "at": [
+            66,
+            3
+          ]
+        },
+        {
+          "id": "tue",
+          "name": "mailbox",
+          "at": [
+            66,
+            23
+          ],
+          "dim": true
+        },
+        {
+          "id": "clock",
+          "name": "clock",
+          "at": [
+            88,
+            12
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            56,
+            20
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            8,
+            20
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          24,
+          18
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "mon",
+          "side": "right"
+        },
+        {
+          "for": "tue",
+          "side": "below"
+        },
+        {
+          "for": "clock",
+          "side": "right"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "A mailbox name that changes every day",
+    "fr": "Un nom de boîte qui change chaque jour"
+  },
+  "desc": {
+    "en": "Your sealed message reaches a relay that sees only the mailbox name Monday, and after midnight the same conversation uses Tuesday, a new name the relay cannot link to Monday.",
+    "fr": "Le message scellé que vous envoyez arrive à un relais qui ne voit que le nom de boîte lundi, et après minuit la même conversation passe par mardi, un nouveau nom que le relais ne peut pas relier à lundi."
+  }
+}

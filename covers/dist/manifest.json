@@ -5,7 +5,35 @@
     "default.en.html": "5dcb12904b241994c3ce517aae86f59e1e4fa90726c2a5ee10c725c10b12cf5b",
     "default.fr.html": "cf79cac5615008dda110979b82bee38f62348147b2307070aad9e7ce565818ba",
     "default.still-ink.svg": "e7b91e4148974e6ccfdf8f9a2a30dae521447c1afac46c95303e9161148a8ba0",
-    "default.still-paper.svg": "41a5b944f51a582e9349a50455dcae025378261d7e73c6e53716152c3ceb4cbf"
+    "default.still-paper.svg": "41a5b944f51a582e9349a50455dcae025378261d7e73c6e53716152c3ceb4cbf",
+    "first-message.en.html": "a161cc652dd65c2035350423ec11eeea26ab5c239b91d2927c026976b400dba7",
+    "first-message.fr.html": "82efabba136e508d4f237224c8319f1a7e506b215ec632d43aedf1599b6fed0d",
+    "first-message.still-ink.svg": "4f2d26cbdfaa69abff52ba8cf1fc1f9318819fd821597d9112d763ee70c9c1ea",
+    "first-message.still-paper.svg": "f0425a1de9d2f6625b7c75d7f1931c4c9d2e32cf0091e1e83be14182558afa2f",
+    "hiding-metadata.en.html": "84c1915cfabce8c85d2866e2812b2a329fae3a890c7374559a65e281b4f24cc6",
+    "hiding-metadata.fr.html": "ec88802a4b806bb35052997edf0149154afef07a178eca197318be566be92589",
+    "hiding-metadata.still-ink.svg": "8abd5b8daed30c514281309fb4b9ae52344f918dbf68183cbcf1202c7c381f8e",
+    "hiding-metadata.still-paper.svg": "af9ada9684c3021e8243dc7b264bff755989766047a2e86e9cb364d1ee9ce09e",
+    "key-not-phone-number.en.html": "a1d9d119dd222330b3ca792507b79c1c3bc917c4521315aa263554aa61849256",
+    "key-not-phone-number.fr.html": "050864a05d952fff338ed1e48a525440e93e9957da3453f30049e05aa7d75e20",
+    "key-not-phone-number.still-ink.svg": "7169d960259e6af775aa252c620af907e2371c161e8b09e0ed85088b4111e6ab",
+    "key-not-phone-number.still-paper.svg": "46f13805c85c0ac02c91cc6ce823ed05b9cd205c3da6c94d7bb2094aae1480b9",
+    "no-central-server.en.html": "b60b6e1e074303b8af2dc983b35609e77ab4b9335d479155b36c29665fd2d754",
+    "no-central-server.fr.html": "ef50d2e5a9209f8643e16923f059d26f62b0da50a3a168d437b0995a127bf1ec",
+    "no-central-server.still-ink.svg": "a073d211947cb63934ee23752f4e23958251c92593287f80c2d176b2f21de885",
+    "no-central-server.still-paper.svg": "d262959f8b0ccda75a0c743f2fd24e0ef4b44eb7a844799e0f43ce8245809266",
+    "post-quantum.en.html": "e7bf2e0981a1d0d7b27603b74b273d9c8d270ab225492cf5557e03966a509c94",
+    "post-quantum.fr.html": "0a219c7fe0248e5114c86ff84b7792b63d33b2bb6db06b2f2efa9e987cebba27",
+    "post-quantum.still-ink.svg": "3b22ab110e38514dbb7abf08b2bbf52f11d90f235741eae2071509d7684cfb32",
+    "post-quantum.still-paper.svg": "dc10aedb8c46110d0c1764755f8865fdc06d3662cc60cbeb13a6770d3a76d3c4",
+    "trust-no-node.en.html": "ae3a7268416d80a0e9d7031eb58087eb27be3c964ed762be8827a1f6c7f95ad2",
+    "trust-no-node.fr.html": "048cfbf70a02c602a947876bd09595d936f34e4a7be2ffd9f28d8e9ac7269283",
+    "trust-no-node.still-ink.svg": "82458641b99bd24457ca7fb07261c8dfb1329454cd80c5d662b57cf37aca7a86",
+    "trust-no-node.still-paper.svg": "96cf19b1ac6abcd851576b0f70d595ed74056fdc7a1f4627cb59747d7f91f372",
+    "why-barking.en.html": "a410d150beb3ef5080fa8c810b2668af7fcf9b9a949195a78282177f2153c1f9",
+    "why-barking.fr.html": "c630022e2c01d64ede622fda132c6262946512459923b9ec8866b9d499998e95",
+    "why-barking.still-ink.svg": "613a57008ecdab62ef667b4eedd2b5f8c448d7bb0fe97c86dc7a1fb8f58f945e",
+    "why-barking.still-paper.svg": "e1e3feee6cc310250ac2c83b96bdbd1443a6cfa68fb43e4e3ae3b97f32ace3a8"
   },
   "covers": {
     "default": {
@@ -15,6 +43,69 @@
         "default.fr.html",
         "default.still-ink.svg",
         "default.still-paper.svg"
+      ]
+    },
+    "first-message": {
+      "source": "d1faf3cd88da602301f658057eb60efa459dd8cd6ed4ac69ceef44b3d32e028f",
+      "files": [
+        "first-message.en.html",
+        "first-message.fr.html",
+        "first-message.still-ink.svg",
+        "first-message.still-paper.svg"
+      ]
+    },
+    "hiding-metadata": {
+      "source": "9028098514f25cc8be3a02e6711a9d12ab2b9b72251fb399f8e0bc2b4805001f",
+      "files": [
+        "hiding-metadata.en.html",
+        "hiding-metadata.fr.html",
+        "hiding-metadata.still-ink.svg",
+        "hiding-metadata.still-paper.svg"
+      ]
+    },
+    "key-not-phone-number": {
+      "source": "bdda1ea5f7d516db8488afa7e04be92f610a6e37dffb309d1c2496441adbf6e3",
+      "files": [
+        "key-not-phone-number.en.html",
+        "key-not-phone-number.fr.html",
+        "key-not-phone-number.still-ink.svg",
+        "key-not-phone-number.still-paper.svg"
+      ]
+    },
+    "no-central-server": {
+      "source": "8edf2086d30dde1a6aed1958beb5930b966fcacac4f9a75c2ef5d2c97b8b76ed",
+      "files": [
+        "no-central-server.en.html",
+        "no-central-server.fr.html",
+        "no-central-server.still-ink.svg",
+        "no-central-server.still-paper.svg"
+      ]
+    },
+    "post-quantum": {
+      "source": "91fd1a0c2633c9329abd0f604a696944458e9157e3066e549ca0a15e9e2378ef",
+      "files": [
+        "post-quantum.en.html",
+        "post-quantum.fr.html",
+        "post-quantum.still-ink.svg",
+        "post-quantum.still-paper.svg"
+      ]
+    },
+    "trust-no-node": {
+      "source": "216327415d7f1b117268d2dbe6216372425d28e48ebf214f8d500374fe07d3f9",
+      "files": [
+        "trust-no-node.en.html",
+        "trust-no-node.fr.html",
+        "trust-no-node.still-ink.svg",
+        "trust-no-node.still-paper.svg"
+      ]
+    },
+    "why-barking": {
+      "source": "4fc9c192c60462edcd94fbfc2a3b91d223f0f9150909675d4b1b5bec648366dc",
+      "files": [
+        "why-barking.en.html",
+        "why-barking.fr.html",
+        "why-barking.still-ink.svg",
+        "why-barking.still-paper.svg"
       ]
     }
   }

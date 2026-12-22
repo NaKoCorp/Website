@@ -1,0 +1,175 @@
+{
+  "id": "first-message",
+  "stars": {
+    "seed": 31,
+    "density": 0.017
+  },
+  "labels": {
+    "term": {
+      "en": "Alice",
+      "fr": "Alice"
+    },
+    "bob": {
+      "en": "Bob",
+      "fr": "Bob"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "terminal",
+      "en": "terminal",
+      "fr": "terminal"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    },
+    {
+      "kind": "received",
+      "en": "message received",
+      "fr": "message reçu"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "term",
+      "via": [
+        "r1"
+      ],
+      "to": "bob",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "term",
+          "name": "terminal",
+          "at": [
+            5,
+            14
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            38,
+            6
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "bob",
+          "at": [
+            64,
+            26
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "term",
+          "side": "below"
+        },
+        {
+          "for": "bob",
+          "side": "below"
+        }
+      ],
+      "mascot": {
+        "pose": "sitting",
+        "at": [
+          24,
+          25
+        ]
+      }
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "term",
+          "name": "terminal",
+          "at": [
+            12,
+            14
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            60,
+            6
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "bob",
+          "at": [
+            104,
+            26
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "term",
+          "side": "below"
+        },
+        {
+          "for": "bob",
+          "side": "below"
+        }
+      ],
+      "mascot": {
+        "pose": "sitting",
+        "at": [
+          52,
+          24
+        ]
+      }
+    }
+  },
+  "title": {
+    "en": "A first message from a terminal",
+    "fr": "Un premier message depuis un terminal"
+  },
+  "desc": {
+    "en": "Alice writes a first message in her terminal, and it passes one relay to reach Bob, whose phone receives it.",
+    "fr": "Alice écrit un premier message dans son terminal, et il passe par un relais pour arriver chez Bob, dont le téléphone le reçoit."
+  }
+}

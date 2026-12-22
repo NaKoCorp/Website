@@ -1,0 +1,235 @@
+{
+  "id": "trust-no-node",
+  "stars": {
+    "seed": 52,
+    "density": 0.017
+  },
+  "labels": {
+    "you": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "lea": {
+      "en": "Léa",
+      "fr": "Léa"
+    },
+    "eye": {
+      "en": "the relay’s eye",
+      "fr": "l’œil du relais"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "eye",
+      "en": "what a relay sees",
+      "fr": "ce que voit un relais"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "sealed",
+      "en": "sealed message",
+      "fr": "message scellé"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    },
+    {
+      "kind": "received",
+      "en": "message received",
+      "fr": "message reçu"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "you",
+      "via": [
+        "r1",
+        "r2",
+        "sealed",
+        "r3"
+      ],
+      "to": "lea",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "eye",
+          "name": "eye",
+          "at": [
+            28,
+            8
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            16,
+            20
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            30,
+            27
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            54,
+            18
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            5,
+            32
+          ]
+        },
+        {
+          "id": "lea",
+          "at": [
+            66,
+            30
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          35,
+          25
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "lea",
+          "side": "below"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "eye",
+          "name": "eye",
+          "at": [
+            48,
+            8
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            28,
+            18
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            50,
+            27
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            84,
+            16
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            8,
+            32
+          ]
+        },
+        {
+          "id": "lea",
+          "at": [
+            108,
+            30
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          55,
+          25
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "you",
+          "side": "below"
+        },
+        {
+          "for": "lea",
+          "side": "below"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "A relay sees only the outside",
+    "fr": "Un relais ne voit que l’extérieur"
+  },
+  "desc": {
+    "en": "Your message crosses three relays sealed on its way to Léa, so the relay’s eye sees its outside and never its inside, and only Léa’s phone opens it.",
+    "fr": "Le message que vous envoyez traverse trois relais scellé jusqu’à Léa, si bien que l’œil du relais en voit l’extérieur et jamais l’intérieur, et seul le téléphone de Léa l’ouvre."
+  }
+}
