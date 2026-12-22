@@ -26,8 +26,8 @@
     {
       "kind": "picto",
       "name": "mailbox",
-      "en": "mailbox name",
-      "fr": "nom de boîte"
+      "en": "mailbox name the relay sees",
+      "fr": "nom de boîte que voit le relais"
     },
     {
       "kind": "picto",
@@ -66,10 +66,9 @@
       "id": "a",
       "from": "you",
       "via": [
-        "sealed",
-        "r1"
+        "sealed"
       ],
-      "to": "mon",
+      "to": "r1",
       "transport": null,
       "travelled": 1,
       "abandoned": false,
@@ -79,23 +78,22 @@
       "id": "b",
       "from": "you",
       "via": [
-        "sealed",
-        "r1"
+        "sealed"
       ],
-      "to": "tue",
+      "to": "r1",
       "transport": null,
       "travelled": 1,
       "abandoned": false,
-      "start": 1800
+      "start": 2200
     }
   ],
   "events": [
     {
-      "at": 1500,
+      "at": 1700,
       "dim": "mon"
     },
     {
-      "at": 1500,
+      "at": 1700,
       "light": "tue"
     }
   ],
@@ -109,16 +107,16 @@
           "id": "mon",
           "name": "mailbox",
           "at": [
-            44,
-            3
+            34,
+            2
           ]
         },
         {
           "id": "tue",
           "name": "mailbox",
           "at": [
-            44,
-            23
+            34,
+            27
           ],
           "dim": true
         },
@@ -126,8 +124,8 @@
           "id": "clock",
           "name": "clock",
           "at": [
-            59,
-            12
+            56,
+            14
           ]
         }
       ],
@@ -135,7 +133,7 @@
         {
           "id": "r1",
           "at": [
-            36,
+            40,
             20
           ]
         }
@@ -170,7 +168,11 @@
         },
         {
           "for": "tue",
-          "side": "below"
+          "side": "left"
+        },
+        {
+          "for": "clock",
+          "side": "above"
         }
       ]
     },
@@ -183,16 +185,16 @@
           "id": "mon",
           "name": "mailbox",
           "at": [
-            66,
-            3
+            56,
+            2
           ]
         },
         {
           "id": "tue",
           "name": "mailbox",
           "at": [
-            66,
-            23
+            56,
+            27
           ],
           "dim": true
         },
@@ -200,8 +202,8 @@
           "id": "clock",
           "name": "clock",
           "at": [
-            88,
-            12
+            84,
+            14
           ]
         }
       ],
@@ -209,7 +211,7 @@
         {
           "id": "r1",
           "at": [
-            56,
+            62,
             20
           ]
         }
@@ -225,7 +227,7 @@
       ],
       "sealed": {
         "at": [
-          24,
+          26,
           18
         ],
         "size": [
@@ -240,15 +242,15 @@
         },
         {
           "for": "mon",
-          "side": "right"
+          "side": "left"
         },
         {
           "for": "tue",
-          "side": "below"
+          "side": "left"
         },
         {
           "for": "clock",
-          "side": "right"
+          "side": "above"
         }
       ]
     }
@@ -258,7 +260,7 @@
     "fr": "Un nom de boîte qui change chaque jour"
   },
   "desc": {
-    "en": "Your sealed message reaches a relay that sees only the mailbox name Monday, and after midnight the same conversation uses Tuesday, a new name the relay cannot link to Monday.",
-    "fr": "Le message scellé que vous envoyez arrive à un relais qui ne voit que le nom de boîte lundi, et après minuit la même conversation passe par mardi, un nouveau nom que le relais ne peut pas relier à lundi."
+    "en": "Your sealed message reaches a relay that sees only a mailbox name, and at midnight that name changes from Monday, dimmed because it is never used again, to Tuesday, a new name the relay cannot link to the old one.",
+    "fr": "Le message scellé que vous envoyez arrive à un relais qui ne voit qu’un nom de boîte, et à minuit ce nom passe de lundi, éteint parce qu’il ne servira plus, à mardi, un nouveau nom que le relais ne peut pas relier à l’ancien."
   }
 }

@@ -38,8 +38,8 @@
     },
     {
       "kind": "message",
-      "en": "message",
-      "fr": "message"
+      "en": "message, then its receipt",
+      "fr": "message, puis son accusé"
     },
     {
       "kind": "received",
@@ -59,6 +59,18 @@
       "travelled": 1,
       "abandoned": false,
       "start": 0
+    },
+    {
+      "id": "b",
+      "from": "bob",
+      "via": [
+        "r2"
+      ],
+      "to": "term",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 1800
     }
   ],
   "events": [],
@@ -81,8 +93,15 @@
         {
           "id": "r1",
           "at": [
-            38,
-            6
+            32,
+            4
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            36,
+            36
           ]
         }
       ],
@@ -90,8 +109,8 @@
         {
           "id": "bob",
           "at": [
-            64,
-            26
+            66,
+            16
           ]
         }
       ],
@@ -102,14 +121,14 @@
         },
         {
           "for": "bob",
-          "side": "below"
+          "side": "above"
         }
       ],
       "mascot": {
         "pose": "sitting",
         "at": [
-          24,
-          25
+          54,
+          26
         ]
       }
     },
@@ -131,8 +150,15 @@
         {
           "id": "r1",
           "at": [
-            60,
-            6
+            58,
+            4
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            58,
+            36
           ]
         }
       ],
@@ -140,8 +166,8 @@
         {
           "id": "bob",
           "at": [
-            104,
-            26
+            100,
+            16
           ]
         }
       ],
@@ -158,18 +184,18 @@
       "mascot": {
         "pose": "sitting",
         "at": [
-          52,
-          24
+          92,
+          25
         ]
       }
     }
   },
   "title": {
-    "en": "A first message from a terminal",
-    "fr": "Un premier message depuis un terminal"
+    "en": "Two identities exchange a first message",
+    "fr": "Deux identités échangent un premier message"
   },
   "desc": {
-    "en": "Alice writes a first message in her terminal, and it passes one relay to reach Bob, whose phone receives it.",
-    "fr": "Alice écrit un premier message dans son terminal, et il passe par un relais pour arriver chez Bob, dont le téléphone le reçoit."
+    "en": "Alice sends a first message from her terminal through a relay to Bob’s phone, which receives it, and Bob’s receipt comes back to her terminal through another relay.",
+    "fr": "Alice envoie un premier message depuis son terminal, par un relais, jusqu’au téléphone de Bob, qui le reçoit, et l’accusé de réception de Bob revient à son terminal par un autre relais."
   }
 }

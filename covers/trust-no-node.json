@@ -229,7 +229,7 @@
     "fr": "Un relais ne voit que l’extérieur"
   },
   "desc": {
-    "en": "Your message crosses three relays sealed on its way to Léa, so the relay’s eye sees its outside and never its inside, and only Léa’s phone opens it.",
-    "fr": "Le message que vous envoyez traverse trois relais scellé jusqu’à Léa, si bien que l’œil du relais en voit l’extérieur et jamais l’intérieur, et seul le téléphone de Léa l’ouvre."
+    "en": "Your sealed message crosses three relays on its way to Léa: the relay’s eye sees its outside, never its inside, and only Léa’s phone opens it.",
+    "fr": "Le message scellé que vous envoyez traverse trois relais jusqu’à Léa : l’œil du relais n’en voit que l’extérieur, jamais l’intérieur, et seul le téléphone de Léa l’ouvre."
   }
 }

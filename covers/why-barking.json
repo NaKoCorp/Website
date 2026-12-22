@@ -187,7 +187,7 @@
     "fr": "Des relais que chacun peut lancer"
   },
   "desc": {
-    "en": "Your message leaves your phone (you), crosses three relays that anyone can run and reaches Léa, whose phone lights up.",
-    "fr": "Votre message quitte votre téléphone (vous), traverse trois relais que chacun peut lancer et arrive chez Léa, dont le téléphone s’allume."
+    "en": "Your message leaves your phone, crosses three relays that anyone can run and reaches Léa’s phone, which lights up.",
+    "fr": "Le message que vous envoyez quitte votre téléphone, traverse trois relais que chacun peut lancer et arrive sur le téléphone de Léa, qui s’allume."
   }
 }

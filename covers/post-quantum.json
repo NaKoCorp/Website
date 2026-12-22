@@ -78,16 +78,16 @@
           "id": "k1",
           "name": "key",
           "at": [
-            8,
-            6
+            12,
+            7
           ]
         },
         {
           "id": "k2",
           "name": "key",
           "at": [
-            51,
-            6
+            48,
+            7
           ]
         },
         {
@@ -95,7 +95,7 @@
           "name": "padlock",
           "at": [
             30,
-            28
+            29
           ]
         }
       ],
@@ -123,24 +123,24 @@
           "id": "k1",
           "name": "key",
           "at": [
-            32,
-            6
+            38,
+            7
           ]
         },
         {
           "id": "k2",
           "name": "key",
           "at": [
-            75,
-            6
+            74,
+            7
           ]
         },
         {
           "id": "lock",
           "name": "padlock",
           "at": [
-            54,
-            28
+            56,
+            29
           ]
         }
       ],
@@ -161,11 +161,11 @@
     }
   },
   "title": {
-    "en": "Two locks, one built for quantum computers",
-    "fr": "Deux verrous, dont un fait pour les ordinateurs quantiques"
+    "en": "Two locks, one that resists quantum computers",
+    "fr": "Deux verrous, dont un résiste aux ordinateurs quantiques"
   },
   "desc": {
-    "en": "Your session is locked by a classical key, X25519, and a post-quantum one, ML-KEM-768, so when a quantum computer breaks the classical key, which dims, the padlock stays shut.",
-    "fr": "Votre session est verrouillée par une clé classique, X25519, et une clé post-quantique, ML-KEM-768, si bien que lorsqu’un ordinateur quantique casse la clé classique, qui s’éteint, le cadenas reste fermé."
+    "en": "Your session is locked by a classical key, X25519, and a post-quantum one, ML-KEM-768, whose secrets both enter the padlock, so when a quantum computer breaks the classical key, which dims, the padlock stays shut.",
+    "fr": "Votre session est verrouillée par une clé classique, X25519, et une clé post-quantique, ML-KEM-768, dont les secrets entrent tous deux dans le cadenas, si bien que lorsqu’un ordinateur quantique casse la clé classique, qui s’éteint, le cadenas reste fermé."
   }
 }
