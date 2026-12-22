@@ -17,10 +17,7 @@ const KINDS = new Set([
   "diagram", // a diagram of an article, or a figure of the docs
   "map", // the network map
 ]);
-// Known exceptions, each deleted by the task that redraws it.
-// Task 5 replaces the drawn covers of the blog with scenes.
-const COVER_ART_UNTIL_TASK_5 = "cover-art";
-// For good: the phone mock-ups of the home page picture the app, whose own
+// A known exception, for good: the phone mock-ups of the home page picture the app, whose own
 // characters are content there: ‹ back, ✕ and ●●● in the status bar, ● verified,
 // ✓✓ delivered, ↑ send, and ✎ ᛒ ≋ ◎ ✓ for the stops of the path.
 const PICTURES_THE_APP = "phone-screen";
@@ -163,7 +160,6 @@ test("every inline svg of every built page is a pixel icon, a dot pictogram, a s
     for (const svg of inScopes(scopes, "svg")) {
       if (ancestor(svg, (p) => p.name === "svg")) continue; // part of a drawing
       const kind = classes(svg);
-      if (kind.includes(COVER_ART_UNTIL_TASK_5)) continue;
       if (!kind.some((c) => KINDS.has(c))) unknown.push(`${file}: <svg class="${kind.join(" ")}" viewBox="${svg.attrs.viewbox ?? ""}">`);
     }
   }

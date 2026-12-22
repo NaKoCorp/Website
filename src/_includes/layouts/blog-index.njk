@@ -10,8 +10,8 @@ layout: layouts/base.njk
     <h1>{{ l.blogTitle }}</h1>
     <p class="index-lead">{{ l.blogDescription }}</p>
     <p class="index-meta">
-      {%- if posts.length %}<span>{{ posts.length }} {{ l.articleIn if posts.length == 1 else l.articlesIn }}</span><span aria-hidden="true">·</span>{% endif %}
-      <a href="/{{ lang }}/rss.xml">RSS</a><span aria-hidden="true">·</span><a href="/{{ lang }}/feed.xml">Atom</a>
+      {%- if posts.length %}<span>{{ posts.length }} {{ l.articleIn if posts.length == 1 else l.articlesIn }}</span><span class="meta-part"><span aria-hidden="true">·</span><a href="/{{ lang }}/rss.xml">RSS</a></span>{% else %}<a href="/{{ lang }}/rss.xml">RSS</a>{% endif %}
+      <span class="meta-part"><span aria-hidden="true">·</span><a href="/{{ lang }}/feed.xml">Atom</a></span>
     </p>
   </div>
 </header>
@@ -46,17 +46,20 @@ layout: layouts/base.njk
   </div>
   <p class="index-count" aria-live="polite" data-index-count></p>
   {%- set lead = posts[0] %}
-  {%- set coverUid = "" %}
-  {#- One link, on the title; its ::after stretches over the card (blog.css). -#}
+  {#- The latest article: its text, then its live cover, under its title as
+      on the article. The title's link stretches over the text part only
+      (blog.css): a live scene never sits inside a link, and its Pause
+      control is a target of its own. -#}
   <div class="feature-card" data-index-feature>
-    <div class="feature-cover">{% include (lead.data.translationKey | coverInclude) %}</div>
+    {%- set leadCover = lead.data.translationKey | coverKey(lead.data.cover) %}
     <div class="feature-body">
       <span class="pill">{{ l.latest }}</span>
       <h2><a class="feature-link" href="{{ lead.url }}">{{ lead.data.title }}</a></h2>
       <p class="feature-desc">{{ lead.data.description }}</p>
-      <p class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span>{%- if lead.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
+      <p class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span class="meta-part"><span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span></span>{%- if lead.data.release %}<span class="meta-part"><span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span></span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
       <span class="feature-cta" aria-hidden="true">{{ l.readArticle }} {% icon "arrow", 24 %}</span>
     </div>
+    <div class="feature-cover">{% cover leadCover, lang %}</div>
   </div>
   {%- if posts.length > 1 %}
   <h2 class="list-title" data-index-title>{{ l.moreArticles }}</h2>
@@ -66,13 +69,16 @@ layout: layouts/base.njk
       reader filters or reorders, since the feature card hides then. -#}
   <ul class="post-list" data-index-list>
     {%- for post in posts %}
-    {%- set coverUid = "-" + loop.index %}
+    {%- set thumbKey = post.data.translationKey | coverKey(post.data.cover) %}
     {%- set postTags = post.data.tags | reject("equalto", "barking") | list %}
     <li class="post-item"{% if loop.first %} data-lead{% endif %} data-date="{{ post.date | isoTimestamp }}" data-tags="{{ postTags | join(' ') }}" data-search="{{ post.data.title }} {{ post.data.description }} {{ postTags | join(' ') }}">
-      <a class="post-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true">{% include (post.data.translationKey | coverInclude) %}</a>
+      {#- The cover's still, Paper or Ink as the theme (index.js), at its own
+          size or half of it (blog.css). The title's link names the article;
+          this one is a larger target for the pointer only. -#}
+      <a class="post-thumb" href="{{ post.url }}" tabindex="-1" aria-hidden="true"><picture><source srcset="{{ thumbKey | coverStill("ink") }}" media="(prefers-color-scheme: dark)" data-theme-dark><img src="{{ thumbKey | coverStill("paper") }}" alt="" loading="lazy" width="288" height="164"></picture></a>
       <div>
         <h3><a href="{{ post.url }}">{{ post.data.title }}</a></h3>
-        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = (false if post.data.release else post.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span>{%- if post.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ post.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
+        <p class="article-meta">{% set postDate = post.date %}{% set postUpdated = (false if post.data.release else post.data.updated) %}{% include "partials/post-dates.njk" %}<span class="meta-part"><span aria-hidden="true">·</span><span>{{ post.content | readingTime }} {{ l.minRead }}</span></span>{%- if post.data.release %}<span class="meta-part"><span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ post.data.release.version }}</span></span>{% endif %}<span class="read-mark" data-read-key="{{ post.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
         <p>{{ post.data.description }}</p>
         {%- if postTags.length %}
         <p class="post-tags">{% for tag in postTags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</p>
@@ -81,9 +87,15 @@ layout: layouts/base.njk
     </li>
     {%- endfor %}
   </ul>
-  <div class="index-empty-state" data-index-empty hidden>
-    <p>{{ l.noMatch }}</p>
-    <button type="button" class="index-clear" data-index-clear>{{ l.clearFilters }}</button>
+  {#- No result (grade 2): one tile in place of the card and the list, the
+      quiet sky with Blanche, one sentence, one action. index.js shows it;
+      without a script the tools are hidden and it never shows. -#}
+  <div class="no-result" data-index-empty hidden>
+    <picture><source srcset="{{ "quiet" | still("ink") }}" media="(prefers-color-scheme: dark)" data-theme-dark><img src="{{ "quiet" | still("paper") }}" alt="" loading="lazy" width="288" height="164"></picture>
+    <div class="no-result-text">
+      <p>{{ l.noMatch }}</p>
+      <button type="button" class="index-clear" data-index-clear>{{ l.clearSearch }}</button>
+    </div>
   </div>
   {%- else %}
   <p class="index-empty">{{ l.noPosts }}</p>

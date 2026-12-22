@@ -13,17 +13,21 @@ layout: layouts/base.njk
 <template data-copy-icon="done">{% icon "check", 12, "control" %}</template>
 <article data-article data-key="{{ translationKey }}" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}">
   <header class="article-hero">
-    <div class="blog-wrap article-hero-grid">
+    <div class="blog-wrap">
       <div class="article-head">
         <p class="eyebrow">// blog</p>
         <h1>{{ title }}</h1>
         <p class="article-lead">{{ description }}</p>
         <p class="article-meta">
-          {%- set postDate = page.date %}{% set postUpdated = updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ content | readingTime }} {{ l.minRead }}</span>
-          {%- if tags and tags.length %}<span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</span>{% endif %}
+          {%- set postDate = page.date %}{% set postUpdated = updated %}{% include "partials/post-dates.njk" %}<span class="meta-part"><span aria-hidden="true">·</span><span>{{ content | readingTime }} {{ l.minRead }}</span></span>
+          {%- if tags and tags.length %}<span class="meta-part"><span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</span></span>{% endif %}
         </p>
       </div>
-      <div class="article-cover">{% include (translationKey | coverInclude) %}</div>
+      {#- The live cover, under the title block: a figure with its name, its
+          key and its Pause control (grade 3); the default cover when the
+          article has no description of its own or asks for it. -#}
+      {%- set coverOf = translationKey | coverKey(cover) %}
+      <div class="article-cover">{% cover coverOf, lang %}</div>
     </div>
   </header>
   <div class="blog-wrap article-layout">

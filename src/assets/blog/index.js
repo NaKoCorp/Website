@@ -4,7 +4,26 @@
 // enhancement: without JS the page is the plain list, newest first.
 (function () {
   var root = document.querySelector("[data-index]");
-  var tools = root && root.querySelector("[data-index-tools]");
+  if (!root) return;
+
+  // The covers' stills (<picture> with <source data-theme-dark>), as the
+  // screenshots of an article (blog.js): without JS each picture follows the
+  // system setting; here it follows the site's theme and the theme toggle,
+  // before the list or the tile can show, so only the matching still loads.
+  var html = document.documentElement;
+  var darkSources = root.querySelectorAll("source[data-theme-dark]");
+  function syncStills() {
+    var media = html.dataset.theme === "dark" ? "all" : "not all";
+    for (var i = 0; i < darkSources.length; i++) darkSources[i].media = media;
+  }
+  if (darkSources.length) {
+    syncStills();
+    if (window.MutationObserver) {
+      new MutationObserver(syncStills).observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+  }
+
+  var tools = root.querySelector("[data-index-tools]");
   if (!tools) return;
 
   var input = tools.querySelector("[data-index-search]");
@@ -18,6 +37,8 @@
   // heading (visually hidden) keeps one above the results.
   var resultsTitle = root.querySelector("[data-index-results-title]");
   var count = root.querySelector("[data-index-count]");
+  // No result: one tile (the quiet sky, a sentence, the clear button) in
+  // place of the card and the list.
   var empty = root.querySelector("[data-index-empty]");
 
   // Accents and case do not count: "securite" finds "sécurité".
@@ -49,10 +70,6 @@
     var words = fold(state.q).split(/\s+/).filter(Boolean);
     var filtered = words.length > 0 || state.topic !== "" || state.order === "oldest";
     root.classList.toggle("is-filtered", filtered);
-    if (feature) feature.hidden = filtered;
-    if (title) title.hidden = filtered;
-    if (resultsTitle) resultsTitle.hidden = !filtered;
-
     var shown = 0;
     items.forEach(function (li) {
       var tags = (li.getAttribute("data-tags") || "").split(" ");
@@ -61,6 +78,12 @@
       li.hidden = !ok;
       if (ok) shown++;
     });
+
+    if (feature) feature.hidden = filtered;
+    if (title) title.hidden = filtered;
+    // With no result the tile stands alone: no heading over an empty list.
+    if (resultsTitle) resultsTitle.hidden = !filtered || shown === 0;
+    list.hidden = shown === 0;
 
     var sorted = items.slice().sort(function (a, b) {
       // data-date is a full UTC timestamp: same-day articles keep their order.

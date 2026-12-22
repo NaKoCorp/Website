@@ -198,11 +198,11 @@ test("articles carry the reading aids and a cover; the list features the latest 
   assert.match(en, /<div class="reading-progress" aria-hidden="true"><span data-progress[^>]*><\/span><\/div>/);
   assert.match(en, /<nav class="toc" aria-label="On this page" data-toc[^>]* hidden/);
   assert.match(en, /<script src="\/assets\/blog\/blog.js" defer[^>]*><\/script>/);
-  assert.match(en, /<div class="article-cover">\s*<svg class="cover-art"/);
+  assert.match(en, /<div class="article-cover">\s*<figure class="sky-figure"/);
   // blog.js puts the copy button's icons beside its word, from the layout.
   for (const name of ["copy", "done"])
     assert.match(en, new RegExp(`<template data-copy-icon="${name}"><svg class="icon"[^>]* width="12" height="12"[^>]*>[\\s\\S]*?</svg></template>`), name);
-  // The feature card's one link is its title's (stretched over the card).
+  // The feature card's one link is its title's (stretched over its text).
   assert.match(enIndex, /<div class="feature-card"[^>]*>[\s\S]*?<h2[^>]*><a class="feature-link" href="\/en\/blog\/[^"]+\/">/);
 });
 
@@ -223,12 +223,6 @@ test("the list carries its tools hidden until index.js shows them, and every art
   assert.equal(rows[0][2], feature);
   assert.equal(new Set(rows.map((r) => r[2])).size, rows.length);
   assert.equal(rows.filter((r) => r[1]).length, 1);
-});
-
-test("a cover drawn twice on the list gets its own ids each time", async () => {
-  const { enIndex } = await pages();
-  const ids = [...enIndex.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
-  assert.equal(new Set(ids).size, ids.length);
 });
 
 test("every page announces both feeds of its language", async () => {
@@ -271,11 +265,60 @@ test("an article describes itself as a BlogPosting and links its tags to the lis
 });
 
 test("cover and diagram motion is opt-in and never loops forever", async () => {
-  const css = await readFile("src/assets/blog/blog.css", "utf8");
-  assert.doesNotMatch(css, /\binfinite\b/);
-  // Every animation declaration sits in the no-preference block.
-  const motion = css.indexOf("@media (prefers-reduced-motion: no-preference)");
-  assert.ok(motion > 0);
-  const outside = css.slice(0, motion).replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
-  assert.doesNotMatch(outside.replace(/\/\*[\s\S]*?\*\//g, ""), /animation(-name)?:/);
+  // The blog's diagrams (blog.css) and the covers' scenes (sky.css).
+  for (const file of ["src/assets/blog/blog.css", "design/web/sky.css"]) {
+    const css = (await readFile(file, "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(css, /\binfinite\b/, file);
+    // Every animation sits in a no-preference block; outside them, only the
+    // rules that switch it off (print).
+    let outside = css;
+    for (let at; (at = outside.indexOf("@media (prefers-reduced-motion: no-preference)")) >= 0; ) {
+      let depth = 0;
+      let end = at;
+      for (let i = outside.indexOf("{", at); i < outside.length; i++) {
+        if (outside[i] === "{") depth++;
+        else if (outside[i] === "}" && --depth === 0) {
+          end = i + 1;
+          break;
+        }
+      }
+      outside = outside.slice(0, at) + outside.slice(end);
+    }
+    assert.ok(outside.length < css.length, `${file}: no no-preference block`);
+    outside = outside.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
+    for (const [decl] of outside.matchAll(/animation(-name)?:[^;}]*/g))
+      assert.match(decl, /^animation(-name)?:\s*none\b/, `${file}: ${decl}`);
+  }
+});
+
+// Every rule of a stylesheet, with the at-rules that hold it (comments out).
+function rulesOf(css) {
+  const found = [];
+  const walk = (text, within) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open < 0) break;
+      const prelude = text.slice(i, open).trim().split(";").pop().trim();
+      let depth = 1, j = open + 1;
+      for (; j < text.length && depth; j++) depth += text[j] === "{" ? 1 : text[j] === "}" ? -1 : 0;
+      const body = text.slice(open + 1, j - 1);
+      if (prelude.startsWith("@")) walk(body, [...within, prelude]);
+      else found.push({ selector: prelude, body, within });
+      i = j;
+    }
+  };
+  walk(css.replace(/\/\*[\s\S]*?\*\//g, ""), []);
+  return found;
+}
+
+test("a heading's word is hyphenated only on a screen under 18em, in every stylesheet of the site and the blog", async () => {
+  for (const file of ["src/assets/css/site.css", "src/assets/blog/blog.css"]) {
+    const rules = rulesOf(await readFile(file, "utf8"));
+    const headings = rules.filter((r) => /\bh[1-3]\b/.test(r.selector) && /hyphens:\s*auto/.test(r.body));
+    assert.ok(headings.length > 0, `${file}: no heading is ever hyphenated`);
+    for (const rule of headings) {
+      assert.deepEqual(rule.within, ["@media (width < 18em)"], `${file}: "${rule.selector}" hyphenates outside the narrow-screen query`);
+    }
+  }
 });
