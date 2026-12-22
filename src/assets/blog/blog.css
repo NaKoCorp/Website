@@ -315,6 +315,8 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 .release-note li { position: relative; padding: 10px 0 10px 20px; border-top: 1px solid var(--border); }
 .release-note li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .release-note li strong { color: var(--fg); }
+/* A link inside a change is told from its sentence by more than colour. */
+.release-note li a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .release-note code { font-size: .9em; }
 .release-note-foot { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: var(--size-body-sm); }
 
