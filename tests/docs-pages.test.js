@@ -350,6 +350,27 @@ test("a screenshot carries its width and height", async () => {
   assert.match(f["en/docs/cli/sync"], /<img src="\/docs-assets\/0\.11\/screens\/x-light\.png" alt="[^"]*" width="60" height="130"/);
 });
 
+test("a screenshot in the docs keeps the prose rhythm above it, at every width", async () => {
+  const docs = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const blog = await readFile("src/assets/blog/blog.css", "utf8");
+  // The prose rhythm: the space between two blocks (after a callout, a
+  // paragraph, a list or a code block), and the shorter one after a heading.
+  const between = /\.prose > \* \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  const afterHeading = /\.prose h2 \+ \*, \.prose h3 \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  assert.ok(between && afterHeading, "blog.css keeps its prose rhythm");
+  // The articles' own screenshot rule zeroes the figure's margins on a
+  // narrow screen and outranks the rhythm, so the docs' rule states the top
+  // margin itself, at every width, rather than inherit a zero.
+  const own = /^\.docs-main \.prose figure\.shot \{([^}]*)\}/m.exec(docs)?.[1] ?? "";
+  assert.match(own, new RegExp(`margin: ${between.replace(".", "\\.")} 0 0;`), `the screenshot's rule: ${own.trim()}`);
+  assert.match(docs, new RegExp(`^\\.docs-main \\.prose :is\\(h2, h3\\) \\+ figure\\.shot \\{ margin-top: ${afterHeading.replace(".", "\\.")}; \\}`, "m"));
+  // No query of the docs takes that top margin away again.
+  for (const [, selector, body] of docs.matchAll(/([^{}]*figure\.shot[^{}]*)\{([^}]*)\}/g)) {
+    if (/>\s*picture/.test(selector) || body === own) continue;
+    assert.doesNotMatch(body, /(^|;)\s*margin(-top|-block-start|-block)?\s*:\s*0(;|\s*$)/, selector.trim());
+  }
+});
+
 test("at large text the docs home takes one column, and its title breaks rather than scroll sideways", async () => {
   const css = await readFile("src/assets/docs/docs.css", "utf8");
   // In em, so that a larger default text size counts as a narrower window:

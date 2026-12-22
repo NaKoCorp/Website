@@ -354,8 +354,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 /* App screenshots: a picture in figure.shot (lib/docs-render.js), whose dark
    source follows the site theme, in the device frame (chrome.css). In the
    docs it stands in the column at a small phone's width, never floats beside
-   a step. */
-.docs-main .prose figure.shot { float: none; inline-size: auto; max-inline-size: 240px; margin: 0; }
+   a step. It keeps the prose rhythm above it (blog.css), stated here
+   because the articles' own screenshot rule zeroes it on a narrow screen;
+   after a heading, the heading's shorter gap. */
+.docs-main .prose figure.shot { float: none; inline-size: auto; max-inline-size: 240px; margin: 1.1em 0 0; }
+.docs-main .prose :is(h2, h3) + figure.shot { margin-top: 0.6em; }
 
 /* CODE BLOCKS: a "// shell" head with the copy button, terminal colours in
    both themes. The pre scrolls sideways inside the block. */
