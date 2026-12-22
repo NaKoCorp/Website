@@ -165,3 +165,83 @@ test("the sitemap lists the sponsor pages", async () => {
   const xml = await readFile(join(await site(), "sitemap.xml"), "utf8");
   for (const p of SPONSOR) assert.ok(xml.includes(`<loc>${SITE}${p.url}</loc>`), p.url);
 });
+
+// Every live scene of a page: its whole <figure class="sky-figure">.
+function scenes(html) {
+  const found = [];
+  const open = /<figure class="sky-figure"/g;
+  for (let m; (m = open.exec(html)); ) {
+    let depth = 0;
+    const tag = /<(\/?)figure\b/g;
+    tag.lastIndex = m.index;
+    for (let t; (t = tag.exec(html)); ) {
+      depth += t[1] ? -1 : 1;
+      if (depth === 0) {
+        found.push({ start: m.index, end: t.index + "</figure>".length, html: html.slice(m.index, t.index + "</figure>".length) });
+        break;
+      }
+    }
+  }
+  return found;
+}
+// The element that opens at `at`, to its matching close tag.
+function element(html, at) {
+  const name = /^<([a-z0-9]+)/.exec(html.slice(at))[1];
+  const tag = new RegExp(`<(/?)${name}\\b`, "g");
+  tag.lastIndex = at;
+  let depth = 0;
+  for (let t; (t = tag.exec(html)); ) {
+    depth += t[1] ? -1 : 1;
+    if (depth === 0) return html.slice(at, html.indexOf(">", t.index) + 1);
+  }
+  throw new Error(`unclosed <${name}>`);
+}
+// Blanche drawn in a scene (her group), placed as a file, or named. A
+// fragment's own stylesheet names .sky-mascot to hide her when room is
+// short: that rule is not her.
+const MASCOT = /<[^>]*class="[^"]*\b(sky-)?mascot\b|\/mascot\/|Blanche/;
+const TRANSPARENCY = { en: "/en/transparency/", fr: "/fr/transparence/" };
+
+for (const p of SPONSOR) {
+  test(`sponsor (${p.lang}): one live scene at the head (no-centre), outside every link; no mascot anywhere on the page or on the transparency page`, async () => {
+    const html = await page(p.url);
+    const all = scenes(html);
+    assert.equal(all.length, 1, "one live scene");
+    const [scene] = all;
+    assert.match(scene.html, new RegExp(`^<figure class="sky-figure" data-sky="no-centre-${p.lang}"`));
+    // At the head: inside the page's header, after the title block.
+    const hero = html.indexOf('<header class="article-hero has-scene">');
+    assert.ok(hero >= 0 && scene.start > html.indexOf("<h1>", hero), "after the title");
+    assert.ok(scene.end < html.indexOf("</header>", hero), "inside the head");
+    const before = html.slice(0, scene.start);
+    assert.equal((before.match(/<a\b/g) ?? []).length, (before.match(/<\/a>/g) ?? []).length, "not inside a link");
+    assert.doesNotMatch(scene.html, /<(a|button)\b|\shref=|\stabindex=/);
+    // The layout loads the sky because the page holds one.
+    assert.match(html, /<link rel="stylesheet" href="\/assets\/design\/sky\.css">/);
+    assert.doesNotMatch(html, MASCOT, "no mascot on the sponsor page");
+    const ledger = await page(TRANSPARENCY[p.lang]);
+    assert.equal(scenes(ledger).length, 0, "the transparency page is grade 1: no scene");
+    assert.doesNotMatch(ledger, MASCOT, "no mascot on the transparency page");
+  });
+
+  test(`sponsor (${p.lang}): tiers, amounts and the comparison table hold no sky`, async () => {
+    const html = await page(p.url);
+    const body = html.slice(html.indexOf('<div class="prose">'));
+    const parts = [
+      ...[...body.matchAll(/<ol class="tiers /g)].map((m) => element(body, m.index)),
+      ...[...body.matchAll(/<table\b/g)].map((m) => element(body, m.index)),
+      element(body, body.indexOf('<div class="buys">')),
+      element(body, body.indexOf('<a class="ledger-link"')),
+      element(body, body.search(/<figure[^>]*class="[^"]*goal/)),
+    ];
+    assert.equal(parts.length, 6, "two tier lists, the cost table, the comparison, the ledger link, the goal");
+    for (const part of parts) {
+      const name = /^<[^>]*>/.exec(part)[0];
+      assert.doesNotMatch(part, /sky-|class="picto|data-sky/, `${name}: no sky, no dot pictogram`);
+    }
+    // Grade 1 carries pixel icons: the tiers and the comparison have theirs.
+    assert.match(parts[0], /class="icon/);
+    assert.match(parts[3], /class="icon/);
+    assert.equal(scenes(body).length, 0, "no scene in the body");
+  });
+}
