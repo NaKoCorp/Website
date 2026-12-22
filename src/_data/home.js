@@ -351,7 +351,7 @@ export default {
     j6_tech: "id = hash(secret)",
     term_build: "# compiler le relais",
     term_start: "# créer sa clé et sa base de données, puis le lancer",
-    term_client: "# pendant ce temps, sur un portable\u00a0: le client en ligne de commande",
+    term_client: "# en parallèle, sur un portable\u00a0: le client CLI",
     r_eyebrow: "// accusés par secret révélé",
     r_h3: "Livré une fois, supprimé partout.",
     r_p: "L'identifiant d'un paquet est le hash d'un secret scellé à l'intérieur. Pour accuser réception, le destinataire publie ce secret. N'importe quel relais peut le vérifier, sans apprendre qui l'a envoyé, et supprime sa copie. Une fois le mesh en place, un message déjà livré par le mesh ne partira pas sur internet ensuite.",

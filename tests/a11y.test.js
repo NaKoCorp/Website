@@ -154,6 +154,10 @@ test("the home page's terminal speaks the page's language in its comments; the c
   assert.equal(fr.length, en.length);
   assert.deepEqual(en, ["# build the relay", "# create its key and database, then start it", "# meanwhile, on a laptop: the CLI client"]);
   for (const line of fr) assert.doesNotMatch(line, /\b(build|create|start|meanwhile|laptop|the)\b/, line);
+  // The terminal is 464px wide inside at 1280px, 59 characters of its mono
+  // face (7.8px each, measured in Chromium): a comment fits it whole there,
+  // as the English ones do, rather than be cut inside the scroll area.
+  for (const line of [...en, ...fr]) assert.ok(line.replace(/&nbsp;|\u00a0/g, " ").length <= 56, `${line}: wider than the terminal at 1280px`);
   const commands = (html) => (/<div class="term[^"]*">[\s\S]*?<pre>([\s\S]*?)<\/pre>/.exec(html)?.[1] ?? "").replace(/<span class="c">[^<]*<\/span>/g, "");
   assert.equal(commands(await page("fr")), commands(await page("")));
 });
