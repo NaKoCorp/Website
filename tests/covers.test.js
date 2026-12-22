@@ -60,6 +60,9 @@ function all(html, name, open) {
   return found;
 }
 const figures = (html) => all(html, "figure", /class="sky-figure"/);
+// The <svg> elements, and the <div> elements, whose opening tag matches `open`.
+const svgs = (html, open) => all(html, "svg", open).map((s) => s.html);
+const divs = (html, open) => all(html, "div", open);
 // Whether the position `at` of the page sits inside an <a>.
 const inLink = (html, at) => {
   const before = html.slice(0, at);
@@ -72,9 +75,9 @@ test("an article page holds one live cover: a figure named and described in the 
   const { articles } = await site();
   assert.ok(articles.length >= 30, `${articles.length} articles`);
   for (const { lang, url, data, html } of articles) {
-    const all = figures(html);
-    assert.equal(all.length, 1, `${url}: ${all.length} live scenes`);
-    const [figure] = all;
+    const scenes = figures(html);
+    assert.equal(scenes.length, 1, `${url}: ${scenes.length} live scenes`);
+    const [figure] = scenes;
     const key = coverKeyOf(data.translationKey, data.cover);
     // Under the title block, in its own div, and no longer hidden.
     const cover = /<div class="article-cover">\s*<figure class="sky-figure"/.exec(html);
@@ -86,7 +89,7 @@ test("an article page holds one live cover: a figure named and described in the 
     // Named and described in the page's language, by the cover's own words.
     const words = await description(key);
     assert.match(figure.html, new RegExp(`^<figure class="sky-figure" data-sky="cover-${key}-${lang}"[^>]* lang="${lang}"`), url);
-    for (const svg of all_(figure.html, /class="sky-svg"/)) {
+    for (const svg of svgs(figure.html, /class="sky-svg"/)) {
       assert.match(svg, /role="img"/, url);
       const title = /aria-labelledby="([^"]+)"/.exec(svg)[1];
       const desc = /aria-describedby="([^"]+)"/.exec(svg)[1];
@@ -99,31 +102,31 @@ test("an article page holds one live cover: a figure named and described in the 
     else assert.equal(keyList, null, `${url}: a key for a scene of stars`);
   }
 });
-// The <svg> elements of a fragment whose opening tag matches `open`.
-const all_ = (html, open) => all(html, "svg", open).map((s) => s.html);
-
 test("the index holds one live cover, the latest article's, outside every link; the card's link wraps its title only", async () => {
   const { articles, index } = await site();
   for (const lang of ["en", "fr"]) {
     const html = index[lang];
-    const all = figures(html);
-    assert.equal(all.length, 1, `${lang}: ${all.length} live scenes`);
-    const [figure] = all;
+    const scenes = figures(html);
+    assert.equal(scenes.length, 1, `${lang}: ${scenes.length} live scenes`);
+    const [figure] = scenes;
     assert.ok(!inLink(html, figure.start), `${lang}: the cover sits inside a link`);
     // The card holds the cover beside its text, and the text's one link.
-    const card = all_div(html, /data-index-feature/);
+    const card = divs(html, /data-index-feature/);
     assert.equal(card.length, 1, lang);
     assert.ok(card[0].html.includes(figure.html), `${lang}: the cover is not in the card`);
     const link = /<h2[^>]*><a class="feature-link" href="([^"]+)">([^<]*)<\/a><\/h2>/.exec(card[0].html);
     assert.ok(link, `${lang}: the card's link wraps more than its title`);
     assert.equal((card[0].html.match(/<a\b/g) ?? []).length, 1, `${lang}: one link in the card`);
+    // The lead's title comes before its cover, in reading order as on
+    // screen: the cover is under the title, as on the article.
+    const at = (re) => re.exec(card[0].html)?.index ?? -1;
+    assert.ok(at(/<h2\b/) >= 0 && at(/<h2\b/) < at(/<figure class="sky-figure"/), `${lang}: the cover comes before the title`);
+    assert.ok(at(/class="feature-desc"/) < at(/<figure class="sky-figure"/), `${lang}: the cover comes before the excerpt`);
     const lead = articles.find((a) => a.url === link[1]);
     assert.equal(link[2], lead.data.title);
     assert.match(figure.html, new RegExp(`^<figure class="sky-figure" data-sky="cover-${coverKeyOf(lead.data.translationKey, lead.data.cover)}-${lang}"`));
   }
 });
-const all_div = (html, open) => all(html, "div", open);
-
 test("every list entry holds a still for Paper and one for Ink, alt empty, lazy, sized; no list entry holds a live scene", async () => {
   const { articles, index } = await site();
   for (const lang of ["en", "fr"]) {
@@ -146,23 +149,43 @@ test("every list entry holds a still for Paper and one for Ink, alt empty, lazy,
   }
 });
 
-test("the latest article's cover and its list entry share no id", async () => {
+test("a list entry's only id is its heading's, none of the card's ids is in the list, and every id of the index is unique", async () => {
   const { index } = await site();
   for (const lang of ["en", "fr"]) {
     const html = index[lang];
-    const card = ids(all_div(html, /data-index-feature/)[0].html);
-    const lead = ids(all(html, "li", /data-lead/)[0].html);
-    assert.ok(card.length > 0, lang);
-    assert.deepEqual(card.filter((id) => lead.includes(id)), [], lang);
+    const card = ids(divs(html, /data-index-feature/)[0].html);
+    assert.ok(card.length > 1, `${lang}: the card's cover has no ids`);
+    const entries = all(html, "li", /class="post-item"/);
+    assert.ok(entries.length > 0, lang);
+    for (const entry of entries) {
+      // The heading's anchor, written by the build; the still adds none.
+      const heading = /<h3 id="([^"]+)"/.exec(entry.html)?.[1];
+      assert.deepEqual(ids(entry.html), heading ? [heading] : [], `${lang}: an id in a list entry beside its heading's`);
+      assert.ok(!card.includes(heading), `${lang}: the card and an entry share ${heading}`);
+    }
     const every = ids(html);
     assert.equal(new Set(every).size, every.length, `${lang}: an id twice`);
+  }
+});
+
+test("a meta line's separator stays with the item it introduces, so a wrap never leaves it alone", async () => {
+  const { articles, index } = await site();
+  const pages = [...articles.map((a) => [a.url, a.html]), ["/en/blog/", index.en], ["/fr/blog/", index.fr]];
+  for (const [url, html] of pages) {
+    const metas = [...html.matchAll(/<p class="(?:article|index)-meta">[\s\S]*?<\/p>/g)].map((m) => m[0]);
+    assert.ok(metas.length > 0, url);
+    for (const meta of metas) {
+      const dots = (meta.match(/<span aria-hidden="true">·<\/span>/g) ?? []).length;
+      const kept = (meta.match(/<span class="(?:meta-part|read-mark)"[^>]*><span aria-hidden="true">·<\/span>/g) ?? []).length;
+      assert.equal(kept, dots, `${url}: a separator on its own in ${meta.slice(0, 300)}`);
+    }
   }
 });
 
 test("the no-result tile exists once, hidden, with a still, a sentence and a button, in both languages", async () => {
   const { index } = await site();
   for (const lang of ["en", "fr"]) {
-    const tiles = all_div(index[lang], /data-index-empty/);
+    const tiles = divs(index[lang], /data-index-empty/);
     assert.equal(tiles.length, 1, lang);
     const [{ html }] = tiles;
     assert.match(html, /^<div [^>]*\shidden(?:="")?[\s>]/, `${lang}: the tile shows without a script`);

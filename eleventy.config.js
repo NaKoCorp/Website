@@ -317,9 +317,13 @@ export default function (eleventyConfig) {
   // Scenes, covers, pictograms and icons of the foundation (lib/design.js).
   // Every error names the page that asked. A page never shows the same live
   // scene twice in one language, hero or not (its ids would repeat): the
-  // record is keyed on the scene and the language, covers apart from shared
-  // scenes, and emptied at the start of each build, so that --serve rebuilds
-  // start clean.
+  // record is keyed on the page and, within it, on the scene and the
+  // language, covers apart from shared scenes. One record lives as long as
+  // this config function: `eleventy.before` empties it for the rebuilds of
+  // --serve, but a second `new Eleventy()` in the same process (the tests)
+  // empties its own record while the shortcodes that run may still be the
+  // first instance's, which keep theirs. A page is therefore keyed by what
+  // differs between builds when it can be: its output path.
   const onPage = (page, make) => {
     try {
       return make();
@@ -331,9 +335,11 @@ export default function (eleventyConfig) {
   eleventyConfig.on("eleventy.before", () => asked.clear());
   const pageKey = (page) => page.outputPath || page.url || page.inputPath;
   const once = (page, what, fragment) => {
-    // A page that writes nothing (a draft without BLOG_DRAFTS) shows no id
-    // and loads no stylesheet: it is not recorded. Its input path would be
-    // its key, the same in every build of one process.
+    // A page that writes nothing (a draft without BLOG_DRAFTS) is not
+    // recorded. Its only key would be its input path, the same in every
+    // build of one process, so a later build would find it already asked.
+    // Skipping it is safe: no file holds its fragment, so no reader meets a
+    // repeated id, and its layout's holdsScene loads nothing that is served.
     if (page.outputPath === false) return fragment;
     const key = pageKey(page);
     const seen = asked.get(key) ?? asked.set(key, new Set()).get(key);

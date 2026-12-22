@@ -19,8 +19,8 @@ layout: layouts/base.njk
         <h1>{{ title }}</h1>
         <p class="article-lead">{{ description }}</p>
         <p class="article-meta">
-          {%- set postDate = page.date %}{% set postUpdated = updated %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ content | readingTime }} {{ l.minRead }}</span>
-          {%- if tags and tags.length %}<span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</span>{% endif %}
+          {%- set postDate = page.date %}{% set postUpdated = updated %}{% include "partials/post-dates.njk" %}<span class="meta-part"><span aria-hidden="true">·</span><span>{{ content | readingTime }} {{ l.minRead }}</span></span>
+          {%- if tags and tags.length %}<span class="meta-part"><span aria-hidden="true">·</span><span class="article-tags">{% for tag in tags %}<a class="tag" href="/{{ lang }}/blog/?topic={{ tag | urlencode }}">#{{ tag }}</a>{% endfor %}</span></span>{% endif %}
         </p>
       </div>
       {#- The live cover, under the title block: a figure with its name, its

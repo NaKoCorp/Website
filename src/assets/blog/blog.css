@@ -210,6 +210,9 @@ main:focus { outline: none; }
   background: var(--surface-alt);
   color: var(--fg);
 }
+/* An inline name longer than the column (large text, narrow screen) breaks
+   where it must; a block keeps its lines and scrolls in its own region. */
+.prose :not(pre) > code, .release-note code { overflow-wrap: anywhere; }
 .prose pre {
   margin-left: 0;
   margin-right: 0;
@@ -413,10 +416,14 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .blog-index { padding-block: 56px var(--section-y); container: index / inline-size; }
 .index-empty { color: var(--fg-soft); }
 
-/* The latest article: its live cover, then its text, in one card on
-   surface, the only ground of a sky. The title's link stretches over the
-   text part only: the cover is never inside a link, and its Pause control is
-   a target of its own. */
+/* The latest article: its text, then its live cover, in one card on
+   surface, the only ground of a sky. The title comes first, as on the
+   article, and stays in the first screen whatever the cover holds: where the
+   card is wide, the cover takes a 288px column beside the text, so its key
+   (one to five entries) grows down beside the text instead of pushing the
+   title away; else it sits under the text. The title's link stretches over
+   the text part only: the cover is never inside a link, and its Pause
+   control is a target of its own. */
 .feature-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -430,9 +437,9 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .feature-link { color: inherit; }
 .feature-link:hover { color: inherit; }
 .feature-link:focus-visible { outline: none; }
-.feature-link::after { content: ""; position: absolute; inset: 0; border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
+.feature-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-panel) var(--radius-panel) 0 0; }
 .feature-link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
-.feature-cover { padding: 24px 24px 0; }
+.feature-cover { padding: 0 24px 24px; }
 .feature-cover .sky-figure { margin-block: 0; }
 .feature-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 32px 24px 28px; }
 .feature-body h2 {
@@ -446,6 +453,13 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .feature-body .article-meta { margin: 0; }
 .feature-cta { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); color: var(--accent); }
 .feature-card:has(.feature-link:hover) .feature-cta { color: var(--accent-hover); }
+/* Beside each other where the text keeps 24em beside the cover's column
+   (288px and its 24px gutter). */
+@container index (width >= calc(312px + 24em)) {
+  .feature-card { grid-template-columns: minmax(0, 1fr) 312px; }
+  .feature-cover { padding: 24px 24px 24px 0; }
+  .feature-link::after { border-radius: var(--radius-panel) 0 0 var(--radius-panel); }
+}
 .pill {
   display: inline-flex;
   align-items: center;
@@ -462,10 +476,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .list-title { margin: 64px 0 8px; font-size: var(--size-heading-feature); line-height: var(--leading-feature); text-wrap: balance; }
 .post-list { list-style: none; margin: 0; padding: 0; }
 /* An entry: the cover's still, then its title, dates, description and tags;
-   side by side where the text keeps a readable column beside the still. */
+   side by side where the text keeps a readable column (20em) beside the
+   still and its gap (288px + 32px). */
 .post-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; padding: 24px 0; border-top: 1px solid var(--border); }
 .post-item:last-child { border-bottom: 1px solid var(--border); }
-@container index (width >= 42em) {
+@container index (width >= calc(320px + 20em)) {
   .post-item { grid-template-columns: 288px minmax(0, 1fr); column-gap: 32px; }
 }
 /* A still is shown at its own size (288 × 164) or at half of it, never
@@ -478,8 +493,9 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .post-item h3 a:hover { color: var(--accent); }
 .post-item p { margin: 8px 0 0; color: var(--fg-muted); }
 /* A word longer than its column (large text on a narrow screen) breaks at a
-   syllable, in the page's language, else anywhere: nothing scrolls sideways. */
-.feature-body h2, .post-item h3 { hyphens: auto; overflow-wrap: break-word; }
+   syllable, in the page's language, else anywhere: nothing scrolls sideways
+   and nothing is clipped. */
+.feature-body h2, .post-item h3, .article-head h1 { hyphens: auto; overflow-wrap: break-word; }
 
 .post-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
 .post-item .post-tags { margin-top: 12px; }
@@ -610,7 +626,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    the sentence keeps a readable column, else stacked. */
 .no-result { display: grid; gap: 24px; justify-items: start; align-items: center; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-panel); color: var(--fg-muted); }
 .no-result p { max-inline-size: 48ch; margin: 0 0 16px; }
-@container index (width >= 42em) {
+@container index (width >= calc(320px + 20em)) {
   .no-result { grid-template-columns: 288px minmax(0, 1fr); column-gap: 32px; }
 }
 /* Where the column is narrower than a cover's composition and the card's
@@ -634,6 +650,8 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   border-radius: var(--radius-btn);
   background: var(--surface-card);
   color: var(--fg);
+  /* Its label wraps at large text: it starts on the tile's line. */
+  text-align: start;
 }
 .index-clear:hover { border-color: var(--accent); color: var(--accent); }
 
@@ -659,6 +677,9 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 .article-hero .tag { color: var(--accent); }
+/* A separator and the item it introduces, kept together: a wrapped meta
+   line never starts or ends with a separator alone. */
+.meta-part { display: inline-flex; align-items: baseline; gap: 12px; min-inline-size: 0; }
 
 /* ARTICLE BODY: the column keeps its measure; the table of contents sits in
    the right margin on wide screens. */
