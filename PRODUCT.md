@@ -52,7 +52,7 @@ The identity is NakoCorp's "dot sky". Its rules, values and vocabulary are in [d
 - **Covers are scenes.** Each article has its own, live under its title and as a still wherever the article is listed; a draft, or an article whose front matter says `cover: default`, takes the default cover, a quiet sky.
 - **Pixel icons** from the foundation's set, at 12, 24 or 36 px, in the colour of the text beside them; an icon beside its word is decoration, and an arrow that points somewhere follows its word.
 - **The same purple** as the only brand colour, Paper and Ink as two sets of values for the same tokens, Fira Code for headings and interface, the system sans for reading, borders rather than shadows, no em dash in interface text.
-- **Diagrams** keep their solid hairline frame, and a thing in a diagram takes the colour its article's cover gives it. On the network map a plus is a relay or a group of close countries, and the list under the map names each one; a relay that is down is amber, never red.
+- **Diagrams** keep their solid hairline frame, and a thing in a diagram takes the colour its article's cover gives it. On the network map a plus is a relay or a group of close countries, and the list under the map names each one. On the sponsor page's zones diagram a relay that is down loses its centre dot, an empty ring in amber, never red: down is offline, not a threat.
 - Logo `src/assets/nakocorp-logo.svg`; tokens in `design/web/tokens.css`.
 
 ## Evidence on Hand
@@ -66,9 +66,9 @@ The identity is NakoCorp's "dot sky". Its rules, values and vocabulary are in [d
 
 1. Precision over persuasion: show the mechanism, with numbers that can be checked.
 2. Honest limits next to every capability.
-3. Everything readable without JavaScript; motion explains. A diagram plays its mechanism once. A sky tells its story once, then, with a script, its stars twinkle and the story plays again every ten seconds while the scene is in view, with a Pause button beside it; without a script only the scene at the top of the page plays, once, and under reduced motion nothing moves.
+3. Everything readable without JavaScript; motion explains. A diagram plays its mechanism once. A sky tells its story once, then, with a script, its stars twinkle and the story plays again every ten seconds while the scene is in view, with a Pause button beside it; without a script only the home page's first scene plays, once (the one figure marked `data-autoplay`), the other scenes and every cover stay still, and under reduced motion nothing moves.
 4. Two languages of equal quality.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA in both themes. Shapes, states and categories are told apart by form or by a word, never by colour alone, and a link inside a sentence is underlined. Keyboard navigation with a visible focus ring; targets of at least 24 px, 44 px under a coarse pointer; no single-key shortcut. Every scene is one image with a title and a description in the page's language, its key a named list, nothing inside it focusable. Nothing scrolls sideways at 320 px and nothing is clipped with the text at 200 %. Anything that moves for more than five seconds can be paused or stops by itself, and `prefers-reduced-motion` stops it all.
+WCAG 2.2 AA in both themes. The rule: shapes, states and categories are told apart by form or by a word, not by colour alone, and a link inside a sentence or a meta line is underlined. It has an open gap, in the foundation's drawings rather than in the site: in a sky, a phone and a phone that has received the message differ by colour alone, and so do the four transport routes. The foundation owns that fix; `design/` is never edited here. Keyboard navigation with a visible focus ring; targets of at least 24 px, 44 px under a coarse pointer; no single-key shortcut. Every scene is one image with a title and a description in the page's language, its key a named list, nothing inside it focusable. Nothing scrolls sideways at 320 px and nothing is clipped with the text at 200 %. Anything that moves for more than five seconds can be paused or stops by itself, and `prefers-reduced-motion` stops it all.
