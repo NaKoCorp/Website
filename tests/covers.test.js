@@ -240,7 +240,7 @@ test("every published article has a cover of its own or says cover: default; the
   const articles = await sources();
   assert.ok(articles.length >= 28, `${articles.length} articles`);
   const without = articles
-    .filter(({ data }) => data.draft !== true && data.cover !== "default")
+    .filter(({ data }) => !data.draft && data.cover !== "default") // a draft is any truthy draft, as lib/blog-data.js reads it
     .filter(({ data }) => coverKeyOf(data.translationKey, data.cover) !== data.translationKey)
     .map(({ file, data }) => `${file} (translationKey ${data.translationKey}): no covers/${data.translationKey}.json`);
   assert.deepEqual(

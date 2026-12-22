@@ -18,8 +18,12 @@
       "fr": "votre iPhone"
     },
     "bell": {
-      "en": "New message",
-      "fr": "Nouveau message"
+      "en": "Barking push",
+      "fr": "push Barking"
+    },
+    "sealed": {
+      "en": "sealed token",
+      "fr": "jeton scellé"
     }
   },
   "key": [
@@ -138,6 +142,10 @@
           "side": "right"
         },
         {
+          "for": "sealed",
+          "side": "right"
+        },
+        {
           "for": "push",
           "side": "below"
         },
@@ -147,7 +155,7 @@
         },
         {
           "for": "bell",
-          "side": "left"
+          "side": "above"
         }
       ]
     },
@@ -207,6 +215,10 @@
           "side": "right"
         },
         {
+          "for": "sealed",
+          "side": "right"
+        },
+        {
           "for": "push",
           "side": "below"
         },
@@ -216,7 +228,7 @@
         },
         {
           "for": "bell",
-          "side": "left"
+          "side": "above"
         }
       ]
     }
@@ -226,7 +238,7 @@
     "fr": "Un réveil qui ne dit rien de qui a écrit"
   },
   "desc": {
-    "en": "The node that holds your message asks the push relay, through a sealed token, to wake your iPhone, and the bell only says New message, nothing of who wrote it.",
-    "fr": "Le nœud qui garde votre message demande au relais push, par un jeton scellé, de réveiller votre iPhone, et la cloche dit seulement Nouveau message, rien de qui l’a écrit."
+    "en": "The node that holds your message asks the push relay, through a sealed token, to wake your iPhone, and the Barking push that rings the bell says nothing of who wrote.",
+    "fr": "Le nœud qui garde votre message demande au relais push, par un jeton scellé, de réveiller votre iPhone, et le push Barking qui fait sonner la cloche ne dit rien de qui a écrit."
   }
 }

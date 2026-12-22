@@ -5,6 +5,10 @@
     "density": 0.017
   },
   "labels": {
+    "me": {
+      "en": "you",
+      "fr": "vous"
+    },
     "key": {
       "en": "your key",
       "fr": "votre clé"
@@ -39,8 +43,8 @@
     },
     {
       "kind": "ahead",
-      "en": "strangers’ requests, not let in",
-      "fr": "demandes d’inconnus, pas admises"
+      "en": "strangers’ requests, after yours",
+      "fr": "demandes d’inconnus, après la vôtre"
     },
     {
       "kind": "message",
@@ -109,7 +113,7 @@
           "name": "key",
           "at": [
             28,
-            16
+            18
           ]
         }
       ],
@@ -118,7 +122,7 @@
           "id": "me",
           "at": [
             6,
-            37
+            32
           ]
         },
         {
@@ -144,6 +148,10 @@
         }
       ],
       "plates": [
+        {
+          "for": "me",
+          "side": "below"
+        },
         {
           "for": "box",
           "side": "above"
@@ -172,7 +180,7 @@
           "name": "key",
           "at": [
             52,
-            16
+            18
           ]
         }
       ],
@@ -181,7 +189,7 @@
           "id": "me",
           "at": [
             30,
-            37
+            32
           ]
         },
         {
@@ -208,6 +216,10 @@
       ],
       "plates": [
         {
+          "for": "me",
+          "side": "below"
+        },
+        {
           "for": "box",
           "side": "above"
         },
@@ -219,11 +231,11 @@
     }
   },
   "title": {
-    "en": "Its owner now comes first",
-    "fr": "Son propriétaire passe désormais en premier"
+    "en": "A mailbox’s owner now comes first",
+    "fr": "Le propriétaire d’une boîte passe désormais en premier"
   },
   "desc": {
-    "en": "Strangers can compute your mailbox and fill its slots, but your phone, proving with your key that the mailbox is yours, now takes a slot first.",
-    "fr": "Des inconnus peuvent calculer votre boîte et en remplir les places, mais votre téléphone, en prouvant avec votre clé que la boîte est la vôtre, prend désormais une place en premier."
+    "en": "Strangers can compute your mailbox and take its free slots, but you, proving with your key that it is yours, now come first and take a stranger’s slot when it is full.",
+    "fr": "Des inconnus peuvent calculer votre boîte et en prendre les places libres, mais vous, en prouvant avec votre clé qu’elle est à vous, passez désormais en premier et prenez la place d’un inconnu quand elle est pleine."
   }
 }

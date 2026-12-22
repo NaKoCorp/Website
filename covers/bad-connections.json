@@ -14,8 +14,12 @@
       "fr": "Bob"
     },
     "sig": {
-      "en": "signal",
-      "fr": "signal"
+      "en": "your signal",
+      "fr": "votre signal"
+    },
+    "bsig": {
+      "en": "Bob’s signal",
+      "fr": "signal de Bob"
     }
   },
   "key": [
@@ -82,8 +86,16 @@
           "id": "sig",
           "name": "signal",
           "at": [
-            17,
-            10
+            13,
+            6
+          ]
+        },
+        {
+          "id": "bsig",
+          "name": "signal",
+          "at": [
+            47,
+            6
           ]
         }
       ],
@@ -139,8 +151,16 @@
           "id": "sig",
           "name": "signal",
           "at": [
-            41,
-            10
+            37,
+            6
+          ]
+        },
+        {
+          "id": "bsig",
+          "name": "signal",
+          "at": [
+            71,
+            6
           ]
         }
       ],
@@ -193,7 +213,7 @@
     "fr": "Le signal tombe, le message arrive quand même"
   },
   "desc": {
-    "en": "Your phone’s signal drops while the message is on its way, and the message still crosses both relays and reaches Bob.",
-    "fr": "Le signal tombe pendant que le message que vous envoyez est en route, et le message traverse quand même les deux relais et arrive à Bob."
+    "en": "Your message has left your phone when your signal drops, and it still crosses both relays to Bob, where Bob’s signal holds.",
+    "fr": "Le message que vous envoyez a quitté votre téléphone quand votre signal tombe, et il traverse quand même les deux relais jusqu’à Bob, où le signal de Bob tient bon."
   }
 }

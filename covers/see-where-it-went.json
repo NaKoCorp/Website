@@ -13,6 +13,10 @@
       "en": "you",
       "fr": "vous"
     },
+    "r1": {
+      "en": "relay K7QX2M4A",
+      "fr": "relais K7QX2M4A"
+    },
     "eye": {
       "en": "could see",
       "fr": "a pu voir"
@@ -22,8 +26,8 @@
     {
       "kind": "picto",
       "name": "eye",
-      "en": "what each relay could see",
-      "fr": "ce que chaque relais a pu voir"
+      "en": "what the relay could see",
+      "fr": "ce que le relais a pu voir"
     },
     {
       "kind": "relay",
@@ -37,8 +41,8 @@
     },
     {
       "kind": "route",
-      "en": "route recorded by the app",
-      "fr": "chemin noté par l’app"
+      "en": "route the app shows",
+      "fr": "chemin que montre l’app"
     },
     {
       "kind": "message",
@@ -56,9 +60,7 @@
       "id": "a",
       "from": "sam",
       "via": [
-        "r1",
-        "r2",
-        "r3"
+        "r1"
       ],
       "to": "you",
       "transport": null,
@@ -78,8 +80,8 @@
           "id": "eye",
           "name": "eye",
           "at": [
-            26,
-            15
+            21,
+            14
           ]
         }
       ],
@@ -87,22 +89,8 @@
         {
           "id": "r1",
           "at": [
-            40,
-            11
-          ]
-        },
-        {
-          "id": "r2",
-          "at": [
-            40,
+            36,
             20
-          ]
-        },
-        {
-          "id": "r3",
-          "at": [
-            40,
-            29
           ]
         }
       ],
@@ -110,14 +98,14 @@
         {
           "id": "sam",
           "at": [
-            40,
+            36,
             2
           ]
         },
         {
           "id": "you",
           "at": [
-            40,
+            36,
             38
           ]
         }
@@ -129,6 +117,10 @@
         },
         {
           "for": "you",
+          "side": "right"
+        },
+        {
+          "for": "r1",
           "side": "right"
         },
         {
@@ -146,8 +138,8 @@
           "id": "eye",
           "name": "eye",
           "at": [
-            50,
-            15
+            45,
+            14
           ]
         }
       ],
@@ -155,22 +147,8 @@
         {
           "id": "r1",
           "at": [
-            64,
-            11
-          ]
-        },
-        {
-          "id": "r2",
-          "at": [
-            64,
+            60,
             20
-          ]
-        },
-        {
-          "id": "r3",
-          "at": [
-            64,
-            29
           ]
         }
       ],
@@ -178,14 +156,14 @@
         {
           "id": "sam",
           "at": [
-            64,
+            60,
             2
           ]
         },
         {
           "id": "you",
           "at": [
-            64,
+            60,
             38
           ]
         }
@@ -200,6 +178,10 @@
           "side": "right"
         },
         {
+          "for": "r1",
+          "side": "right"
+        },
+        {
           "for": "eye",
           "side": "left"
         }
@@ -211,7 +193,7 @@
     "fr": "L’app montre le chemin pris par votre message"
   },
   "desc": {
-    "en": "Sam’s message reaches you through three relays, and the app shows you that route, stop by stop, with what each relay could see.",
-    "fr": "Le message de Sam vous parvient par trois relais, et l’app vous montre ce chemin, étape par étape, avec ce que chaque relais a pu voir."
+    "en": "Sam’s message reaches you through relay K7QX2M4A, and the app shows you its three stops, with what that relay could see.",
+    "fr": "Le message de Sam vous parvient par le relais K7QX2M4A, et l’app vous montre ses trois étapes, avec ce que ce relais a pu voir."
   }
 }
