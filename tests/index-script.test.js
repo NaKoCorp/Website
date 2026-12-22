@@ -24,6 +24,10 @@ function el(attrs = {}, extra = {}) {
     querySelector: () => null,
     querySelectorAll: () => [],
     scrollIntoView() {},
+    // Where it sits on the page (page coordinates; the stand-in's window
+    // reads them against its scrollY).
+    rect: { top: 0, bottom: 0 },
+    getBoundingClientRect() { return { top: this.rect.top - win.scrollY, bottom: this.rect.bottom - win.scrollY }; },
     focus() { doc.activeElement = this; },
     select() {},
     ...extra,
@@ -31,6 +35,7 @@ function el(attrs = {}, extra = {}) {
   return node;
 }
 let doc;
+let win;
 
 function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
   const body = el();
@@ -95,9 +100,15 @@ function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
     localStorage: { getItem: () => null },
     setTimeout,
     clearTimeout,
+    getComputedStyle: () => ({ scrollPaddingTop: "85px" }),
+    innerHeight: 800,
+    scrollY: 0,
+    scrolls: [],
+    scrollTo(o) { sandbox.scrolls.push(o.top); sandbox.scrollY = o.top; },
   };
   sandbox.window = sandbox;
-  return { sandbox, rows, list, topics, input, resultsTitle, body, filterNote, filterText, filterClear, count };
+  win = sandbox;
+  return { sandbox, rows, list, topics, input, resultsTitle, body, filterNote, filterText, filterClear, count, tools };
 }
 
 async function run(options) {
@@ -177,4 +188,46 @@ test("no page announces a \"/\" shortcut it does not have", async () => {
   assert.doesNotMatch(i18n, /searchKey/);
   const css = await readFile("src/assets/blog/blog.css", "utf8");
   assert.doesNotMatch(css, /\.index-key/);
+});
+
+// The page as it lays out: the tools from `tools`, the pressed topic and the
+// line naming the tag (with its clear control) where given, page px.
+function layout(p, { tools, topic, note, clear, height }) {
+  p.sandbox.innerHeight = height;
+  p.tools.rect = tools;
+  p.filterNote.rect = note;
+  p.filterClear.rect = clear;
+  const protocol = p.topics.find((b) => b.getAttribute("data-topic") === "protocol");
+  if (protocol && topic) protocol.rect = topic;
+}
+const seen = (p, el) => el.rect.top - 8 >= p.sandbox.scrollY + 85 && el.rect.bottom + 8 <= p.sandbox.scrollY + p.sandbox.innerHeight;
+
+test("after a tag, the focused control and the line naming the tag are brought into view below the header", async () => {
+  // Normal text, 1280 x 800: the tools' top goes under the header, as before.
+  let p = await run({ topicButtons: [], tag: "rust" });
+  layout(p, { tools: { top: 600, bottom: 760 }, note: { top: 720, bottom: 756 }, clear: { top: 720, bottom: 756 }, height: 800 });
+  clickTag(p, p.rows[1]);
+  assert.deepEqual(p.sandbox.scrolls, [600 - 85]);
+  assert.ok(seen(p, p.filterClear) && seen(p, p.filterNote));
+  // Large text, 320 x 640: the tools (search, order, eight topics, the line)
+  // are taller than the screen; the page goes on until the line and its
+  // control are wholly in view, not under the header.
+  p = await run({ topicButtons: [], tag: "rust" });
+  layout(p, { tools: { top: 900, bottom: 1960 }, note: { top: 1830, bottom: 1960 }, clear: { top: 1906, bottom: 1960 }, height: 640 });
+  clickTag(p, p.rows[1]);
+  assert.equal(doc.activeElement, p.filterClear);
+  assert.ok(seen(p, p.filterClear), `the control in view at ${p.sandbox.scrollY}`);
+  assert.ok(seen(p, p.filterNote), "the line naming the tag in view");
+  // A topic pressed: it and the line are both in view when they fit.
+  p = await run();
+  layout(p, { tools: { top: 900, bottom: 1960 }, topic: { top: 1560, bottom: 1604 }, note: { top: 1830, bottom: 1960 }, clear: { top: 1906, bottom: 1960 }, height: 640 });
+  clickTag(p, p.rows[1]);
+  const protocol = p.topics.find((b) => b.getAttribute("data-topic") === "protocol");
+  assert.equal(doc.activeElement, protocol);
+  assert.ok(seen(p, protocol) && seen(p, p.filterNote));
+  // Too tall for both: the focused topic comes first.
+  p = await run();
+  layout(p, { tools: { top: 900, bottom: 2400 }, topic: { top: 1300, bottom: 1344 }, note: { top: 2200, bottom: 2400 }, clear: { top: 2340, bottom: 2400 }, height: 640 });
+  clickTag(p, p.rows[1]);
+  assert.ok(seen(p, p.topics.find((b) => b.getAttribute("data-topic") === "protocol")));
 });

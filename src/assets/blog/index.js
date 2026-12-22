@@ -143,14 +143,34 @@
     e.preventDefault();
     state.topic = t;
     apply();
-    tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     // Sorting the list moved the row that held the focus, and the browser
     // dropped it to the page: it goes to the topic just pressed, else to the
     // control that clears the tag, beside the sentence that names it; the
     // next Tab goes on from there to the results.
     var pressed = topicButtons.filter(function (b) { return b.getAttribute("data-topic") === t; })[0];
-    (pressed || filterClear).focus({ preventScroll: true });
+    var target = pressed || filterClear;
+    target.focus({ preventScroll: true });
+    reveal(target);
   });
+  // Brings the focused control and the sentence naming the tag into view,
+  // below the sticky header (the page's scroll padding) and with room for
+  // the focus ring. The tools' top goes to the top of the screen, as
+  // before, when both then fit; with large text on a short screen the tools
+  // are taller than it, so the page scrolls only as far as the sentence and
+  // the control need, and if even they do not fit, the control comes first.
+  function reveal(target) {
+    var ring = 8;
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    var y0 = window.scrollY;
+    function box(el) { var r = el.getBoundingClientRect(); return { top: r.top + y0, bottom: r.bottom + y0 }; }
+    var a = box(target), n = box(filterNote);
+    var top = Math.min(a.top, n.top) - ring, bottom = Math.max(a.bottom, n.bottom) + ring;
+    var room = window.innerHeight;
+    var y = box(tools).top - pad;
+    if (bottom > y + room) y = bottom - room;
+    if (top < y + pad) y = a.top - ring - pad;
+    window.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
   // Clearing the tag keeps the search and the order; the focus goes to
   // "All", now pressed, else to the search field.
   filterClear.addEventListener("click", function () {
