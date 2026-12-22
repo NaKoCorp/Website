@@ -149,6 +149,18 @@ test("on a screen small for its text the docs bar scrolls away, and the scroll p
   assert.match(css, /html:has\(\.docs-bar\) \{ scroll-padding-top: calc\(var\(--docs-top\) \+ 16px\); \}/);
 });
 
+// The open version list hangs from the right of its switch, which sits on
+// the right gutter. At 11rem it ran 88px off the left edge of a 280px screen
+// with large text (48px at 320px): it is never wider than the screen between
+// its gutters, so it stays inside it, anchored where it was.
+test("the open version list is never wider than the screen between its gutters", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const list = /(?:^|\n)\.docs-version ul \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(list, /right: 0;/);
+  assert.match(list, /min-width: min\(11rem, 100vw - 2 \* var\(--gutter-mobile\)\);/, "the list is at least 11rem even on a screen narrower than that");
+  assert.match(list, /max-width: calc\(100vw - 2 \* var\(--gutter-mobile\)\);/, "the list can be wider than the screen");
+});
+
 test("a page has its sidebar, body, on-this-page list, meta line and prev link", async () => {
   const f = await site();
   const html = f["en/docs/cli/sync"];

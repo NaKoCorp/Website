@@ -130,7 +130,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   z-index: 60;
   display: grid;
   gap: 2px;
-  min-width: 11rem;
+  /* Hung from the switch's right edge, on the right gutter: never wider
+     than the screen between its gutters, so a phone with large text keeps
+     it inside the screen. */
+  min-width: min(11rem, 100vw - 2 * var(--gutter-mobile));
+  max-width: calc(100vw - 2 * var(--gutter-mobile));
   margin: 0;
   padding: 4px;
   list-style: none;
