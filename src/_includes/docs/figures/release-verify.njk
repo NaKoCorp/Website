@@ -3,7 +3,10 @@
     compared; once identical, the binaries, SHA256SUMS and their Sigstore
     attestations are published. Bottom, you: scripts/verify-release.sh runs
     its three steps (checksums, attestations, the optional rebuild) and ends
-    with `verified ✓`. Files, not packets: neutral arrows. Animated
+    with `verified ✓`. Files, not packets: neutral arrows; the binary that
+    travels down them is drawn as a file in the message's colour (dot-lit),
+    as the cover of the article on releases draws it. The comparison (=) and
+    the published release keep the accent: a result, which no sky draws. Animated
     (docs.css, .docs-anim): the pipeline, then the three checks, in order.
     ids are prefixed with the figure name (-n- in the portrait drawing,
     .diagram-narrow, which docs.css shows instead under 560px: the pipeline
@@ -94,7 +97,7 @@
 <text x="562" y="182" font-size="11" fill="var(--fg-soft)">{{ t.download }}</text>
 </g>
 <g class="a-tok" opacity="0" style="--d:2s;--t:.8s;--y:-56px">
-<path d="M545 180h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+<path d="M545 180h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--dot-lit)" stroke-width="1.2"/>
 </g>
 <rect x="16" y="206" width="688" height="122" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
 <text x="32" y="230" font-size="11" fill="var(--fg-soft)">{{ t.you }}</text>
@@ -106,7 +109,7 @@
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
 <rect x="{{ s.x }}" y="268" width="{{ s.w }}" height="30" rx="8" fill="{{ 'none' if s.optional else 'var(--surface-alt)' }}" stroke="var(--border-strong)" stroke-width="{{ 1.2 if s.optional else 1 }}"{% if s.optional %} stroke-dasharray="4 4"{% endif %}/>
-<text x="{{ s.x + 12 }}" y="287" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+<text x="{{ s.x + 12 }}" y="287" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
 {%- if s.optional %}
 <text x="{{ s.x + s.w - 10 }}" y="287" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.optional }}</text>
 {%- endif %}
@@ -158,7 +161,7 @@
 <text x="192" y="362" font-size="11" fill="var(--fg-soft)">{{ t.download }}</text>
 </g>
 <g class="a-tok" opacity="0" style="--d:2s;--t:.8s;--y:-34px">
-<path d="M173 360h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+<path d="M173 360h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--dot-lit)" stroke-width="1.2"/>
 </g>
 <rect x="16" y="388" width="328" height="294" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
 <text x="32" y="412" font-size="11" fill="var(--fg-soft)">{{ t.you }}</text>
@@ -170,7 +173,7 @@
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
 <rect x="32" y="{{ s.y }}" width="296" height="30" rx="8" fill="{{ 'none' if s.optional else 'var(--surface-alt)' }}" stroke="var(--border-strong)" stroke-width="{{ 1.2 if s.optional else 1 }}"{% if s.optional %} stroke-dasharray="4 4"{% endif %}/>
-<text x="44" y="{{ s.y + 19 }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
+<text x="44" y="{{ s.y + 19 }}" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.label }}</text>
 {%- if s.optional %}
 <text x="318" y="{{ s.y + 19 }}" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.optional }}</text>
 {%- endif %}

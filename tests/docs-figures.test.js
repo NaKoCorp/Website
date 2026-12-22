@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import nunjucks from "nunjucks";
 
 // The documentation figures (src/_includes/docs/figures), rendered as the
@@ -139,4 +139,82 @@ test("the figure animations play under .is-revealed and stop under reduced motio
   assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
   // Steps held for the reveal (with scripts) only outside reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.docs-wait \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
+});
+
+// A relay, a phone, a travelled route and the message have one colour each,
+// in a diagram as in a sky (design/DESIGN.md, Dots): dot-node, dot-route,
+// dot-route, dot-lit. A route through relays used to take the internet
+// transport colour; no diagram shows a transport now, so none takes it.
+test("diagrams and figures draw relays, phones, routes and messages in the sky's colours", () => {
+  const files = ["src/_includes/diagrams", "src/_includes/docs/figures"].flatMap((dir) =>
+    readdirSync(dir, { recursive: true }).map((f) => `${dir}/${f}`).filter((f) => f.endsWith(".njk")),
+  );
+  for (const file of [...files, "src/_includes/home.njk"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /var\(--transport-(net|ble|wifi|lora)\)/, file);
+  }
+  for (const [name, tokens] of Object.entries({
+    "docs-route": ["dot-node", "dot-route", "dot-lit"],
+    "sync-cycle": ["dot-node", "dot-route", "dot-lit"],
+    "dht-replication": ["dot-node", "dot-route", "dot-lit"],
+    "wake-path": ["dot-node", "dot-route", "dot-lit"],
+    "relay-in-the-network": ["dot-node", "dot-route"],
+  })) {
+    const html = render(name, "en");
+    for (const token of tokens) assert.match(html, new RegExp(`var\\(--${token}\\)`), `${name}: ${token}`);
+  }
+});
+
+// A thing takes the colour its article's cover gives it: a receipt, a wake-up
+// or a sealed token is a message, a key a pictogram, Apple's push service a
+// provider. The accent draws none of them, nor a relay, a phone or a route:
+// in these drawings everything has a sky colour, so the accent is gone.
+test("receipts, keys, wake-ups and providers take their cover's colour, never the accent", () => {
+  const svgOf = (src, id) => src.match(new RegExp(`<svg\\b(?:(?!</svg>)[\\s\\S])*?<title id="${id}"[\\s\\S]*?</svg>`))[0];
+  const home = readFileSync("src/_includes/home.njk", "utf8");
+  const drawings = {
+    "two-views": "src/_includes/diagrams/see-where-it-went/two-views.njk",
+    "wake-path (article)": "src/_includes/diagrams/push-without-apple/wake-path.njk",
+    "wake-path (docs)": "src/_includes/docs/figures/wake-path.njk",
+    "receipt-erases": "src/_includes/diagrams/delivered-once/receipt-erases.njk",
+    "key-tree": "src/_includes/diagrams/key-not-phone-number/key-tree.njk",
+    "device-linking": "src/_includes/diagrams/key-not-phone-number/device-linking.njk",
+    "relay-view": "src/_includes/diagrams/trust-no-node/relay-view.njk",
+    "daily-mailbox": "src/_includes/diagrams/hiding-metadata/daily-mailbox.njk",
+    "sealed-token": "src/_includes/diagrams/push-without-apple/sealed-token.njk",
+    "link-device": "src/_includes/docs/figures/link-device.njk",
+    "trust-boundaries": "src/_includes/docs/figures/trust-boundaries.njk",
+  };
+  const sources = Object.fromEntries(Object.entries(drawings).map(([k, f]) => [k, readFileSync(f, "utf8")]));
+  sources["home: receipt"] = svgOf(home, "rc-title");
+  sources["home: identity tree"] = svgOf(home, "id-title");
+  for (const [name, src] of Object.entries(sources)) {
+    assert.doesNotMatch(src, /var\(--(accent|purple|brand)\)/, `${name}: draws a thing in the accent`);
+  }
+  assert.match(sources["wake-path (article)"], /stroke="var\(--dot-ahead\)"/, "wake-path: APNs is a provider's outline");
+  assert.match(sources["wake-path (docs)"], /stroke="var\(--dot-ahead\)"/, "wake-path: APNs is a provider's outline");
+  assert.match(sources["key-tree"], /fill="var\(--dot-node\)"/, "key-tree: the root key is a key");
+  assert.match(sources["home: identity tree"], /fill="var\(--dot-node\)"/, "identity tree: the root key is a key");
+});
+
+// A neutral box in a drawing that holds a relay or a message steps back: its
+// outline is a hairline token, never the text colour, which on Ink is the
+// relay's colour and on Paper the message's.
+test("a neutral box beside a relay or a message is outlined in a hairline, not the text colour", () => {
+  for (const file of [
+    "src/_includes/diagrams/see-where-it-went/two-views.njk",
+    "src/_includes/diagrams/push-without-apple/wake-path.njk",
+    "src/_includes/docs/figures/wake-path.njk",
+    "src/_includes/diagrams/trust-no-node/relay-view.njk",
+    "src/_includes/diagrams/hiding-metadata/daily-mailbox.njk",
+    "src/_includes/docs/figures/deploy-topologies.njk",
+    "src/_includes/docs/figures/trust-boundaries.njk",
+    "src/_includes/docs/figures/concepts-map.njk",
+  ]) {
+    const src = readFileSync(file, "utf8");
+    for (const [rect] of src.matchAll(/<rect\b[^>]*>/g)) {
+      assert.doesNotMatch(rect, /stroke="(currentColor|var\(--fg\))"/, `${file}: ${rect}`);
+    }
+  }
+  // The relay that is down is not faded on top of its dim colour.
+  assert.doesNotMatch(readFileSync("src/_includes/diagrams/funding/zones.njk", "utf8"), /opacity="\.\d+"/);
 });

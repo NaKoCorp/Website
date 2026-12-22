@@ -95,14 +95,20 @@ test("HTML in code is code, not raw HTML", () => {
   assert.match(render("`<div>`\n\n```html\n<div>x</div>\n```"), /&lt;div&gt;/);
 });
 
-test("a screenshot with a dark twin becomes a picture", () => {
+test("a screenshot with a dark twin becomes a picture in figure.shot, in place of its paragraph", () => {
   const html = render("![Contacts](../../assets/screens/contacts-light.png)", {}, {
     fileExists: (v, p) => p === "docs/assets/screens/contacts-dark.png",
   });
   assert.match(
     html,
-    /<picture><source data-theme-dark srcset="\/docs-assets\/0\.11\/screens\/contacts-dark\.png" media="\(prefers-color-scheme: dark\)"><img src="\/docs-assets\/0\.11\/screens\/contacts-light\.png" alt="Contacts" loading="lazy"[^>]*><\/picture>/,
+    /^<figure class="shot"><picture><source data-theme-dark srcset="\/docs-assets\/0\.11\/screens\/contacts-dark\.png" media="\(prefers-color-scheme: dark\)"><img src="\/docs-assets\/0\.11\/screens\/contacts-light\.png" alt="Contacts" loading="lazy"[^>]*><\/picture><\/figure>\n?$/,
   );
+  // Within a sentence it stays a picture: a figure cannot sit inside a paragraph.
+  const inline = render("See ![Contacts](../../assets/screens/contacts-light.png) here.", {}, {
+    fileExists: (v, p) => p === "docs/assets/screens/contacts-dark.png",
+  });
+  assert.match(inline, /^<p>See <picture>[\s\S]*<\/picture> here\.<\/p>/);
+  assert.doesNotMatch(inline, /figure/);
 });
 
 test("a screenshot without a dark twin is a plain image", () => {

@@ -2,8 +2,12 @@
     (it holds the root key) and the new device trade an offer, a request
     and the acceptance, then the new device finishes. Each arrow names what
     travels in the command line (files) and in the app (codes, then a link
-    file). They go by hand, not over the network: neutral arrows, no
-    transport colour. Animated (docs.css, .docs-anim): the four steps in
+    file). They go by hand, not over the network, but a route is a route:
+    the arrows are in the route colour of a sky (dot-route), and each file,
+    drawn as a file, travels in the message's colour (dot-lit). Both devices
+    are phones, in the phone colour of a sky (dot-route); the admin device
+    keeps its heavier outline. The last step is a neutral chip, outlined in
+    border-control, a step stronger than the others' border-strong. Animated (docs.css, .docs-anim): the four steps in
     order, each with its file. ids are prefixed with the figure name. No
     blank line (Markdown). A portrait drawing (.diagram-narrow, ids -n-)
     replaces the wide one under 560px (docs.css). -#}
@@ -55,12 +59,12 @@
 <title id="link-device-title">{{ t.title }}</title>
 <desc id="link-device-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="link-device-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="link-device-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
-<rect x="16" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="16" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="2"/>
 <text x="32" y="42" font-weight="600" fill="currentColor">{{ t.admin }}</text>
 <text x="32" y="60" font-size="11" fill="var(--fg-soft)">{{ t.admin2 }}</text>
-<rect x="520" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="520" y="16" width="184" height="268" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="536" y="42" font-weight="600" fill="currentColor">{{ t.fresh }}</text>
 <text x="536" y="60" font-size="11" fill="var(--fg-soft)">{{ t.fresh2 }}</text>
 {%- for s in [
@@ -71,20 +75,20 @@
 {%- set cx = 32 if s.left else 536 %}
 <g class="a-in" style="--d:{{ s.d }}">
 <rect x="{{ cx }}" y="{{ s.y - 16 }}" width="152" height="32" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
-<text x="{{ cx + 14 }}" y="{{ s.y + 4 }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.chip }}</text>
-<path d="{{ 'M200 ' ~ s.y ~ 'H514' if s.left else 'M520 ' ~ s.y ~ 'H206' }}" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#link-device-arrow)"/>
+<text x="{{ cx + 14 }}" y="{{ s.y + 4 }}" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.chip }}</text>
+<path d="{{ 'M200 ' ~ s.y ~ 'H514' if s.left else 'M520 ' ~ s.y ~ 'H206' }}" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#link-device-arrow)"/>
 <text x="360" y="{{ s.y - 9 }}" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ s.a }}</text>
 {%- if s.b %}
 <text x="360" y="{{ s.y + 19 }}" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s.b }}</text>
 {%- endif %}
 </g>
 <g class="a-tok" opacity="0" style="--d:{{ s.d }};--t:1s;--x:{{ -270 if s.left else 270 }}px">
-<path d="{{ 'M478 ' if s.left else 'M208 ' }}{{ s.y - 8 }}h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+<path d="{{ 'M478 ' if s.left else 'M208 ' }}{{ s.y - 8 }}h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--dot-lit)" stroke-width="1.2"/>
 </g>
 {%- endfor %}
 <g class="a-in" style="--d:2.9s">
-<rect x="536" y="232" width="152" height="40" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="550" y="249" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">4</tspan> {{ t.finish }}</text>
+<rect x="536" y="232" width="152" height="40" rx="8" fill="var(--surface-alt)" stroke="var(--border-control)" stroke-width="1.5"/>
+<text x="550" y="249" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">4</tspan> {{ t.finish }}</text>
 <text x="550" y="264" font-size="11" fill="var(--fg-soft)">{{ t.finish2 }}</text>
 </g>
 <text x="360" y="310" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.note }}</text>
@@ -93,12 +97,12 @@
 <title id="link-device-n-title">{{ t.title }}</title>
 <desc id="link-device-n-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="link-device-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="link-device-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
-<rect x="16" y="16" width="328" height="56" rx="14" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="2"/>
+<rect x="16" y="16" width="328" height="56" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="2"/>
 <text x="32" y="40" font-weight="600" fill="currentColor">{{ t.admin }}</text>
 <text x="32" y="58" font-size="11" fill="var(--fg-soft)">{{ t.admin2 }}</text>
-<rect x="16" y="272" width="328" height="104" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="272" width="328" height="104" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="32" y="296" font-weight="600" fill="currentColor">{{ t.fresh }}</text>
 <text x="32" y="314" font-size="11" fill="var(--fg-soft)">{{ t.fresh2 }}</text>
 {%- for s in [
@@ -107,21 +111,21 @@
   { i: 3, x: 104, down: true, y: 216, chip: t.accept, a: t.f3, b: t.f3b, d: "2s" }
 ] %}
 <g class="a-in" style="--d:{{ s.d }}">
-<path d="{{ 'M' ~ s.x ~ ' 72V266' if s.down else 'M' ~ s.x ~ ' 272V78' }}" fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#link-device-n-arrow)"/>
-<text x="{{ s.x + 6 }}" y="178" font-size="11" font-weight="600" fill="var(--accent)">{{ s.i }}</text>
-<text x="132" y="{{ s.y }}" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">{{ s.i }}</tspan> {{ s.chip }}</text>
+<path d="{{ 'M' ~ s.x ~ ' 72V266' if s.down else 'M' ~ s.x ~ ' 272V78' }}" fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#link-device-n-arrow)"/>
+<text x="{{ s.x + 6 }}" y="178" font-size="11" font-weight="600" fill="currentColor">{{ s.i }}</text>
+<text x="132" y="{{ s.y }}" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">{{ s.i }}</tspan> {{ s.chip }}</text>
 <text x="132" y="{{ s.y + 16 }}" font-size="11" fill="var(--fg-muted)">{{ s.a }}</text>
 {%- if s.b %}
 <text x="132" y="{{ s.y + 32 }}" font-size="11" fill="var(--fg-soft)">{{ s.b }}</text>
 {%- endif %}
 </g>
 <g class="a-tok" opacity="0" style="--d:{{ s.d }};--t:1s;--y:{{ -168 if s.down else 168 }}px">
-<path d="M{{ s.x - 7 }} {{ 246 if s.down else 82 }}h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--accent)" stroke-width="1.2"/>
+<path d="M{{ s.x - 7 }} {{ 246 if s.down else 82 }}h10l4 4v12h-14z" fill="var(--surface-card)" stroke="var(--dot-lit)" stroke-width="1.2"/>
 </g>
 {%- endfor %}
 <g class="a-in" style="--d:2.9s">
-<rect x="32" y="328" width="296" height="36" rx="8" fill="var(--surface-alt)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="46" y="350" font-size="11" fill="currentColor"><tspan fill="var(--accent)" font-weight="600">4</tspan> {{ t.finish }}</text>
+<rect x="32" y="328" width="296" height="36" rx="8" fill="var(--surface-alt)" stroke="var(--border-control)" stroke-width="1.5"/>
+<text x="46" y="350" font-size="11" fill="currentColor"><tspan fill="currentColor" font-weight="600">4</tspan> {{ t.finish }}</text>
 <text x="316" y="350" text-anchor="end" font-size="11" fill="var(--fg-soft)">{{ t.finish2 }}</text>
 </g>
 <text x="180" y="400" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.noteA }}</text>

@@ -6,7 +6,11 @@
     scrolls into view (blog.js); otherwise all three are drawn at once.
     One drawing per state, so they sit in a row on a wide column and stack
     on a narrow one instead of shrinking. ids are prefixed with the
-    diagram name. -#}
+    diagram name. A relay is outlined in the relay colour of a sky (dot-node),
+    a relay that is down in its dimmer colour (dot-ahead), dashed, with no
+    opacity on top: dot-ahead is already the dim colour, and the outline must
+    reach 3:1 on its ground. A zone is a neutral box (border-control), a zone
+    that is down dashed; nothing in the drawing is faded by opacity. -#}
 {%- set t = {
   en: {
     title: "Why 2 relays per zone, in 3 zones",
@@ -26,15 +30,15 @@
   }
 }[lang] -%}
 {%- macro relay(x, y, down) -%}
-<g{% if down %} class="zone-down" opacity=".45"{% endif %}>
-<rect x="{{ x }}" y="{{ y }}" width="32" height="16" rx="3" fill="var(--surface-alt)" stroke="var(--fg-soft)" stroke-width="1.2"{% if down %} stroke-dasharray="3 3"{% endif %}/>
+<g{% if down %} class="zone-down"{% endif %}>
+<rect x="{{ x }}" y="{{ y }}" width="32" height="16" rx="3" fill="var(--surface-alt)" stroke="{{ 'var(--dot-ahead)' if down else 'var(--dot-node)' }}" stroke-width="1.2"{% if down %} stroke-dasharray="3 3"{% endif %}/>
 <circle cx="{{ x + 8 }}" cy="{{ y + 8 }}" r="2.5" fill="{{ 'var(--danger)' if down else 'var(--status-ok)' }}"/>
 <path d="M{{ x + 15 }} {{ y + 6 }}h11M{{ x + 15 }} {{ y + 10 }}h7" stroke="var(--fg-soft)" stroke-width="1.2" stroke-linecap="round"/>
 </g>
 {%- endmacro -%}
 {%- macro zone(x, y, label, down, zoneDown) -%}
-<rect x="{{ x }}" y="{{ y }}" width="92" height="50" rx="8" fill="var(--surface-card)" stroke="{{ 'var(--fg-soft)' if zoneDown else 'var(--border-strong)' }}" stroke-width="1.2"{% if zoneDown %} stroke-dasharray="4 4" opacity=".6"{% endif %}/>
-<text x="{{ x + 10 }}" y="{{ y + 16 }}" font-size="11" fill="var(--fg-muted)"{% if zoneDown %} opacity=".6"{% endif %}>{{ label }}</text>
+<rect x="{{ x }}" y="{{ y }}" width="92" height="50" rx="8" fill="var(--surface-card)" stroke="var(--border-control)" stroke-width="1.2"{% if zoneDown %} stroke-dasharray="4 4"{% endif %}/>
+<text x="{{ x + 10 }}" y="{{ y + 16 }}" font-size="11" fill="var(--fg-muted)"{% if zoneDown %} class="zone-down"{% endif %}>{{ label }}</text>
 {{ relay(x + 10, y + 25, zoneDown) }}
 {{ relay(x + 50, y + 25, down or zoneDown) }}
 {%- endmacro -%}
@@ -46,8 +50,8 @@
 <svg class="diagram zones-state step" style="--i:{{ k }}" viewBox="0 0 232 236" role="img" aria-label="{{ t.alts[k] }}" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
 <rect x="{{ ox + 0.5 }}" y="0.5" width="231" height="235" rx="12" fill="none" stroke="var(--border)"/>
 <text x="{{ ox + 16 }}" y="28" font-size="12" font-weight="600" fill="currentColor">{{ state }}</text>
-<path d="M{{ ox + 116 }} 75L{{ ox + 60 }} 151" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4" opacity=".5"{% endif %}/>
-<path d="M{{ ox + 60 }} 151H{{ ox + 172 }}" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4" opacity=".5"{% endif %}/>
+<path d="M{{ ox + 116 }} 75L{{ ox + 60 }} 151" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4"{% endif %}/>
+<path d="M{{ ox + 60 }} 151H{{ ox + 172 }}" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"{% if k == 2 %} stroke-dasharray="3 4"{% endif %}/>
 <path d="M{{ ox + 116 }} 75L{{ ox + 172 }} 151" stroke="var(--fg-soft)" stroke-width="1.2" fill="none"/>
 {{ zone(ox + 70, 50, t.eu, k == 1, false) }}
 {{ zone(ox + 14, 126, t.third, false, k == 2) }}

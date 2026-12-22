@@ -1,7 +1,14 @@
 {#- Article 05: the root key signs a versioned device list; the list names
     each device, each with its own key and certificate. A fourth device is
     struck out: a newer list without it removes it. The list goes to the
-    contacts' cards, not to the relays. No transport colour. ids are prefixed
+    contacts' cards, not to the relays. As on the article's cover: the root
+    key is a key (dot-node, its words on the page's ground), the signed list
+    a message (dot-lit) with its check in dot-node, the signatures and the
+    list's way to the cards routes (dot-route), the devices phones
+    (dot-route). The removed device keeps a neutral dashed outline
+    (border-control), since a sky has no dimmed phone; the signature it lost
+    is an untravelled route (dot-ahead), dashed. The cards are a neutral box
+    (border-control). ids are prefixed
     with the diagram name. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -23,31 +30,31 @@
 <title id="key-tree-title">{{ t.title }}</title>
 <desc id="key-tree-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="key-tree-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-muted)"/></marker>
+<marker id="key-tree-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
-<rect x="200" y="16" width="320" height="44" rx="22" fill="var(--accent)"/>
+<rect x="200" y="16" width="320" height="44" rx="22" fill="var(--dot-node)"/>
 <text x="360" y="43" text-anchor="middle" font-weight="600" fill="var(--surface)">{{ t.root }}</text>
-<path d="M360 60V98" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#key-tree-head)"/>
-<rect x="210" y="102" width="300" height="48" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.5"/>
-<circle cx="236" cy="126" r="9" fill="var(--purple)"/>
-<path d="M231.5 126l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M360 60V98" stroke="var(--dot-route)" stroke-width="1.5" marker-end="url(#key-tree-head)"/>
+<rect x="210" y="102" width="300" height="48" rx="12" fill="var(--surface-card)" stroke="var(--dot-lit)" stroke-width="1.5"/>
+<circle cx="236" cy="126" r="9" fill="var(--dot-node)"/>
+<path d="M231.5 126l3 3 6-6.5" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="372" y="131" text-anchor="middle" font-weight="600" fill="currentColor">{{ t.list }}</text>
-<g fill="none" stroke="var(--fg-muted)" stroke-width="1.5">
+<g fill="none" stroke="var(--dot-route)" stroke-width="1.5">
 <path d="M300 150C300 176 105 170 105 196M340 150C340 176 275 170 275 196M380 150C380 176 445 170 445 196"/>
-<path d="M420 150C420 176 615 170 615 196" stroke-dasharray="4 5" opacity=".5"/>
+<path d="M420 150C420 176 615 170 615 196" stroke="var(--dot-ahead)" stroke-dasharray="4 5"/>
 </g>
 {%- for d in t.devices %}
 {%- set x = 30 + loop.index0 * 170 %}
-<rect x="{{ x }}" y="198" width="150" height="72" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.5"/>
+<rect x="{{ x }}" y="198" width="150" height="72" rx="12" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.5"/>
 <text x="{{ x + 75 }}" y="228" text-anchor="middle" font-weight="600" fill="currentColor">{{ d }}</text>
 <text x="{{ x + 75 }}" y="250" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.own }}</text>
 {%- endfor %}
-<rect x="540" y="198" width="150" height="72" rx="12" fill="none" stroke="var(--fg-muted)" stroke-width="1.5" stroke-dasharray="5 6"/>
+<rect x="540" y="198" width="150" height="72" rx="12" fill="none" stroke="var(--border-control)" stroke-width="1.5" stroke-dasharray="5 6"/>
 <text x="615" y="228" text-anchor="middle" font-weight="600" fill="var(--fg-muted)">{{ t.old }}</text>
 <path d="M{{ 615 - (t.old | length) * 4.2 }} 224H{{ 615 + (t.old | length) * 4.2 }}" stroke="var(--danger)" stroke-width="2" stroke-linecap="round"/>
 <text x="615" y="258" text-anchor="middle" font-size="11" fill="var(--danger)">{{ t.removed }}</text>
-<path d="M360 270V316" stroke="var(--fg-muted)" stroke-width="1.5" marker-end="url(#key-tree-head)"/>
-<rect x="240" y="320" width="240" height="40" rx="12" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.5"/>
+<path d="M360 270V316" stroke="var(--dot-route)" stroke-width="1.5" marker-end="url(#key-tree-head)"/>
+<rect x="240" y="320" width="240" height="40" rx="12" fill="var(--surface-alt)" stroke="var(--border-control)" stroke-width="1.5"/>
 <text x="360" y="345" text-anchor="middle" font-size="12" fill="currentColor">{{ t.cards }}</text>
 <g stroke="var(--fg-muted)" stroke-width="1.5" stroke-linecap="round"><path d="M560 330l14 14M574 330l-14 14"/></g>
 <text x="586" y="342" font-size="12" fill="var(--fg-muted)" text-decoration="line-through">{{ t.relays }}</text>

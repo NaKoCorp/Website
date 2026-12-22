@@ -342,7 +342,7 @@ export default {
     rc_h2: "nœud relais B",
     rc_h3: "borne sur le toit",
     rc_h4: "téléphone voisin",
-    rc_del: "✓ copie supprimée",
+    rc_del: "✓ supprimé",
     rc_check: "chacun vérifie : hash(secret) = identifiant du paquet",
     tr_eyebrow: "// vue transparence",
     tr_h2: "Voyez où est passé votre message, et qui a vu quoi.",

@@ -211,28 +211,28 @@
       </div>
       <div class="svg-scroll"><svg class="diagram" viewBox="0 0 560 250" role="img" aria-labelledby="rc-title">
         <title id="rc-title">{{ t.rc_title }}</title>
-        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
-        <rect x="10" y="75" width="120" height="100" rx="12" fill="var(--wash)" stroke="var(--accent)"/>
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker></defs>
+        <rect x="10" y="75" width="120" height="100" rx="12" fill="var(--wash)" stroke="var(--dot-route)"/>
         <text class="rt" x="70" y="108" text-anchor="middle">Bob</text>
         <text class="rs" x="70" y="128" text-anchor="middle">{{ t.rc_reveals | safe }}</text>
-        <rect x="38" y="138" width="64" height="22" rx="5" fill="var(--brand)"/>
+        <rect x="38" y="138" width="64" height="22" rx="5" fill="var(--dot-lit)"/>
         <text x="70" y="153" text-anchor="middle" class="ron">{{ t.rc_secret | safe }}</text>
-        <g stroke="var(--accent)" stroke-width="1.6" fill="none" marker-end="url(#arr)">
+        <g stroke="var(--dot-route)" stroke-width="1.6" fill="none" marker-end="url(#arr)">
           <path d="M132 125 C200 125 210 35 278 35"/>
           <path d="M132 125 C200 125 210 95 278 95"/>
           <path d="M132 125 C200 125 210 155 278 155"/>
           <path d="M132 125 C200 125 210 215 278 215"/>
         </g>
-        <rect x="282" y="14" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <rect x="282" y="14" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--dot-node)"/>
         <text class="rt" x="298" y="40">{{ t.rc_h1 | safe }}</text>
         <text class="rok" x="536" y="40" text-anchor="end">{{ t.rc_del | safe }}</text>
-        <rect x="282" y="74" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <rect x="282" y="74" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--dot-node)"/>
         <text class="rt" x="298" y="100">{{ t.rc_h2 | safe }}</text>
         <text class="rok" x="536" y="100" text-anchor="end">{{ t.rc_del | safe }}</text>
-        <rect x="282" y="134" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <rect x="282" y="134" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--dot-node)"/>
         <text class="rt" x="298" y="160">{{ t.rc_h3 | safe }}</text>
         <text class="rok" x="536" y="160" text-anchor="end">{{ t.rc_del | safe }}</text>
-        <rect x="282" y="194" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--border)"/>
+        <rect x="282" y="194" width="268" height="42" rx="9" fill="var(--surface-card)" stroke="var(--dot-route)"/>
         <text class="rt" x="298" y="220">{{ t.rc_h4 | safe }}</text>
         <text class="rok" x="536" y="220" text-anchor="end">{{ t.rc_del | safe }}</text>
         <text class="rs" x="10" y="246">{{ t.rc_check | safe }}</text>
@@ -411,30 +411,30 @@
     <div class="idtree reveal">
       <div class="svg-scroll"><svg class="diagram" viewBox="0 0 560 340" role="img" aria-labelledby="id-title">
         <title id="id-title">{{ t.id_title }}</title>
-        <rect x="150" y="14" width="260" height="84" rx="14" fill="var(--brand)"/>
+        <rect x="150" y="14" width="260" height="84" rx="14" fill="var(--dot-node)"/>
         <text x="280" y="44" text-anchor="middle" class="ion">{{ t.id_root | safe }}</text>
         <text x="280" y="64" text-anchor="middle" class="ion-s">{{ t.id_root_s | safe }}</text>
         <text x="280" y="84" text-anchor="middle" class="ion-s">{{ t.id_phrase | safe }}</text>
-        <g stroke="var(--accent)" stroke-width="1.8" fill="none" stroke-dasharray="5 5">
+        <g stroke="var(--dot-route)" stroke-width="1.8" fill="none" stroke-dasharray="5 5">
           <path d="M280 98 C280 140 100 130 100 182"/>
           <path d="M280 98 L280 182"/>
           <path d="M280 98 C280 140 460 130 460 182"/>
         </g>
         <text class="iw" x="160" y="140" text-anchor="middle">{{ t.id_signs | safe }}</text>
         <text class="iw" x="400" y="140" text-anchor="middle">{{ t.id_signs | safe }}</text>
-        <rect x="20" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)"/>
+        <rect x="20" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--dot-route)"/>
         <text class="it" x="100" y="210" text-anchor="middle">{{ t.id_d1 | safe }}</text>
         <text class="is" x="100" y="230" text-anchor="middle">{{ t.id_dk | safe }}</text>
         <text class="is" x="100" y="246" text-anchor="middle">{{ t.id_dc | safe }}</text>
-        <rect x="200" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--border-strong)"/>
+        <rect x="200" y="182" width="160" height="80" rx="12" fill="var(--surface-card)" stroke="var(--dot-route)"/>
         <text class="it" x="280" y="210" text-anchor="middle">{{ t.id_d2 | safe }}</text>
         <text class="is" x="280" y="230" text-anchor="middle">{{ t.id_dk | safe }}</text>
         <text class="is" x="280" y="246" text-anchor="middle">{{ t.id_dc | safe }}</text>
-        <rect x="380" y="182" width="160" height="80" rx="12" fill="var(--danger)" fill-opacity=".08" stroke="var(--danger)" stroke-opacity=".6" stroke-dasharray="5 4"/>
+        <rect x="380" y="182" width="160" height="80" rx="12" fill="var(--danger)" fill-opacity=".08" stroke="var(--danger)" stroke-dasharray="5 4"/>
         <text class="it it-danger" x="460" y="210" text-anchor="middle">{{ t.id_d3 | safe }}</text>
         <text class="is" x="460" y="230" text-anchor="middle">{{ t.id_rev | safe }}</text>
         <text class="is" x="460" y="246" text-anchor="middle">{{ t.id_rev2 | safe }}</text>
-        <rect x="20" y="284" width="520" height="42" rx="10" fill="var(--wash)"/>
+        <rect x="20" y="284" width="520" height="42" rx="10" fill="var(--wash)" stroke="var(--dot-lit)"/>
         <text x="280" y="310" text-anchor="middle" class="iw">{{ t.id_list | safe }}</text>
       </svg></div>
     </div>

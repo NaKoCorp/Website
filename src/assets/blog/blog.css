@@ -129,11 +129,12 @@ main:focus { outline: none; }
 }
 .prose hr { border: 0; border-top: 1px solid var(--border); margin: 2.5em 0; }
 .prose figure { margin-left: 0; margin-right: 0; }
+/* A caption is in the meta role, in the muted text colour, as the key under
+   a sky is. */
 .prose figcaption {
   margin-top: 8px;
-  font-family: var(--font-mono);
-  font-size: var(--size-caption);
-  color: var(--fg-soft);
+  font: 400 var(--size-caption) / 1.5 var(--font-mono);
+  color: var(--fg-muted);
 }
 .prose table { width: 100%; border-collapse: collapse; font-size: var(--size-body); }
 .prose th, .prose td { padding: 12px 12px; border: 1px solid var(--border); text-align: left; vertical-align: top; }
@@ -362,6 +363,19 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .diagram { display: block; width: 100%; color: var(--fg); }
 /* A figure scrolls sideways rather than shrink its diagram's text out of reach. */
 .prose figure:has(> .diagram) { overflow-x: auto; }
+/* A diagram's figure, in an article or in the docs, sits in the solid
+   hairline, the identity's settled frame (border-strong): a dotted or dashed
+   line means "not settled yet", which a drawing says inside its frame. The
+   hairline is quieter than 3:1 by design, as the device frame's is: the
+   padding and the caption show where the figure ends. Its caption sits
+   inside, under the drawing. */
+.prose figure:has(> .diagram),
+.docs-figure {
+  box-sizing: border-box;
+  padding: var(--stack);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-card);
+}
 
 /* SCROLLING REGIONS: code blocks, diagram figures and table wrappers that
    scroll sideways take the keyboard focus (tabindex from the build,
@@ -792,8 +806,8 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    section heading clears it. On a narrow one it stands alone, at phone
    size. */
 .prose figure.shot { float: right; width: 248px; margin: 6px 0 24px 32px; }
-.prose figure.shot picture { display: block; }
-.prose figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 24px; background: var(--surface-alt); }
+/* The device frame around the picture is chrome.css's. */
+.prose figure.shot img { width: 100%; background: var(--surface-alt); }
 .prose h2 { clear: both; }
 @media (max-width: 640px) {
   .prose figure.shot { float: none; width: auto; max-width: 280px; margin: 0; }
