@@ -368,18 +368,20 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .prose pre[tabindex]:focus-visible { outline-color: var(--purple-l); }
 .prose .table-scroll { overflow-x: auto; }
 
-/* BANDS: the list and article headers sit on surface-alt with the homepage
-   hero's soft purple glow; Paper in light, Ink in dark. */
+/* BANDS: the list's head sits on surface-alt in Paper, surface in Ink. An
+   article's head holds its live cover, so it sits on surface, the only
+   ground of a sky, in both themes. */
 .index-hero, .article-hero {
   position: relative;
   overflow: hidden;
-  background: var(--surface-alt);
   color: var(--fg-muted);
   border-bottom: 1px solid var(--border);
 }
-[data-theme="dark"] :is(.index-hero, .article-hero) { background: var(--surface); }
+.index-hero { background: var(--surface-alt); }
+.article-hero { background: var(--surface); }
+[data-theme="dark"] .index-hero { background: var(--surface); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) :is(.index-hero, .article-hero) { background: var(--surface); }
+  :root:not([data-theme="light"]) .index-hero { background: var(--surface); }
 }
 .index-hero > *, .article-hero > * { position: relative; }
 .index-hero h1, .article-hero h1 { color: var(--fg); }
@@ -406,33 +408,33 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 /* Block padding only: the inline gutter is .blog-wrap's, so the list lines
-   up with the header above it. */
-.blog-index { padding-block: 56px var(--section-y); }
+   up with the header above it. The card, the list and the tile follow its
+   width (container queries below). */
+.blog-index { padding-block: 56px var(--section-y); container: index / inline-size; }
 .index-empty { color: var(--fg-soft); }
 
-/* The feature card: its link is the title's; the link's ::after stretches
-   over the whole card, so the card clicks as one while a screen reader
-   hears one link, named by the title. */
+/* The latest article: its live cover, then its text, in one card on
+   surface, the only ground of a sky. The title's link stretches over the
+   text part only: the cover is never inside a link, and its Pause control is
+   a target of its own. */
 .feature-card {
-  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
-  background: var(--surface-card);
+  background: var(--surface);
   color: var(--fg);
   transition: border-color .15s ease;
 }
 .feature-card:has(.feature-link:hover) { border-color: var(--accent); }
-.feature-card:has(.feature-link:focus-visible) { border-color: var(--accent); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .feature-link { color: inherit; }
 .feature-link:hover { color: inherit; }
 .feature-link:focus-visible { outline: none; }
-.feature-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
-.feature-cover { display: block; background: var(--surface-alt); border-right: 1px solid var(--border); }
-.feature-cover .cover-art { display: block; width: 100%; height: 100%; object-fit: cover; }
-.feature-body { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 36px 36px 32px; }
+.feature-link::after { content: ""; position: absolute; inset: 0; border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
+.feature-link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: -4px; }
+.feature-cover { padding: 24px 24px 0; }
+.feature-cover .sky-figure { margin-block: 0; }
+.feature-body { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 32px 24px 28px; }
 .feature-body h2 {
   margin: 0;
   /* 28px on a phone, 38px on a wide screen. */
@@ -440,7 +442,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   line-height: 1.15;
   text-wrap: balance;
 }
-.feature-desc { margin: 0; color: var(--fg-muted); font-size: var(--size-lead); line-height: 1.55; }
+.feature-desc { max-inline-size: 60ch; margin: 0; color: var(--fg-muted); font-size: var(--size-lead); line-height: 1.55; }
 .feature-body .article-meta { margin: 0; }
 .feature-cta { margin-top: auto; padding-top: 8px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); color: var(--accent); }
 .feature-card:has(.feature-link:hover) .feature-cta { color: var(--accent-hover); }
@@ -459,14 +461,25 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 
 .list-title { margin: 64px 0 8px; font-size: var(--size-heading-feature); line-height: var(--leading-feature); text-wrap: balance; }
 .post-list { list-style: none; margin: 0; padding: 0; }
-.post-item { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; align-items: start; padding: 24px 0; border-top: 1px solid var(--border); }
+/* An entry: the cover's still, then its title, dates, description and tags;
+   side by side where the text keeps a readable column beside the still. */
+.post-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; padding: 24px 0; border-top: 1px solid var(--border); }
 .post-item:last-child { border-bottom: 1px solid var(--border); }
-.post-thumb { display: block; overflow: hidden; border-radius: var(--radius-card); border: 1px solid var(--border); }
-.post-thumb .cover-art { display: block; }
+@container index (width >= 42em) {
+  .post-item { grid-template-columns: 288px minmax(0, 1fr); column-gap: 32px; }
+}
+/* A still is shown at its own size (288 × 164) or at half of it, never
+   between and never stretched: its dots stay on the grid. Its ground is the
+   page's, so it needs no frame. */
+.post-thumb, .no-result picture { display: block; inline-size: fit-content; }
+.post-thumb img, .no-result img { display: block; inline-size: 288px; block-size: 164px; max-inline-size: none; }
 .post-item h3 { margin: 0 0 8px; font-size: var(--size-heading-feature); line-height: var(--leading-feature); text-wrap: balance; }
 .post-item h3 a { color: var(--fg); }
 .post-item h3 a:hover { color: var(--accent); }
 .post-item p { margin: 8px 0 0; color: var(--fg-muted); }
+/* A word longer than its column (large text on a narrow screen) breaks at a
+   syllable, in the page's language, else anywhere: nothing scrolls sideways. */
+.feature-body h2, .post-item h3 { hyphens: auto; overflow-wrap: break-word; }
 
 .post-tags { display: flex; flex-wrap: wrap; gap: 4px 12px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }
 .post-item .post-tags { margin-top: 12px; }
@@ -477,7 +490,13 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    list reads as before. Quiet chrome: tinted neutrals, the accent only on
    what is selected. */
 .index-tools { display: grid; gap: 16px; margin-bottom: 40px; }
-.index-tools[hidden], .index-empty-state[hidden], .post-item[hidden], .feature-card[hidden], .list-title[hidden] { display: none; }
+.index-tools[hidden], .no-result[hidden], .post-item[hidden], .feature-card[hidden], .list-title[hidden] { display: none; }
+/* With scripts on, index.js shows the tools: their place is held, invisible,
+   from the first paint, so the card and the list under them do not move
+   when they appear. Without scripts they take no room. */
+@media (scripting: enabled) {
+  .index-tools[hidden] { display: grid; visibility: hidden; }
+}
 .index-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .index-search {
   position: relative;
@@ -532,7 +551,9 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 @media (hover: none) {
   .index-key { display: none; }
   .index-search input { padding-right: 16px; }
-  /* Finger-sized targets. */
+}
+/* Finger-sized targets. */
+@media (hover: none), (pointer: coarse) {
   .topic, .index-clear, .index-order button { min-height: 44px; }
 }
 .index-order {
@@ -584,12 +605,32 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .post-item[data-lead] { display: none; }
 .is-filtered .post-item[data-lead]:not([hidden]) { display: grid; }
 .is-filtered .post-item:first-child { border-top: 1px solid var(--border); }
-.index-empty-state { padding: 40px 0; border-top: 1px solid var(--border); color: var(--fg-muted); }
-.index-empty-state p { margin: 0 0 16px; }
+/* NO RESULT (grade 2): one tile in place of the card and the list: the
+   quiet sky with Blanche, one sentence, one action. Beside each other where
+   the sentence keeps a readable column, else stacked. */
+.no-result { display: grid; gap: 24px; justify-items: start; align-items: center; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-panel); color: var(--fg-muted); }
+.no-result p { max-inline-size: 48ch; margin: 0 0 16px; }
+@container index (width >= 42em) {
+  .no-result { grid-template-columns: 288px minmax(0, 1fr); column-gap: 32px; }
+}
+/* Where the column is narrower than a cover's composition and the card's
+   frame (288px, 24px of padding and 1px of border on each side), the card
+   and the tile lose their side frame, so the live cover keeps its 288px;
+   where it is narrower than a still, the stills take half their size. These
+   widths are the sky's own, in px: the composition does not grow with text. */
+@container index (width < 338px) {
+  .feature-card, .no-result { border-inline: 0; border-radius: 0; }
+  .feature-cover, .feature-body, .no-result { padding-inline: 0; }
+  .feature-link::after { border-radius: 0; }
+}
+@container index (width < 288px) {
+  .post-thumb img, .no-result img { inline-size: 144px; block-size: 82px; }
+}
+
 .index-clear {
   min-block-size: 36px;
-  padding: 6px 14px;
-  border: 1px solid var(--fg-soft);
+  padding: 6px 16px;
+  border: 1px solid var(--border-control);
   border-radius: var(--radius-btn);
   background: var(--surface-card);
   color: var(--fg);
@@ -598,7 +639,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 
 /* ARTICLE HEADER */
 .article-hero { padding: 64px 0 56px; }
-.article-hero-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .article-head h1 {
   margin: 0 0 16px;
   /* 28px on a phone, 40px from about 920px wide. */
@@ -619,8 +659,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 .article-hero .tag { color: var(--accent); }
-.article-cover { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); }
-.article-cover .cover-art { display: block; }
 
 /* ARTICLE BODY: the column keeps its measure; the table of contents sits in
    the right margin on wide screens. */
@@ -692,21 +730,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .prose .term-bar span { margin-left: 8px; }
 .prose .term pre { margin: 0; border-radius: 0; }
 
-/* COVERS AND DIAGRAMS: the still image first, which is what a reader who
-   prefers reduced motion, a print, or a browser without the animations sees.
-   The motion that tells each story is added below, only under
-   prefers-reduced-motion: no-preference, and each one plays a few times at
-   most, then rests on a frame that means something. */
-.cover-art { width: 100%; height: auto; --cover-bg: var(--surface-alt); --cover-grid: var(--border); --cover-node: var(--surface-card); --cover-line: var(--fg-soft); --cover-chip: var(--border); --cover-threat: var(--no); }
-[data-theme="dark"] .cover-art { --cover-bg: var(--ink-2); --cover-grid: var(--ink-line); --cover-node: var(--ink); --cover-line: var(--on-dark-muted); --cover-chip: var(--ink-3); --cover-threat: var(--threat); }
-/* Without JS, Ink follows the system (tokens.css): so do the covers. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .cover-art { --cover-bg: var(--ink-2); --cover-grid: var(--ink-line); --cover-node: var(--ink); --cover-line: var(--on-dark-muted); --cover-chip: var(--ink-3); --cover-threat: var(--threat); }
-}
-.cover-packet, .diagram-packet { offset-rotate: 0deg; offset-distance: 50%; }
-.cover-packet { offset-path: path("M120 180C220 180 236 96 320 96C404 96 420 180 520 180"); }
-.cover-packet.cover-packet-first { offset-path: path("M284 252C380 252 404 180 484 180"); }
-.diagram-packet { offset-path: path("M130 150C210 150 226 72 360 72C494 72 510 150 590 150"); }
+/* DIAGRAMS: the still image first, which is what a reader who prefers
+   reduced motion, a print, or a browser without the animations sees. The
+   motion that tells each story is added below, only under
+   prefers-reduced-motion: no-preference, and plays a few times at most, then
+   rests on a frame that means something. */
+.diagram-packet { offset-rotate: 0deg; offset-distance: 50%; offset-path: path("M130 150C210 150 226 72 360 72C494 72 510 150 590 150"); }
 /* The packet's still frame is halfway, on a relay: after its last trip it
    fades back in there. */
 @keyframes packet-rest { from { opacity: 0; } to { opacity: 1; } }
@@ -716,119 +745,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   88% { opacity: 1; }
   100% { offset-distance: 100%; opacity: 0; }
 }
-/* Article 06: one value from each family enters the lock, then the classical
-   half breaks while the lock stays shut. Plays once on load, then rests. */
-.cover-pq .pq-classical { stroke: var(--cover-line); }
-.cover-pq .pq-classical-dots { fill: var(--cover-line); }
-.cover-pq .pq-value { offset-rotate: 0deg; opacity: 0; }
-.cover-pq .pq-value-classical { offset-path: path("M150 180H284"); }
-.cover-pq .pq-value-pq { offset-path: path("M440 180H356"); }
-@keyframes pq-enter {
-  0% { offset-distance: 0%; opacity: 0; }
-  4% { opacity: 1; }
-  26% { offset-distance: 100%; opacity: 1; }
-  30%, 100% { offset-distance: 100%; opacity: 0; }
-}
-@keyframes pq-seal { 0%, 24%, 40%, 100% { stroke: var(--cover-line); } 30% { stroke: var(--accent); } }
-@keyframes pq-break {
-  0%, 42%, 96%, 100% { stroke: var(--cover-line); stroke-dasharray: none; opacity: 1; }
-  52%, 86% { stroke: var(--cover-threat); stroke-dasharray: 6 9; opacity: .55; }
-}
-@keyframes pq-break-dots {
-  0%, 42%, 96%, 100% { fill: var(--cover-line); opacity: 1; }
-  52%, 86% { fill: var(--cover-threat); opacity: .4; }
-}
-
-/* Article 07: the day turns twice and the mailbox ID turns with it, while
-   the IP tag never moves. Plays once, rests on the third day. Without
-   motion, the first day shows. */
-.cover-meta .meta-v2, .cover-meta .meta-v3 { opacity: 0; }
-@keyframes meta-day-1 { 0%, 30% { opacity: 1; transform: none; } 36%, 100% { opacity: 0; transform: translateY(-6px); } }
-@keyframes meta-day-2 { 0%, 32% { opacity: 0; transform: translateY(6px); } 38%, 63% { opacity: 1; transform: none; } 69%, 100% { opacity: 0; transform: translateY(-6px); } }
-@keyframes meta-day-3 { 0%, 65% { opacity: 0; transform: translateY(6px); } 71%, 100% { opacity: 1; transform: none; } }
-@keyframes meta-turn { 0%, 31%, 45%, 64%, 78%, 100% { stroke-width: 2; } 36%, 69% { stroke-width: 4; } }
-
-/* Article 08: the key slides into relay A, A's copy goes, then the
-   replication lines light up and the four other copies go. Plays once and
-   rests on its end state, which is also the still image: five empty,
-   checked slots. */
-.cover-ack .ack-pkt { opacity: 0; }
-@keyframes ack-key { 0% { opacity: 0; transform: translateX(-28px); } 8% { opacity: 1; } 20%, 100% { opacity: 1; transform: none; } }
-@keyframes ack-pkt { 0%, 22% { opacity: 1; } 28%, 100% { opacity: 0; } }
-@keyframes ack-pkt-late { 0%, 54% { opacity: 1; } 62%, 100% { opacity: 0; } }
-@keyframes ack-check { 0%, 26% { opacity: 0; } 32%, 100% { opacity: 1; } }
-@keyframes ack-check-late { 0%, 60% { opacity: 0; } 66%, 100% { opacity: 1; } }
-@keyframes ack-links { 0%, 32% { opacity: 0; } 42%, 100% { opacity: 1; } }
-
-/* Article 09: the status light comes on, the log line prints, three peers
-   join one after another, then sealed packets settle into node.db. Plays
-   once and rests on its end state, which is also the still image. */
-@keyframes relay-led { 0%, 4% { fill: var(--cover-chip); } 10%, 100% { fill: var(--accent); } }
-@keyframes relay-log { 0%, 10% { opacity: 0; transform: translateX(-8px); } 16%, 100% { opacity: 1; transform: none; } }
-@keyframes relay-log2 { 0%, 76% { opacity: 0; } 82%, 100% { opacity: 1; } }
-@keyframes relay-port { 0%, 14% { opacity: .35; } 20%, 100% { opacity: 1; } }
-@keyframes relay-link-1 { 0%, 22% { opacity: 0; } 28%, 100% { opacity: 1; } }
-@keyframes relay-link-2 { 0%, 32% { opacity: 0; } 38%, 100% { opacity: 1; } }
-@keyframes relay-link-3 { 0%, 42% { opacity: 0; } 48%, 100% { opacity: 1; } }
-@keyframes relay-peer-1 { 0%, 24% { opacity: 0; transform: translate(520px, 72px); } 30%, 100% { opacity: 1; transform: translate(504px, 72px); } }
-@keyframes relay-peer-2 { 0%, 34% { opacity: 0; transform: translate(552px, 158px); } 40%, 100% { opacity: 1; transform: translate(536px, 158px); } }
-@keyframes relay-peer-3 { 0%, 44% { opacity: 0; transform: translate(520px, 244px); } 50%, 100% { opacity: 1; transform: translate(504px, 244px); } }
-@keyframes relay-pkt-1 { 0%, 52% { opacity: 0; transform: translateY(-10px); } 58%, 100% { opacity: 1; transform: none; } }
-@keyframes relay-pkt-2 { 0%, 57% { opacity: 0; transform: translateY(-10px); } 63%, 100% { opacity: 1; transform: none; } }
-@keyframes relay-pkt-3 { 0%, 62% { opacity: 0; transform: translateY(-10px); } 68%, 100% { opacity: 1; transform: none; } }
-@keyframes relay-pkt-4 { 0%, 67% { opacity: 0; transform: translateY(-10px); } 73%, 100% { opacity: 1; transform: none; } }
-
-/* Article 10: your copy fills in byte by byte, a scan line sweeps the three
-   strips and turns every matching byte to the accent, the strips meet in
-   one checksum, then the verify line checks. Plays once and rests on its
-   end state, which is also the still image. */
-.cover-verify .verify-scan { opacity: 0; }
-.cover-verify .verify-slot { opacity: 0; }
-.cover-verify .verify-sweep-rect { transform-box: fill-box; transform-origin: left center; }
-.cover-verify .verify-path { stroke-dasharray: 1; }
-.cover-verify .verify-check { stroke-dasharray: 1; }
-@keyframes verify-fill { 0%, 4% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(8, end); } 30%, 100% { clip-path: inset(0 0 0 0); } }
-@keyframes verify-slot { 0%, 28% { opacity: 1; } 34%, 100% { opacity: 0; } }
-@keyframes verify-sweep { 0%, 34% { transform: scaleX(0); animation-timing-function: cubic-bezier(.45, 0, .25, 1); } 62%, 100% { transform: scaleX(1); } }
-@keyframes verify-scan {
-  0%, 31% { opacity: 0; transform: translateX(-320px); }
-  34% { opacity: 1; transform: translateX(-320px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  62% { opacity: 1; transform: none; }
-  68%, 100% { opacity: 0; transform: none; }
-}
-@keyframes verify-path { 0%, 62% { stroke-dashoffset: 1; } 72%, 100% { stroke-dashoffset: 0; } }
-@keyframes verify-sum { 0%, 66% { opacity: 0; transform: translateX(8px); } 74%, 100% { opacity: 1; transform: none; } }
-@keyframes verify-ok { 0%, 76% { opacity: 0; } 82%, 100% { opacity: 1; } }
-@keyframes verify-check { 0%, 80% { stroke-dashoffset: 1; } 88%, 100% { stroke-dashoffset: 0; } }
-
-/* Article 11: the sealed token leaves the node and docks at the relay, the
-   relay's lock opens, a push with no content reaches the iPhone, an empty
-   notification slides in, then the fetch line draws and the notification's
-   text fills in. Plays once and rests on its end state, which is also the
-   still image. */
-.cover-wake .wake-token { offset-path: path("M104 196C104 252 160 256 216 256"); offset-rotate: 0deg; offset-distance: 100%; }
-.cover-wake .wake-push { offset-path: path("M376 256C416 256 432 236 456 220"); offset-rotate: 0deg; offset-distance: 100%; opacity: 0; }
-.cover-wake .wake-relay { stroke: var(--accent); }
-.cover-wake .wake-shackle { transform-box: fill-box; transform-origin: 100% 100%; transform: translateY(-3px) rotate(28deg); }
-.cover-wake .wake-fetch { stroke-dasharray: 1; }
-.cover-wake .wake-text rect { transform-box: fill-box; transform-origin: left center; }
-@keyframes wake-token {
-  0%, 4% { opacity: 0; offset-distance: 0%; }
-  10% { opacity: 1; offset-distance: 0%; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  32%, 100% { opacity: 1; offset-distance: 100%; }
-}
-@keyframes wake-relay { 0%, 30% { stroke: var(--cover-line); } 36%, 100% { stroke: var(--accent); } }
-@keyframes wake-shackle { 0%, 36% { transform: none; } 44%, 100% { transform: translateY(-3px) rotate(28deg); } }
-@keyframes wake-push {
-  0%, 44% { opacity: 0; offset-distance: 0%; }
-  48% { opacity: 1; offset-distance: 0%; animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  60% { opacity: 1; offset-distance: 100%; }
-  64%, 100% { opacity: 0; offset-distance: 100%; }
-}
-@keyframes wake-note { 0%, 60% { opacity: 0; transform: translateY(-12px); } 68%, 100% { opacity: 1; transform: none; } }
-@keyframes wake-fetch { 0%, 70% { stroke-dashoffset: 1; } 82%, 100% { stroke-dashoffset: 0; } }
-@keyframes wake-text { 0%, 80% { transform: scaleX(0); } 88%, 100% { transform: none; } }
-@keyframes wake-text-2 { 0%, 84% { transform: scaleX(0); } 92%, 100% { transform: none; } }
 
 /* Diagrams told in steps (article 11 on): each .step carries --i, its
    order. A figure that scrolls into view plays its steps one after the
@@ -837,56 +753,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .prose .diagram-steps .grow { transform-box: fill-box; transform-origin: left center; }
 @keyframes step-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @keyframes step-grow { from { transform: scaleX(0); } to { transform: none; } }
-
-/* Article 12: a message's route, told like traceroute. The dashed path
-   draws from the top; each stop lights up as its row fills in on the
-   card; the caret blinks while it types, then rests; last, the "could
-   see" card opens beside the relay. Plays once and rests on its end
-   state, which is also the still image. */
-.cover-route .route-stop { transform-box: fill-box; transform-origin: center; }
-@keyframes route-path { 0%, 4% { clip-path: inset(0 0 100% 0); } 50%, 100% { clip-path: inset(0); } }
-@keyframes route-stop { 0%, 6% { opacity: 0; transform: scale(.4); } 14%, 100% { opacity: 1; transform: none; } }
-@keyframes route-row { 0%, 8% { opacity: 0; transform: translateX(-6px); } 16%, 100% { opacity: 1; transform: none; } }
-@keyframes route-caret { 0%, 10%, 20%, 30%, 40%, 50%, 60%, 70% { opacity: 1; } 5%, 15%, 25%, 35%, 45%, 55%, 65% { opacity: 0; } 75%, 100% { opacity: 1; } }
-@keyframes route-saw { 0%, 62% { opacity: 0; transform: translateX(-8px); } 74%, 100% { opacity: 1; transform: none; } }
-
-/* Article 13: three 1 MiB pages land, the link breaks (bolt, gap, signal
-   bars drop), the saved position marker drops in where the fetch stopped,
-   then the link comes back and the fetch resumes from the marker, small
-   pages first, then larger ones. Plays once and rests on its end state,
-   which is also the still image: a full track, the link up, the marker
-   still showing where it resumed. The bolt shows only while the link is
-   down, so the still image has none. */
-.cover-cut .cut-bolt { opacity: 0; }
-.cover-cut .cut-cell { transform-box: fill-box; transform-origin: left center; }
-@keyframes cut-cell { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
-@keyframes cut-gap { 0%, 26% { opacity: 1; } 28%, 54% { opacity: 0; } 58%, 100% { opacity: 1; } }
-@keyframes cut-bolt { 0%, 26% { opacity: 0; } 28%, 54% { opacity: 1; } 58%, 100% { opacity: 0; } }
-@keyframes cut-bar { 0%, 26% { opacity: 1; } 30%, 54% { opacity: .2; } 60%, 100% { opacity: 1; } }
-@keyframes cut-mark { 0%, 29% { opacity: 0; transform: translateY(-8px); } 35%, 100% { opacity: 1; transform: none; } }
-
-/* Article 14: third parties fill the 4 slots of an intro mailbox one by
-   one; the owner's subscription leaves the phone and stops above the node,
-   refused (MailboxFull); a signature seal appears on it; the oldest
-   third-party row drops out and the owner's takes its slot. Plays once
-   and rests on its end state, which is also the still image: the owner
-   sealed in the first slot, no refusal, no evicted row. */
-.cover-own :is(.own-evict, .own-full) { opacity: 0; }
-.cover-own .own-seal { transform-box: fill-box; transform-origin: center; }
-@keyframes own-tp { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
-@keyframes own-evict {
-  0%, 4% { opacity: 0; transform: translateY(-10px); }
-  9%, 62% { opacity: 1; transform: none; }
-  70%, 100% { opacity: 0; transform: translateY(18px); }
-}
-@keyframes own-claim {
-  0%, 18% { opacity: 0; transform: translate(322px, -158px); }
-  24% { opacity: 1; transform: translate(322px, -158px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  38%, 70% { opacity: 1; transform: translate(0, -100px); animation-timing-function: cubic-bezier(.45, 0, .25, 1); }
-  80%, 100% { opacity: 1; transform: none; }
-}
-@keyframes own-full { 0%, 38% { opacity: 0; } 42%, 66% { opacity: 1; } 72%, 100% { opacity: 0; } }
-@keyframes own-seal { 0%, 48% { opacity: 0; transform: scale(.4); } 56%, 100% { opacity: 1; transform: none; } }
 
 /* Screenshots of the app (article 12 on): one <picture> per screenshot,
    whose dark <source> follows the site's theme (theme-script.njk). On a
@@ -901,83 +767,14 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   .prose figure.shot { float: none; width: auto; max-width: 280px; margin: 0; }
 }
 
-/* MOTION: opt-in. The packet makes three trips and rests on its relay; the
-   covers play once and rest on their last frame; a diagram told in steps
-   plays them once as it scrolls into view (blog.js), and a figure below the
-   fold settles in once. */
+/* MOTION: opt-in. The packet makes three trips and rests on its relay; a
+   diagram told in steps plays them once as it scrolls into view (blog.js),
+   and a figure below the fold settles in once. The covers are scenes: their
+   motion is sky.css's. */
 @media (prefers-reduced-motion: no-preference) {
-  .cover-packet { animation: travel 5.5s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 16.5s; }
   .diagram-packet { animation: travel 6s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 18s; }
-  .cover-pq .pq-classical { animation: pq-break 9s ease-in-out 1; }
-  .cover-pq .pq-classical-dots { animation: pq-break-dots 9s ease-in-out 1; }
-  .cover-pq .pq-value { animation: pq-enter 9s cubic-bezier(.45, 0, .25, 1) 1; }
-  .cover-pq .pq-seal { animation: pq-seal 9s ease-in-out 1; }
-  .cover-meta .meta-v, .cover-meta .meta-d { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-meta .meta-v1 { animation-name: meta-day-1; }
-  .cover-meta .meta-v2 { animation-name: meta-day-2; }
-  .cover-meta .meta-v3 { animation-name: meta-day-3; }
-  .cover-meta .meta-box { animation: meta-turn 9s ease-out 1; }
-  .cover-ack .ack-key, .cover-ack .ack-pkt, .cover-ack .ack-check, .cover-ack .ack-links { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-ack .ack-key { animation-name: ack-key; }
-  .cover-ack .ack-pkt { animation-name: ack-pkt; }
-  .cover-ack .ack-pkt.ack-late { animation-name: ack-pkt-late; }
-  .cover-ack .ack-check { animation-name: ack-check; }
-  .cover-ack .ack-check.ack-late { animation-name: ack-check-late; }
-  .cover-ack .ack-links { animation-name: ack-links; }
-  .cover-relay .relay-led, .cover-relay .relay-log, .cover-relay .relay-log2, .cover-relay .relay-port,
-  .cover-relay .relay-link, .cover-relay .relay-peer, .cover-relay .relay-pkt { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-relay .relay-led { animation-name: relay-led; }
-  .cover-relay .relay-log { animation-name: relay-log; }
-  .cover-relay .relay-log2 { animation-name: relay-log2; }
-  .cover-relay .relay-port { animation-name: relay-port; }
-  .cover-relay .relay-link.relay-late-1 { animation-name: relay-link-1; }
-  .cover-relay .relay-link.relay-late-2 { animation-name: relay-link-2; }
-  .cover-relay .relay-link.relay-late-3 { animation-name: relay-link-3; }
-  .cover-relay .relay-peer.relay-late-1 { animation-name: relay-peer-1; }
-  .cover-relay .relay-peer.relay-late-2 { animation-name: relay-peer-2; }
-  .cover-relay .relay-peer.relay-late-3 { animation-name: relay-peer-3; }
-  .cover-relay .relay-pkt-1 { animation-name: relay-pkt-1; }
-  .cover-relay .relay-pkt-2 { animation-name: relay-pkt-2; }
-  .cover-relay .relay-pkt-3 { animation-name: relay-pkt-3; }
-  .cover-relay .relay-pkt-4 { animation-name: relay-pkt-4; }
-  .cover-verify :is(.verify-mine, .verify-slot, .verify-sweep-rect, .verify-scan, .verify-path, .verify-sum, .verify-ok, .verify-check) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-verify .verify-mine { animation-name: verify-fill; }
-  .cover-verify .verify-slot { animation-name: verify-slot; }
-  .cover-verify .verify-sweep-rect { animation-name: verify-sweep; }
-  .cover-verify .verify-scan { animation-name: verify-scan; }
-  .cover-verify .verify-path { animation-name: verify-path; }
-  .cover-verify .verify-sum { animation-name: verify-sum; }
-  .cover-verify .verify-ok { animation-name: verify-ok; }
-  .cover-verify .verify-check { animation-name: verify-check; }
-  .cover-wake :is(.wake-token, .wake-push, .wake-relay, .wake-shackle, .wake-note, .wake-fetch, .wake-text rect) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-wake .wake-token { animation-name: wake-token; }
-  .cover-wake .wake-relay { animation-name: wake-relay; }
-  .cover-wake .wake-shackle { animation-name: wake-shackle; }
-  .cover-wake .wake-push { animation-name: wake-push; }
-  .cover-wake .wake-note { animation-name: wake-note; }
-  .cover-wake .wake-fetch { animation-name: wake-fetch; }
-  .cover-wake .wake-text rect { animation-name: wake-text; }
-  .cover-wake .wake-text rect + rect { animation-name: wake-text-2; }
   .prose figure.will-reveal.in .diagram-steps .step { animation: step-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
   .prose figure.will-reveal.in .diagram-steps .grow { animation: step-grow .9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
-  .cover-route :is(.route-path, .route-stop, .route-row, .route-caret, .route-saw) { animation: 8s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-route .route-path { animation-name: route-path; }
-  .cover-route .route-stop { animation-name: route-stop; animation-delay: calc(var(--r) * 1.2s); }
-  .cover-route .route-row { animation-name: route-row; animation-delay: calc(var(--r) * 1.2s); }
-  .cover-route .route-caret { animation-name: route-caret; animation-timing-function: steps(1, end); }
-  .cover-route .route-saw { animation-name: route-saw; }
-  .cover-cut :is(.cut-gap, .cut-bolt, .cut-bar, .cut-mark) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-cut .cut-gap { animation-name: cut-gap; animation-timing-function: steps(1, end); }
-  .cover-cut .cut-bolt { animation-name: cut-bolt; animation-timing-function: steps(1, end); }
-  .cover-cut .cut-bar { animation-name: cut-bar; }
-  .cover-cut .cut-mark { animation-name: cut-mark; }
-  .cover-cut .cut-cell { animation: cut-cell .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--t) * 1s); }
-  .cover-own :is(.own-evict, .own-claim, .own-full, .own-seal) { animation: 9s cubic-bezier(.2, .7, .2, 1) 1 both; }
-  .cover-own .own-evict { animation-name: own-evict; }
-  .cover-own .own-claim { animation-name: own-claim; }
-  .cover-own .own-full { animation-name: own-full; animation-timing-function: steps(1, end); }
-  .cover-own .own-seal { animation-name: own-seal; }
-  .cover-own .own-tp { animation: own-tp .4s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--t) * 1s); }
   .prose figure.will-reveal .diagram-steps .step { opacity: 0; }
   .prose .will-reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s cubic-bezier(.2, .7, .2, 1), transform .7s cubic-bezier(.2, .7, .2, 1); }
   .prose .will-reveal.in { opacity: 1; transform: none; }
@@ -985,7 +782,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 /* Paper keeps everything: no figure waits for a scroll that never comes. */
 @media print {
   .prose .will-reveal, .prose .diagram-steps .step { opacity: 1 !important; transform: none !important; }
-  .cover-art *, .diagram * { animation: none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1000,11 +796,6 @@ html { scrollbar-color: var(--fg-soft) transparent; accent-color: var(--purple);
   .article-layout { grid-template-columns: minmax(0, 1fr) minmax(0, var(--measure)) minmax(0, 1fr); column-gap: 0; }
   .toc { display: none; }
 }
-@media (max-width: 900px) {
-  .feature-card { grid-template-columns: 1fr; }
-  .article-hero-grid { grid-template-columns: 1fr; gap: 32px; }
-  .article-cover { max-width: 560px; }
-}
 
 /* RESPONSIVE */
 @media (max-width: 720px) {
@@ -1012,9 +803,6 @@ html { scrollbar-color: var(--fg-soft) transparent; accent-color: var(--purple);
   .index-hero { padding: 56px 0 48px; }
   .article-hero { padding: 40px 0 36px; }
   .article { padding-bottom: var(--section-y-mobile); }
-  .feature-body { padding: 24px 20px; }
-  .post-item { grid-template-columns: 1fr; gap: 16px; }
-  .post-thumb { max-width: 320px; }
   .index-search { flex-basis: 100%; max-width: none; }
   .index-tools { margin-bottom: 32px; }
   .post-nav { grid-template-columns: 1fr; }

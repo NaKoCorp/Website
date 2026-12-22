@@ -314,13 +314,6 @@ export default function (eleventyConfig) {
     return this.env.renderString(`{% include "${rel}" %}`, this.ctx?.getAll?.() ?? this.ctx);
   });
 
-  // Cover illustration of an article: _includes/covers/<translationKey>.njk,
-  // else the generic cover. Used by the list and the article header.
-  eleventyConfig.addFilter("coverInclude", (key) =>
-    key && existsSync(join(input, "_includes", "covers", `${key}.njk`))
-      ? `covers/${key}.njk`
-      : "covers/default.njk",
-  );
   // Scenes, covers, pictograms and icons of the foundation (lib/design.js).
   // Every error names the page that asked. A page never shows the same live
   // scene twice in one language, hero or not (its ids would repeat): the
@@ -338,6 +331,10 @@ export default function (eleventyConfig) {
   eleventyConfig.on("eleventy.before", () => asked.clear());
   const pageKey = (page) => page.outputPath || page.url || page.inputPath;
   const once = (page, what, fragment) => {
+    // A page that writes nothing (a draft without BLOG_DRAFTS) shows no id
+    // and loads no stylesheet: it is not recorded. Its input path would be
+    // its key, the same in every build of one process.
+    if (page.outputPath === false) return fragment;
     const key = pageKey(page);
     const seen = asked.get(key) ?? asked.set(key, new Set()).get(key);
     if (seen.has(what)) throw new Error(`the ${what} is asked twice on one page`);
