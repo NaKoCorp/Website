@@ -343,6 +343,10 @@
    it; here it takes the column's width and sits on the dot grid, 12 pitches
    under what comes before it. */
 .sky-figure { margin-block: calc(12 * var(--pitch)) 0; }
+/* Under 18em sky.css hides the sky, its key and Pause: no margin for nothing. */
+@media (width < 18em) {
+  .sky-figure { margin-block: 0; }
+}
 
 /* The Pause control comes with sky.js, which adds it only with a script and
    without reduced motion: its band is reserved under the key in exactly those

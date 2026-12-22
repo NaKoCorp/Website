@@ -345,3 +345,14 @@ test("a screenshot carries its width and height", async () => {
   const f = await site();
   assert.match(f["en/docs/cli/sync"], /<img src="\/docs-assets\/0\.11\/screens\/x-light\.png" alt="[^"]*" width="60" height="130"/);
 });
+
+test("at large text the docs home takes one column, and its title breaks rather than scroll sideways", async () => {
+  const css = await readFile("src/assets/docs/docs.css", "utf8");
+  // In em, so that a larger default text size counts as a narrower window:
+  // the main column never shrinks beside the route figure's 26rem.
+  const query = /@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/.exec(css)?.[1] ?? "";
+  assert.match(query, /\.docs-home \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 48px; \}/);
+  assert.match(query, /\.docs-home-figure \{ position: static; max-width: 36rem; \}/);
+  assert.doesNotMatch(/@media \(max-width: 1100px\) \{[^@]*/.exec(css)?.[0] ?? "", /\.docs-home/);
+  assert.match(css, /\.docs-home \.docs-head h1 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: auto;/);
+});

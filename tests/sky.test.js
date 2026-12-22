@@ -129,3 +129,59 @@ test("the Pause control's place is reserved where it will come: a rule in chrome
   const outside = css.slice(0, at) + css.slice(end);
   assert.doesNotMatch(outside, /\.sky-figure[^{]*\{[^}]*padding-block-end:/);
 });
+
+// The band in chrome.css is the control's margin and height as sky.css sets
+// them. Returns what no longer matches, or [] when the band follows sky.css.
+function bandDrift(skyCss, chromeCss) {
+  const rule = /(?:^|\n)\.sky-pause \{([^}]*)\}/.exec(skyCss)?.[1] ?? "";
+  const coarse = /@media \(pointer: coarse\) \{\s*\.sky-pause \{([^}]*)\}/.exec(skyCss)?.[1] ?? "";
+  const prop = (block, name) => new RegExp(`(?:^|\\s)${name}: ([^;]+);`).exec(block)?.[1].trim();
+  const unwrap = (value) => value?.replace(/^calc\((.*)\)$/, "$1");
+  const padBlock = prop(rule, "padding")?.match(/^(var\([^)]*\)|calc\([^)]*\)\)?|\S+)/)?.[1];
+  const border = prop(rule, "border")?.match(/^(\d+)px\b/)?.[1];
+  const font = prop(rule, "font")?.match(/^\d+ (\S+) \/ ([\d.]+) /);
+  const parts = {
+    "margin-block-start": unwrap(prop(rule, "margin-block-start")),
+    "min-block-size": prop(rule, "min-block-size"),
+    "padding (block)": unwrap(padBlock),
+    "border width": border,
+    "font size and line-height": font && `${font[2]} * ${font[1]}`,
+    "min-block-size under a coarse pointer": prop(coarse, "min-block-size"),
+  };
+  const missing = Object.entries(parts).filter(([, value]) => !value).map(([name]) => name);
+  if (missing.length) return [`design/web/sky.css: .sky-pause has no readable ${missing.join(", ")}; update the band in chrome.css and this test`];
+  const height = (min) => `max(${min}, 2 * ${parts["padding (block)"]} + ${parts["font size and line-height"]} + ${2 * Number(border)}px)`;
+  const expected = [
+    `--sky-pause-size: ${height(parts["min-block-size"])};`,
+    `padding-block-end: calc(${parts["margin-block-start"]} + var(--sky-pause-size));`,
+    `--sky-pause-size: ${height(parts["min-block-size under a coarse pointer"])};`,
+  ];
+  return expected
+    .filter((line) => !chromeCss.includes(line))
+    .map((line) => `src/assets/blog/chrome.css: the Pause band no longer matches .sky-pause in design/web/sky.css; expected \`${line}\`: update the band to the control's margin and height`);
+}
+
+test("the Pause band follows the control's metrics in sky.css", async () => {
+  const sky = await readFile("design/web/sky.css", "utf8");
+  const chrome = await readFile("src/assets/blog/chrome.css", "utf8");
+  assert.deepEqual(bandDrift(sky, chrome), []);
+  // A foundation change to the control's padding, border, line-height or
+  // minimum is caught, and the message says what to update.
+  for (const [from, to] of [
+    ["padding: var(--pitch) calc(3 * var(--pitch));", "padding: calc(2 * var(--pitch)) calc(3 * var(--pitch));"],
+    ["border: 1px solid", "border: 2px solid"],
+    ["var(--size-body-sm) / 1.5 var(--font-mono)", "var(--size-body-sm) / 1.6 var(--font-mono)"],
+    ["min-block-size: 44px;", "min-block-size: 48px;"],
+    ["margin-block-start: calc(3 * var(--pitch));", "margin-block-start: calc(4 * var(--pitch));"],
+  ]) {
+    assert.ok(sky.includes(from), from);
+    const drift = bandDrift(sky.replace(from, to), chrome);
+    assert.ok(drift.length > 0, `not caught: ${to}`);
+    assert.match(drift[0], /chrome\.css.*update the band/);
+  }
+});
+
+test("where the sky gives way (under 18em), its figure leaves no margin", async () => {
+  const css = await readFile("src/assets/blog/chrome.css", "utf8");
+  assert.match(css, /@media \(width < 18em\) \{\s*\.sky-figure \{ margin-block: 0; \}/);
+});
