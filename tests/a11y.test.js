@@ -118,13 +118,18 @@ function animationEnd(value) {
   }));
 }
 
-test("the packet that travels in a diagram stops within five seconds, and waits until its figure is in view", async () => {
+test("the packet that travels in a diagram stops within five seconds, and waits until its path is in view", async () => {
   const css = await readFile("src/assets/blog/blog.css", "utf8");
   const motion = block(css, "@media (prefers-reduced-motion: no-preference) {");
   const packet = /animation:\s*([^;]+);/.exec(rulesFor(motion, ".diagram-packet"))?.[1];
   assert.ok(packet, "the packet's animation");
   assert.ok(animationEnd(packet) <= 5, `the packet moves for ${animationEnd(packet)} s; more than 5 s needs a way to pause it`);
-  assert.match(rulesFor(motion, ".prose figure.will-reveal:not(.in) .diagram-packet"), /animation-play-state:\s*paused/);
+  assert.match(rulesFor(motion, ".prose figure.will-reveal:not(.trip) .diagram-packet"), /animation-play-state:\s*paused/);
+  // blog.js adds .trip once half the figure shows: the path's lowest point
+  // is 41 to 46 % down the figure from 320 to 1280px.
+  const js = await readFile("src/assets/blog/blog.js", "utf8");
+  assert.match(js, /classList\.add\("trip"\)[\s\S]*?threshold: 0\.5 \}/);
+  assert.match(js, /if \(f\.querySelector\("\.diagram-packet"\)\) trip\.observe\(f\);/);
   // The measure reads what it should: three trips of 6 s were 18.8 s.
   assert.equal(animationEnd("travel 6s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 18s"), 18.8);
 });

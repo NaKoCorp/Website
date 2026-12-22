@@ -155,8 +155,20 @@
         if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       });
     }, { rootMargin: "0px 0px -10% 0px" });
+    // The packet's trip (message-path) waits for its path to be in view, not
+    // just the figure's top: the path ends 41 to 46 % down the figure, from
+    // 320 to 1280px, so half the figure in view holds all of it.
+    var trip = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("trip"); trip.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.5 });
     Array.prototype.forEach.call(figures, function (f) {
-      if (f.getBoundingClientRect().top > window.innerHeight) { f.classList.add("will-reveal"); io.observe(f); }
+      if (f.getBoundingClientRect().top > window.innerHeight) {
+        f.classList.add("will-reveal");
+        io.observe(f);
+        if (f.querySelector(".diagram-packet")) trip.observe(f);
+      }
     });
   }
 })();

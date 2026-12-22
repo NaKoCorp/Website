@@ -804,8 +804,8 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    prefers-reduced-motion: no-preference, and plays a few times at most, then
    rests on a frame that means something. */
 .diagram-packet { offset-rotate: 0deg; offset-distance: 50%; offset-path: path("M130 150C210 150 226 72 360 72C494 72 510 150 590 150"); }
-/* The packet's still frame is halfway, on a relay: after its last trip it
-   fades back in there. */
+/* The packet's still frame is halfway, on a relay: after its trip it fades
+   back in there. */
 @keyframes packet-rest { from { opacity: 0; } to { opacity: 1; } }
 @keyframes travel {
   0% { offset-distance: 0%; opacity: 0; }
@@ -835,15 +835,16 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   .prose figure.shot { float: none; width: auto; max-width: 280px; margin: 0; }
 }
 
-/* MOTION: opt-in. The packet makes three trips and rests on its relay; a
+/* MOTION: opt-in. The packet makes one trip and rests on its relay; a
    diagram told in steps plays them once as it scrolls into view (blog.js),
    and a figure below the fold settles in once. The covers are scenes: their
    motion is sky.css's. */
 @media (prefers-reduced-motion: no-preference) {
   /* One trip and its rest, 5 s in all: no longer, since nothing pauses it.
-     It waits for its figure to come into view (blog.js adds .in). */
+     It waits for its path to come into view (blog.js adds .trip once half
+     the figure shows, the path's lowest point in view at every width). */
   .diagram-packet { animation: travel 4.2s cubic-bezier(.45, 0, .25, 1) 1, packet-rest .8s ease-out 4.2s; }
-  .prose figure.will-reveal:not(.in) .diagram-packet { animation-play-state: paused; }
+  .prose figure.will-reveal:not(.trip) .diagram-packet { animation-play-state: paused; }
   .prose figure.will-reveal.in .diagram-steps .step { animation: step-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
   .prose figure.will-reveal.in .diagram-steps .grow { animation: step-grow .9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
   .prose figure.will-reveal .diagram-steps .step { opacity: 0; }
