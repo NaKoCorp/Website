@@ -6,9 +6,9 @@ Website of [NakoCorp](https://www.nakocorp.com): the home page of [Barking](http
 
 [Eleventy](https://www.11ty.dev/) 3 on Node 22 (see [.nvmrc](.nvmrc)), Nunjucks and Markdown templates, plain CSS and browser JavaScript, tests with `node --test`. The build outputs a static site to `_site/`.
 
-- Every page exists in English and in French: the home page at `/` and `/fr/`, everything else under `/en/` and `/fr/`, and each page links to its twin in the other language.
+- Every page exists in English and in French: the home page at `/` and `/fr/`, everything else under `/en/` and `/fr/`, and each of these pages links to its twin in the other language. Four pages speak both languages at one address instead: `/blog/` (it routes visitors to their language), `/card/` and `/node/` (the web side of the app's links) and `404.html`.
 - The blog lives under `/en/blog/` and `/fr/blog/`, with two feeds per language, Atom (`/en/feed.xml`, `/fr/feed.xml`) and RSS 2.0 (`/en/rss.xml`, `/fr/rss.xml`), a `/sitemap.xml`, and a `/blog/` page that routes visitors to their language.
-- Every page reads whole without JavaScript. The scripts only add to it: the Paper/Ink theme switch, the scenes' repeat and Pause button (`sky.js`), the blog list's search and topics, copy buttons and scroll reveals.
+- Every page reads whole without JavaScript. The scripts only add to it, for example the Paper/Ink theme switch, the scenes' repeat and Pause button (`sky.js`), the blog list's search and topics, copy buttons, the docs' version menu, the network map's census age and scroll reveals.
 - No third-party script, font or request. Fira Code is served from the site's own files.
 
 ## Structure
