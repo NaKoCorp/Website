@@ -197,6 +197,9 @@
     background: none;
   }
   .site-nav .nav-list a { display: inline; min-block-size: 0; padding: 0; font-size: 0.8125rem; }
+  /* The height and centring of a group's button, so that every word of the row
+     is on one line. */
+  .site-nav .nav-list > li > a { display: inline-flex; align-items: center; min-block-size: 24px; }
   .site-nav .nav-list a:hover { background: none; }
   .site-nav .nav-list a[aria-current] { font-weight: inherit; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .site-nav .nav-list-gh { display: none; }
@@ -245,7 +248,7 @@
   .site-nav .nav-group-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
     min-block-size: 24px;
     padding: 0;
     border: 0;
@@ -259,8 +262,11 @@
   .site-nav .nav-group-trigger:hover, .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger { color: var(--fg); }
   .site-nav .nav-group-trigger.is-current { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .site-nav .nav-group-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 2px; }
-  /* The `chevron` icon points down; it turns while its list is open. */
-  .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger .icon { rotate: 180deg; }
+  /* The `chevron` icon points down; it turns while its list is open. It is
+     drawn off the middle of its grid, and small letters sit under the middle
+     of their line: whole pixels bring one level with the other, either way up. */
+  .site-nav .nav-group-trigger .icon { translate: 0 2px; }
+  .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger .icon { rotate: 180deg; translate: 0 1px; }
   /* The open list, under its button. Browsers without anchor positioning
      keep it under the header, centred (the @supports rule below). */
   .site-nav .nav-sub {
