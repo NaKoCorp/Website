@@ -415,3 +415,18 @@
     .sky-figure[data-cycle]:not([data-cycle="0"]) { padding-block-end: 0; }
   }
 }
+
+/* DEVICE FRAME: the hairline frame around an app screenshot or a phone
+   mock-up of the site. A 1px border-strong outline with panel corners, at
+   most a phone's width; what it holds keeps its own proportions. No shadow,
+   no gloss, and the image itself is never edited. */
+.device-frame {
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: min(100%, 390px);
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.device-frame > img { display: block; max-inline-size: 100%; block-size: auto; }

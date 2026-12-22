@@ -5,6 +5,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 import home from "../src/_data/home.js";
+import { pictoSvg, sceneFragment } from "../lib/design.js";
+import { SERVED_ICONS } from "../eleventy.config.js";
 
 const SITE = "https://www.nakocorp.com";
 
@@ -94,74 +96,213 @@ test("both languages have the same strings, none empty, no em dash and no emoji"
     }
 });
 
-test("the homepage is readable without JS and its motion is opt-in and finite", async () => {
+test("motion is opt-in and finite: no infinite; animations only inside the no-preference query", async () => {
   const css = await readFile("src/assets/css/site.css", "utf8");
   const tpl = await readFile("src/_includes/home.njk", "utf8");
   // Reveals hide content only under html.js, inside the no-preference query.
   const motion = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}/.exec(css)[1];
   assert.match(motion, /\.js \.reveal \{[^}]*opacity: 0/);
-  assert.doesNotMatch(css.replace(motion, ""), /\.reveal[^{]*\{[^}]*opacity: 0/);
+  const outside = css.replace(motion, "");
+  assert.doesNotMatch(outside, /\.reveal[^{]*\{[^}]*opacity: 0/);
+  assert.doesNotMatch(outside, /\banimation(-name)?:/);
   assert.match(tpl, /<script>if \("IntersectionObserver" in window\) document\.documentElement\.classList\.add\("js"\);<\/script>/);
-  // Nothing loops forever; the mesh trip starts from site.js only.
+  // Nothing loops forever.
   assert.doesNotMatch(css + tpl, /infinite|repeatCount="indefinite"/);
-  assert.match(tpl, /<animateMotion [^>]*begin="indefinite" repeatCount="2" fill="freeze"/);
-  // The packet's resting frame is drawn without motion.
-  assert.match(tpl, /<use class="packet-rest" href="#packet"/);
 });
 
-test("the comparison is a table with a caption and scoped headers", async () => {
+// The <section> elements of a page's main: their class and id, in order.
+const sections = (html) => [...main(html).matchAll(/<section class="([^"]*)"(?: id="([^"]*)")?/g)].map((m) => ({ cls: m[1], id: m[2] ?? null }));
+// The live scenes of a page, as the fragment wrote them: data-sky, start, end.
+function figures(html) {
+  const found = [];
+  for (const m of html.matchAll(/<figure class="sky-figure" data-sky="([^"]+)"/g)) {
+    const end = html.indexOf("</figure>", m.index) + "</figure>".length;
+    found.push({ sky: m[1], start: m.index, end, html: html.slice(m.index, end) });
+  }
+  return found;
+}
+// The section with this id (or the hero), whole.
+function section(html, id) {
+  const m = main(html);
+  const at = id ? m.indexOf(`id="${id}"`) : m.indexOf('<section class="hero');
+  const from = m.lastIndexOf("<section", at);
+  return m.slice(from, m.indexOf("</section>", from) + "</section>".length);
+}
+
+test("the home page holds exactly three live scenes: the route hero, transports, sealed, each once", async () => {
   const { en, fr } = await pages();
   for (const [html, lang] of [[en, "en"], [fr, "fr"]]) {
-    const table = /<table>[\s\S]*?<\/table>/.exec(html)[0];
-    assert.ok(table.includes(`<caption class="visually-hidden">${home[lang].cmp_caption}</caption>`));
-    assert.equal((table.match(/<th scope="col"/g) || []).length, 2);
-    assert.equal((table.match(/<th scope="row"/g) || []).length, 6);
-    assert.doesNotMatch(html, /role="(table|row|cell|columnheader)"/);
+    assert.deepEqual(figures(html).map((f) => f.sky), [`route-hero-${lang}`, `transports-${lang}`, `sealed-${lang}`]);
+    assert.match(section(html, "how"), new RegExp(`data-sky="transports-${lang}"`));
+    assert.match(section(html, "security"), new RegExp(`data-sky="sealed-${lang}"`));
+    // The page that holds them loads the sky's stylesheet and module.
+    assert.match(head(html), /<link rel="stylesheet" href="\/assets\/design\/sky\.css">/);
+    assert.match(html, /<script type="module" src="\/assets\/design\/sky\.js"><\/script>/);
   }
 });
 
-test("headings never skip a level", async () => {
-  const { en } = await pages();
-  const levels = [...main(en).matchAll(/<h([1-6])/g)].map((m) => Number(m[1]));
-  assert.equal(levels[0], 1);
-  for (let i = 1; i < levels.length; i++)
-    assert.ok(levels[i] <= levels[i - 1] + 1, `h${levels[i - 1]} then h${levels[i]}`);
-});
-
-test("homepage colours come from the shared design system tokens", async () => {
-  const css = await readFile("src/assets/css/site.css", "utf8");
-  const tokensCss = await readFile("design/web/tokens.css", "utf8");
-  const defined = (src, t) => new RegExp(`--${t}:`).test(src);
-  // Semantic tokens: defined once, in tokens.css; site.css never copies them
-  // as hex (it may only re-point them at palette tokens for the Paper phone).
-  for (const t of ["surface", "surface-alt", "surface-card", "fg", "fg-muted", "fg-soft", "border",
-    "border-strong", "accent", "accent-hover", "field", "status-ok", "danger",
-    "warn-bg", "warn-border", "warn-fg", "ble", "wifi", "lora", "net"]) {
-    assert.ok(defined(tokensCss, t), `tokens.css defines --${t}`);
-    assert.doesNotMatch(css, new RegExp(`--${t}: #`), `site.css does not copy --${t} as hex`);
-  }
-  // Homepage-only aliases, for Paper and for Ink, chosen or from the system.
-  for (const t of ["wash", "ok-bg", "banner-bg", "banner-fg"]) {
-    for (const sel of [
-      /:root\[data-theme="light"\] \{/,
-      /@media not \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="dark"\]\) \{/,
-      /:root\[data-theme="dark"\] \{/,
-      /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{/,
-    ]) {
-      const at = css.search(sel);
-      assert.ok(at >= 0, `${sel}`);
-      assert.match(css.slice(at, css.indexOf("}", at)), new RegExp(`--${t}:`), `${sel} sets --${t}`);
+test("the hero fragment plays on load (data-autoplay) and is the first scene of the page; no text or control sits inside a .sky", async () => {
+  const { en, fr } = await pages();
+  for (const [html, lang] of [[en, "en"], [fr, "fr"]]) {
+    const [hero, ...rest] = figures(html);
+    assert.match(hero.html, /^<figure class="sky-figure" data-sky="route-hero-[a-z]+" data-autoplay(="")? /);
+    assert.ok(section(html, null).includes(hero.html), "the hero figure is in the hero section");
+    for (const f of rest) assert.doesNotMatch(f.html.slice(0, f.html.indexOf(">")), /data-autoplay/, f.sky);
+    // Each figure holds what the foundation wrote, as the build serialises
+    // it: the same elements and the same words. The page puts nothing inside
+    // a scene, and no scene sits inside a link.
+    const fragments = [sceneFragment("route", lang, { hero: true }), sceneFragment("transports", lang), sceneFragment("sealed", lang)];
+    const shape = (h) => ({
+      tags: (h.match(/<[a-z][\w-]*/g) || []).length,
+      text: h.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim(),
+    });
+    fragments.forEach((fragment, i) => assert.deepEqual(shape(figures(html)[i].html), shape(fragment), `scene ${i}`));
+    for (const f of figures(html)) assert.doesNotMatch(f.html, /<(a|button|input|select|textarea)\b/, f.sky);
+    for (const f of figures(html)) {
+      const before = html.slice(0, f.start);
+      assert.ok(before.lastIndexOf("<a ") <= before.lastIndexOf("</a>"), `${f.sky} sits inside a link`);
     }
   }
+});
 
-  // The markup carries no colour and no inline style: classes and tokens only.
+test("Blanche appears in one figure only, the hero (its three regions each draw her: count figures, not drawings)", async () => {
+  const { en, fr } = await pages();
+  for (const html of [en, fr]) {
+    const withHer = figures(html).filter((f) => f.html.includes('<g class="sky-mascot"'));
+    assert.deepEqual(withHer.map((f) => f.sky.replace(/-(en|fr)$/, "")), ["route-hero"]);
+    // No placed sprite anywhere else on the page.
+    let rest = main(html);
+    for (const f of figures(html)) rest = rest.replace(f.html, "");
+    assert.doesNotMatch(rest, /mascot/);
+  }
+});
+
+test("no radar, no #mesh, no animateMotion, no packet-rest; site.js starts no SMIL", async () => {
+  const { en, fr } = await pages();
   const tpl = await readFile("src/_includes/home.njk", "utf8");
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const js = await readFile("src/assets/js/site.js", "utf8");
+  for (const src of [en, fr, tpl, css])
+    assert.doesNotMatch(src, /class="radar"|\.radar\b|id="mesh"|#mesh|animateMotion|packet-rest|packet-move|hero-art|\bchip-[123]\b/);
+  assert.doesNotMatch(js, /beginElement|animateMotion|mesh/);
+  // Nor any string of the drawings that went.
+  for (const lang of ["en", "fr"])
+    for (const key of ["mesh_title", "scroll_hint", "m_fetch", "m_legend_store"]) assert.ok(!(key in home[lang]), `${lang}.${key}`);
+});
+
+test("the eleven sections keep their ids and order; both languages have the same strings", async () => {
+  const { en, fr } = await pages();
+  const ids = [null, "why", "how", "journey", "transparency", "post-quantum", "security", "identity", "node", "roadmap", "contribute"];
+  for (const html of [en, fr]) {
+    const found = sections(html);
+    assert.deepEqual(found.map((s) => s.id), ids);
+    assert.match(found[0].cls, /\bhero\b/);
+  }
+  assert.deepEqual(Object.keys(home.fr).sort(), Object.keys(home.en).sort());
+  // A section that holds a scene sits on the ground of the sky (surface),
+  // and no two neighbouring sections share a ground.
+  const grounds = sections(en).map((s) => s.cls.split(/\s+/).find((c) => ["ground", "alt", "tint"].includes(c)));
+  assert.deepEqual(grounds.filter((_, i) => [0, 2, 6].includes(i)), ["ground", "ground", "ground"]);
+  for (let i = 1; i < grounds.length; i++) assert.notEqual(grounds[i], grounds[i - 1], `sections ${i - 1} and ${i}`);
+});
+
+// A pictogram as the build writes it: an empty element with its end tag.
+const closed = (html) => html.replace(/<([a-z]+)([^<>]*?)\s*\/>/g, "<$1$2></$1>");
+const picto = (name) => closed(pictoSvg(name));
+
+test("the five pillars and the six journey steps each draw their pictogram beside their heading", async () => {
+  const pages_ = await pages();
+  const [en, fr] = [closed(pages_.en), closed(pages_.fr)];
+  const beside = (html, cls, names) => {
+    const cards = [...html.matchAll(new RegExp(`<div class="${cls}[ "][\\s\\S]*?<h3`, "g"))].map((m) => m[0]);
+    assert.equal(cards.length, names.length, cls);
+    names.forEach((name, i) => {
+      const card = cards[i];
+      assert.ok(card.includes(picto(name)), `${cls} ${i + 1} draws ${name}`);
+      // Nothing but the step number between the pictogram and the heading.
+      const after = card.slice(card.indexOf(picto(name)) + picto(name).length);
+      assert.doesNotMatch(after.replace(/<span class="step-num">\d+<\/span>/, ""), /<(?!\/?div|h3)[a-z]/, `${cls} ${i + 1}`);
+    });
+  };
+  for (const html of [en, fr]) {
+    beside(section(html, "why"), "pillar", ["padlock", "signal", "network", "eye", "check"]);
+    beside(section(html, "journey"), "step", ["padlock", "clock", "network", "mailbox", "device", "check"]);
+    // Post-quantum: two keys joined into a padlock; identity: a key; node: a machine.
+    const pq = section(html, "post-quantum");
+    const parts = [...pq.matchAll(/<div class="pq-part[^"]*">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    assert.deepEqual(parts.map((p) => ["key", "padlock"].find((n) => p.includes(picto(n)))), ["key", "key", "padlock"]);
+    assert.ok(section(html, "identity").includes(picto("key")));
+    assert.ok(section(html, "node").includes(picto("machine")));
+    // Every pictogram of the page is 48 px and hidden from assistive technology.
+    for (const [svg] of main(html).matchAll(/<svg class="picto"[^>]*>/g)) {
+      assert.match(svg, / width="48" height="48"/);
+      assert.match(svg, /aria-hidden="true"/);
+    }
+  }
+});
+
+test("the phone mock-up is in the journey section, inside .device-frame", async () => {
+  const { en, fr } = await pages();
+  for (const html of [en, fr]) {
+    assert.doesNotMatch(section(html, null), /phone-screen|class="phone/);
+    const journey = section(html, "journey");
+    const frame = journey.indexOf('class="device-frame');
+    assert.ok(frame > 0, "a device frame in the journey");
+    assert.ok(journey.indexOf('class="phone-screen', frame) > frame, "the phone screen inside it");
+    // Every phone mock-up of the page sits in a device frame, with no hardware drawn around it.
+    const screens = main(html).match(/class="phone-screen/g).length;
+    assert.equal(main(html).match(/class="device-frame/g).length, screens);
+    assert.doesNotMatch(main(html), /phone-notch|class="phone( |")/);
+  }
+  const chrome = await readFile("src/assets/blog/chrome.css", "utf8");
+  const rule = /\.device-frame \{([^}]*)\}/.exec(chrome)[1];
+  assert.match(rule, /border: 1px solid var\(--border-strong\)/);
+  assert.match(rule, /border-radius: var\(--radius-panel\)/);
+  assert.match(rule, /max-inline-size: min\(100%, 390px\)/);
+  assert.doesNotMatch(rule, /shadow/);
+});
+
+test("roadmap markers are dots beside words, lit for done and off for planned, and the state is also in the text; .checks and .threat-q draw check and cross by mask", async () => {
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const rule = (sel) => {
+    const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
+    assert.ok(m, sel);
+    return m[1];
+  };
+  // A dot of the grid: round, on the pitch, at the small size for off and the lit size for lit.
+  const marker = rule(".phase li::before");
+  assert.match(marker, /border-radius: 50%/);
+  assert.match(marker, /background: var\(--dot-off\)/);
+  assert.match(marker, /var\(--dot-size-small\) \* var\(--pitch\)/);
+  const lit = rule(".phase.done li::before");
+  assert.match(lit, /background: var\(--dot-route\)/);
+  assert.match(lit, /var\(--dot-size-lit\) \* var\(--pitch\)/);
+  assert.doesNotMatch(css, /content: "[○●✓✗]/);
+  // The state is a word: each phase's tag says it, with no glyph.
+  for (const lang of ["en", "fr"])
+    for (const key of ["ph1_tag", "ph2_tag", "ph3_tag", "ph4_tag", "cta_btn"]) {
+      assert.doesNotMatch(home[lang][key], /[○●✓✗↗→]/, `${lang}.${key}`);
+      assert.match(home[lang][key], /\p{L}/u, `${lang}.${key}`);
+    }
+  // The checks and the threats: pixel icons drawn by mask, in the colour of their words.
+  for (const [sel, icon] of [[".checks li::before", "check"], [".threat-q::before", "cross"], [".threat-a::before", "check"]]) {
+    const r = rule(sel);
+    assert.match(r, new RegExp(`mask: url\\("/assets/design/icons/${icon}-icon\\.svg"\\)`), sel);
+    assert.match(r, /background-color: currentColor/, sel);
+    assert.match(r, /(inline-size|width): (12|24)px/, sel);
+  }
+  for (const icon of ["check", "cross"]) assert.ok(SERVED_ICONS.includes(icon), icon);
+  assert.doesNotMatch(css, /data:image/);
+});
+
+test("home page colours come from tokens: no hex in home.njk or site.css", async () => {
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const tpl = await readFile("src/_includes/home.njk", "utf8");
+  assert.deepEqual(css.match(/#[0-9A-Fa-f]{3,8}\b/g) || [], []);
+  assert.deepEqual(tpl.match(/(?:fill|stroke|stop-color|color)[=:]\s*"?#[0-9A-Fa-f]{3,8}/g) || [], []);
+  // The markup carries no inline style: classes and tokens only.
   assert.doesNotMatch(tpl, /\sstyle="/);
-  const svgs = tpl.match(/<svg[\s\S]*?<\/svg>/g) || [];
-  assert.ok(svgs.length > 5);
-  for (const svg of svgs)
-    assert.deepEqual(svg.match(/(?:fill|stroke|stop-color)="#[0-9A-Fa-f]{3,8}"/g) || [], []);
-  // Borders over shadows: no drop shadow, no glow.
-  assert.doesNotMatch(css, /box-shadow:[^;]*\d+px \d+px [1-9]/);
-  assert.doesNotMatch(tpl, /radialGradient/);
+  // Borders over shadows: no drop shadow, no glow, no gradient.
+  assert.doesNotMatch(css, /box-shadow/);
+  assert.doesNotMatch(css + tpl, /radialGradient|radial-gradient|linear-gradient/);
 });

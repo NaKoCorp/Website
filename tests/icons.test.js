@@ -18,12 +18,11 @@ const KINDS = new Set([
   "map", // the network map
 ]);
 // Known exceptions, each deleted by the task that redraws it.
-// Task 4 redraws the home page: until then only its header and footer count.
-const HOME_UNTIL_TASK_4 = new Set(["index.html", join("fr", "index.html")]);
 // Task 5 replaces the drawn covers of the blog with scenes.
 const COVER_ART_UNTIL_TASK_5 = "cover-art";
-// The home page's stylesheet, redrawn with it in Task 4.
-const SITE_CSS_UNTIL_TASK_4 = join("css", "site.css");
+// For good: the phone mock-ups of the home page picture the app, whose own
+// glyphs (✓✓ delivered, ● verified, ✎ ≋ on the path) are content there.
+const PICTURES_THE_APP = "phone-screen";
 
 const GLYPHS = /[◐○●✗✓]/;
 // Arrows drawn as characters. In running prose an arrow is content ("Alice →
@@ -139,18 +138,14 @@ function site() {
   return built;
 }
 
-// Each page with its tree; the parts of it that count (the home page: its
-// header and footer only, until Task 4).
+// Each page with its tree; the parts of it that count (the whole page).
 let parsed;
 async function trees() {
   parsed ??= (async () => {
     const out = [];
     for (const [file, html] of await site()) {
       const root = parse(html);
-      const scopes = HOME_UNTIL_TASK_4.has(file)
-        ? [...walk(root)].filter((n) => (n.name === "header" && classes(n).includes("site-nav")) || (n.name === "footer" && classes(n).includes("site-footer")))
-        : [root];
-      out.push({ file, html, root, scopes });
+      out.push({ file, html, root, scopes: [root] });
     }
     return out;
   })();
@@ -220,6 +215,7 @@ test("no page uses ◐ ○ ● ✗ ✓, or an arrow character, as an icon", asyn
       for (const node of walk(scope)) {
         if (node.text === undefined) continue;
         if (ancestor(node, (p) => content.has(p.name))) continue;
+        if (ancestor(node, (p) => classes(p).includes(PICTURES_THE_APP))) continue;
         const text = node.text.trim();
         const arrowIcon =
           ARROWS.test(text) && (/^[→←↗\s]+$/.test(text) || (ARROW_EDGE.test(text) && ancestor(node, (p) => CONTROLS.has(p.name))));
@@ -231,7 +227,6 @@ test("no page uses ◐ ○ ● ✗ ✓, or an arrow character, as an icon", asyn
   // Nor does a stylesheet, as generated content.
   const dir = "src/assets";
   for (const file of (await readdir(dir, { recursive: true })).filter((f) => f.endsWith(".css"))) {
-    if (file === SITE_CSS_UNTIL_TASK_4) continue;
     const css = await readFile(join(dir, file), "utf8");
     for (const [decl] of css.matchAll(/content:[^;}]*/g)) if (GLYPHS.test(decl) || ARROWS.test(decl)) found.push(`${file}: ${decl}`);
   }

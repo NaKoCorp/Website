@@ -27,8 +27,10 @@ const DEFAULT_INPUT = "src";
 // Files of design/ a stylesheet points at (a mask, a background), served
 // under /assets/design/: the pixel icons by name, the mascot by pose (its
 // Paper and Ink files). Everything else of design/ is inlined by a shortcode.
-// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit).
-export const SERVED_ICONS = ["check", "clock", "warning"];
+// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit),
+// and of the home page (site.css): its checks, its threats and the join of
+// its post-quantum figure.
+export const SERVED_ICONS = ["arrow", "check", "clock", "cross", "warning"];
 export const SERVED_MASCOT = [];
 
 const STILL = /^[a-z0-9]+(-[a-z0-9]+)*\.still-(paper|ink)\.svg$/;
