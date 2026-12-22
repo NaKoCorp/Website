@@ -186,8 +186,12 @@ main { overflow-wrap: break-word; }
 .compare tbody th { color: var(--fg); }
 .compare .col-barking { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .compare thead .col-barking { background: color-mix(in srgb, var(--accent) 5%, var(--surface-alt)); }
-.yes, .compare .yes { color: var(--status-ok); font-weight: 600; }
-.no { color: var(--danger); }
+/* An answer is its word in a text colour after a 12px pixel icon whose form
+   says it: check for yes, cross for no, warning for partly or "it depends".
+   Red is kept for threats, so no answer is red, and none is green. */
+.compare .yes { color: var(--fg); font-weight: 600; }
+.compare :is(.no, .part) { color: var(--fg-muted); }
+.compare :is(.yes, .no, .part) > .icon { margin-inline-end: 8px; vertical-align: -1px; }
 /* A tag that holds a word too long for its cell breaks it anywhere. */
 .plan { overflow-wrap: anywhere; display: inline-block; margin-inline-start: 4px; color: var(--warn-fg); font-family: var(--mono); font-size: var(--size-caption); background: var(--warn-bg); padding: 2px 6px; border-radius: var(--radius-tag); }
 

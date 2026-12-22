@@ -282,30 +282,54 @@ test("an article describes itself as a BlogPosting and links its tags to the lis
   assert.match(en, /<a class="tag" href="\/en\/blog\/\?topic=[^"]+">#/);
 });
 
-test("cover and diagram motion is opt-in and never loops forever", async () => {
-  // The blog's diagrams (blog.css) and the covers' scenes (sky.css).
-  for (const file of ["src/assets/blog/blog.css", "design/web/sky.css"]) {
+// A stylesheet with its no-preference blocks taken out (comments first).
+function outsideNoPreference(css) {
+  let outside = css;
+  for (let at; (at = outside.indexOf("@media (prefers-reduced-motion: no-preference)")) >= 0; ) {
+    let depth = 0;
+    let end = at;
+    for (let i = outside.indexOf("{", at); i < outside.length; i++) {
+      if (outside[i] === "{") depth++;
+      else if (outside[i] === "}" && --depth === 0) {
+        end = i + 1;
+        break;
+      }
+    }
+    outside = outside.slice(0, at) + outside.slice(end);
+  }
+  return outside;
+}
+
+test("motion is opt-in and never loops forever, in every stylesheet of the blog, the docs, the chrome, the funding pages and the scenes", async () => {
+  // The blog's diagrams (blog.css), the covers' scenes (sky.css), the docs'
+  // figures (docs.css), the header and footer (chrome.css), the sponsor and
+  // transparency pages (funding.css) and the network map (network.css).
+  for (const file of [
+    "src/assets/blog/blog.css",
+    "design/web/sky.css",
+    "src/assets/docs/docs.css",
+    "src/assets/blog/chrome.css",
+    "src/assets/blog/funding.css",
+    "src/assets/blog/network.css",
+  ]) {
     const css = (await readFile(file, "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(css, /\binfinite\b/, file);
     // Every animation sits in a no-preference block; outside them, only the
     // rules that switch it off (print).
-    let outside = css;
-    for (let at; (at = outside.indexOf("@media (prefers-reduced-motion: no-preference)")) >= 0; ) {
-      let depth = 0;
-      let end = at;
-      for (let i = outside.indexOf("{", at); i < outside.length; i++) {
-        if (outside[i] === "{") depth++;
-        else if (outside[i] === "}" && --depth === 0) {
-          end = i + 1;
-          break;
-        }
-      }
-      outside = outside.slice(0, at) + outside.slice(end);
-    }
+    let outside = outsideNoPreference(css);
     assert.ok(outside.length < css.length, `${file}: no no-preference block`);
     outside = outside.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, "");
     for (const [decl] of outside.matchAll(/animation(-name)?:[^;}]*/g))
       assert.match(decl, /^animation(-name)?:\s*none\b/, `${file}: ${decl}`);
+  }
+});
+
+test("the header's transitions run only where motion is welcome: each one outside the no-preference query is undone under reduce", async () => {
+  const css = (await readFile("src/assets/blog/chrome.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const reduce = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
+  for (const [, selector] of outsideNoPreference(css).matchAll(/([^{};]+)\{[^{}]*\btransition:\s*(?!none)[^;}]+/g)) {
+    const sel = selector.trim();
+    assert.ok(reduce.includes(`${sel} { transition: none; }`), `${sel}: a transition with no counterpart under reduced motion`);
   }
 });
 
@@ -420,4 +444,14 @@ test("a figure's frame is the hairline and its caption the meta role", async () 
       assert.doesNotMatch(r.body, /(^|;)\s*border\s*:/, `${file}: "${r.selector}"`);
     }
   }
+});
+
+// The tests build from temporary copies of src/ at the repository root
+// (helpers/site.js); a crashed run leaves them where `git add -A` would see
+// them, so each copy ignores itself. The repository's .gitignore cannot list
+// them: Eleventy reads it too, and would ignore the whole input.
+test("the temporary copies of src/ the tests make are ignored by git", async () => {
+  const helper = await readFile("tests/helpers/site.js", "utf8");
+  assert.match(helper, /const input = await mkdtemp\(join\(process\.cwd\(\), "\.tmp-src-"\)\);\s*let out;\s*try \{\s*await writeFile\(join\(input, "\.gitignore"\), "\*\\n"\);/);
+  assert.doesNotMatch(await readFile(".gitignore", "utf8"), /tmp-src/, "Eleventy would ignore the tests' input");
 });

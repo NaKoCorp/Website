@@ -118,7 +118,7 @@ for (const name of STILL) {
   });
 }
 
-test("the figure animations play under .is-revealed and stop under reduced motion", () => {
+test("the figure animations play under .is-revealed, only where motion is welcome", () => {
   for (const part of ["a-in", "a-tok"]) {
     const rule = new RegExp(`\\.is-revealed \\.docs-anim[^{]*\\.${part}[^{]*\\{[^}]*animation:`);
     assert.match(css, rule, `${part} is not keyed off .is-revealed`);
@@ -135,8 +135,10 @@ test("the figure animations play under .is-revealed and stop under reduced motio
     assert.match(rule, /\.is-revealed/, rule);
     assert.doesNotMatch(rule, /infinite/, rule);
   }
-  const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
-  assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
+  // The animations are declared inside the no-preference query, so under
+  // reduced motion there is nothing to undo: the figure is drawn as it ends.
+  const welcome = [...css.matchAll(/@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
+  for (const part of ["a-in", "a-tok"]) assert.match(welcome, new RegExp(`\\.is-revealed \\.docs-anim \\.${part} \\{\\s*animation:`), part);
   // Steps held for the reveal (with scripts) only outside reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.docs-wait \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
 });
@@ -209,6 +211,7 @@ test("a neutral box beside a relay or a message is outlined in a hairline, not t
     "src/_includes/docs/figures/deploy-topologies.njk",
     "src/_includes/docs/figures/trust-boundaries.njk",
     "src/_includes/docs/figures/concepts-map.njk",
+    "src/_includes/diagrams/funding/checks.njk",
   ]) {
     const src = readFileSync(file, "utf8");
     for (const [rect] of src.matchAll(/<rect\b[^>]*>/g)) {
@@ -217,4 +220,33 @@ test("a neutral box beside a relay or a message is outlined in a hairline, not t
   }
   // The relay that is down is not faded on top of its dim colour.
   assert.doesNotMatch(readFileSync("src/_includes/diagrams/funding/zones.njk", "utf8"), /opacity="\.\d+"/);
+});
+
+// The transparency page's drawing, from an invoice to the page: its steps
+// carry the set's pixel icons where one names the thing (the invoice, the
+// ledger as a log of lines, the build's check) and are plain labelled boxes
+// where none does; its boxes are outlined in the control hairline; a build
+// that fails is an error, said in the text colour with the set's cross, never
+// in the threat red, and the build that passes is no green box.
+test("the transparency drawing: the set's pixel icons, hairline boxes, no red and no green", () => {
+  const src = readFileSync("src/_includes/diagrams/funding/checks.njk", "utf8");
+  const drawing = src.replace(/\{#[\s\S]*?#\}/g, "");
+  assert.doesNotMatch(drawing, /var\(--(danger|status-ok|yes|ok)\)/, "a status colour in the drawing");
+  for (const [name, size] of [["invoice", 24], ["log", 24], ["check", 24], ["cross", 12]]) {
+    assert.match(drawing, new RegExp(`\\{%-? icon "${name}", ${size} -?%\\}`), `the set's ${name} icon at ${size} px`);
+  }
+  // No line icon left: every path outside the arrow head is an arrow.
+  const paths = [...drawing.replace(/<defs>[\s\S]*?<\/defs>/, "").matchAll(/<path\b[^>]*>/g)].map((m) => m[0]);
+  assert.ok(paths.length > 0);
+  for (const path of paths) assert.match(path, /marker-end="url\(#checks-head\)"/, `a drawn line that is not an arrow: ${path}`);
+  // Each step's box: the control hairline, or the accent for this page itself.
+  const box = /<rect\b[^>]*>/.exec(drawing)[0];
+  assert.match(box, /stroke="\{\{ 'var\(--accent\)' if k == 4 else 'var\(--border-control\)' \}\}"/, box);
+  assert.match(box, /fill="\{\{ [^}]*'var\(--surface-card\)' \}\}"/, box);
+  // The words and the cross of the failing build share the text colour.
+  assert.match(drawing, /<g class="step" style="--i:5" color="currentColor"|<g class="step" style="--i:5" fill="currentColor"/);
+  // Its words, order and text alternative stay, in both languages.
+  for (const words of ['["invoice", "redacted", "ledger.csv", "build", "this page"]', '["facture", "caviardée", "ledger.csv", "build", "cette page"]', 'fail: "else the build fails"', 'fail: "sinon le build échoue"']) {
+    assert.ok(src.includes(words), words);
+  }
 });

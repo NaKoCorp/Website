@@ -98,6 +98,35 @@ test("a French page declares its language and its English twin", async () => {
   assert.match(html, /Synchronisation/);
 });
 
+// On a phone, in French or at large text, the path is wider than the room
+// beside the version switch: it wraps rather than run into itself or under
+// the switch, the current page's name whole or on several lines, never cut;
+// when even the shortest path cannot sit beside the switch, the switch goes
+// to a line of its own, on the right. The bar is then taller than one line,
+// so the docs bar says its height to the offsets under it.
+test("the docs path wraps, never cut or under the version switch, and the bar says its height", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (sel) => {
+    const m = new RegExp(`(?:^|\\n)${sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{([^}]*)\\}`).exec(css);
+    assert.ok(m, sel);
+    return m[1];
+  };
+  const crumbs = css.match(/[^{}]*\.docs-crumbs[^{}]*\{[^}]*\}/g).join("\n");
+  assert.doesNotMatch(crumbs, /text-overflow|overflow: hidden/, "the path is never cut");
+  assert.match(rule(".docs-crumbs ol"), /flex-wrap: wrap;/);
+  assert.doesNotMatch(rule(".docs-crumbs ol"), /white-space: nowrap/);
+  // A step of the path never shrinks under its word; the current page wraps.
+  assert.match(rule(".docs-crumbs a"), /white-space: nowrap;/);
+  assert.match(rule(".docs-crumbs [aria-current]"), /overflow-wrap: anywhere;/);
+  assert.match(rule(".docs-bar-inner"), /flex-wrap: wrap;/);
+  assert.match(rule(".docs-crumbs"), /flex: 1 1 \d+em;/);
+  assert.match(rule(".docs-bar-right"), /margin-inline-start: auto;/);
+  // The bar's height, measured, for the sticky offsets and the scroll padding.
+  const bar = await readFile("src/_includes/partials/docs-bar.njk", "utf8");
+  assert.match(bar, /new ResizeObserver\(function \(\) \{ document\.documentElement\.style\.setProperty\("--docs-bar-h", b\.offsetHeight \+ "px"\); \}\)\.observe\(b\);/);
+  assert.match(css, /--docs-bar-h: 49px;/, "without a script, one line");
+});
+
 test("a page has its sidebar, body, on-this-page list, meta line and prev link", async () => {
   const f = await site();
   const html = f["en/docs/cli/sync"];
@@ -348,6 +377,27 @@ test("the folded section tree is a nav landmark before the article; a section's 
 test("a screenshot carries its width and height", async () => {
   const f = await site();
   assert.match(f["en/docs/cli/sync"], /<img src="\/docs-assets\/0\.11\/screens\/x-light\.png" alt="[^"]*" width="60" height="130"/);
+});
+
+test("a screenshot in the docs keeps the prose rhythm above it, at every width", async () => {
+  const docs = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const blog = await readFile("src/assets/blog/blog.css", "utf8");
+  // The prose rhythm: the space between two blocks (after a callout, a
+  // paragraph, a list or a code block), and the shorter one after a heading.
+  const between = /\.prose > \* \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  const afterHeading = /\.prose h2 \+ \*, \.prose h3 \+ \* \{ margin-top: ([^;]+); \}/.exec(blog)?.[1];
+  assert.ok(between && afterHeading, "blog.css keeps its prose rhythm");
+  // The articles' own screenshot rule zeroes the figure's margins on a
+  // narrow screen and outranks the rhythm, so the docs' rule states the top
+  // margin itself, at every width, rather than inherit a zero.
+  const own = /^\.docs-main \.prose figure\.shot \{([^}]*)\}/m.exec(docs)?.[1] ?? "";
+  assert.match(own, new RegExp(`margin: ${between.replace(".", "\\.")} 0 0;`), `the screenshot's rule: ${own.trim()}`);
+  assert.match(docs, new RegExp(`^\\.docs-main \\.prose :is\\(h2, h3\\) \\+ figure\\.shot \\{ margin-top: ${afterHeading.replace(".", "\\.")}; \\}`, "m"));
+  // No query of the docs takes that top margin away again.
+  for (const [, selector, body] of docs.matchAll(/([^{}]*figure\.shot[^{}]*)\{([^}]*)\}/g)) {
+    if (/>\s*picture/.test(selector) || body === own) continue;
+    assert.doesNotMatch(body, /(^|;)\s*margin(-top|-block-start|-block)?\s*:\s*0(;|\s*$)/, selector.trim());
+  }
 });
 
 test("at large text the docs home takes one column, and its title breaks rather than scroll sideways", async () => {

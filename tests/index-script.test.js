@@ -37,7 +37,7 @@ function el(attrs = {}, extra = {}) {
 let doc;
 let win;
 
-function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
+function page({ topicButtons = ["protocol"], tag: tagName = "protocol", filterLine = true } = {}) {
   const body = el();
   doc = { activeElement: body, body, listeners: {}, documentElement: { dataset: {} } };
   doc.addEventListener = (type, fn) => (doc.listeners[type] ??= []).push(fn);
@@ -64,12 +64,14 @@ function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
   const topics = [el({ "data-topic": "" }), ...topicButtons.map((t) => el({ "data-topic": t }))];
   const orders = [el({ "data-order": "newest" }), el({ "data-order": "oldest" })];
   const tools = el({ "data-result-one": "1 article", "data-result-many": "{n} articles" });
+  tools.hidden = true; // hidden in the markup until the script shows it
   const filterText = el();
   const filterClear = el({}, { tagName: "BUTTON" });
   const filterNote = el({ "data-label": "Filtered by the topic {tag}" });
   filterNote.hidden = true;
   filterNote.querySelector = (sel) => (sel === "[data-index-filter-text]" ? filterText : sel === "[data-index-filter-clear]" ? filterClear : null);
-  const parts_ = { "[data-index-search]": input, "[data-index-filter]": filterNote };
+  // A page built before the sentence that names the tag has no filter line.
+  const parts_ = { "[data-index-search]": input, ...(filterLine ? { "[data-index-filter]": filterNote } : {}) };
   tools.querySelector = (sel) => parts_[sel] ?? null;
   tools.querySelectorAll = (sel) => (sel === "[data-topic]" ? topics : sel === "[data-order]" ? orders : []);
   const resultsTitle = el();
@@ -87,6 +89,8 @@ function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
     "[data-index-clear]": el(),
   };
   const root = el();
+  root.classes = [];
+  root.classList = { toggle(c, on) { root.classes.push(`${c}:${on}`); }, add(c) { root.classes.push(c); }, remove() {} };
   root.querySelector = (sel) => parts[sel] ?? null;
   doc.querySelector = (sel) => (sel === "[data-index]" ? root : null);
 
@@ -108,7 +112,7 @@ function page({ topicButtons = ["protocol"], tag: tagName = "protocol" } = {}) {
   };
   sandbox.window = sandbox;
   win = sandbox;
-  return { sandbox, rows, list, topics, input, resultsTitle, body, filterNote, filterText, filterClear, count, tools };
+  return { sandbox, root, rows, list, topics, input, resultsTitle, body, filterNote, filterText, filterClear, count, tools };
 }
 
 async function run(options) {
@@ -151,6 +155,18 @@ test("a tag with no topic button of its own is said in sight, and the focus goes
   assert.equal(p.topics[0].getAttribute("aria-pressed"), "true");
   assert.equal(doc.activeElement, p.topics[0]);
   assert.ok(p.rows.every((li) => !li.hidden));
+});
+
+// A visitor who holds the blog index of an earlier release in cache gets the
+// new script: the page lacks the line that names the filtering tag. The
+// script stops before it changes anything, so the page stays the plain list.
+test("on a page without the filter line, the script stops before it changes anything: the plain list stays", async () => {
+  const p = await run({ filterLine: false });
+  assert.equal(p.tools.hidden, true, "the tools stay hidden");
+  assert.deepEqual(p.root.classes, [], "no class is set on the list");
+  assert.ok(p.rows.every((li) => !li.hidden), "every article stays in the list");
+  assert.equal(p.list.listeners.click, undefined, "no tag is wired to filter in place");
+  assert.equal(p.input.listeners.input, undefined, "the search is not wired");
 });
 
 test("a tag with a topic button is said in sight too, the focus on its pressed topic", async () => {

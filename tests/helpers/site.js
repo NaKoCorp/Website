@@ -12,10 +12,14 @@ const PASSTHROUGH = new Set(["index.html", "assets", "CNAME", ".well-known"]);
 // The input lives at the repo root, next to src/, so the `../lib/*` imports of
 // copied data files resolve. It is passed relative: Eleventy ignores directory
 // data under an absolute input. (A crashed run can leave .tmp-src-* behind.)
+// Such a copy ignores itself: its own .gitignore keeps it out of `git add -A`.
+// The repository's .gitignore cannot say it, as Eleventy reads that file too
+// and would then ignore the whole input.
 export async function withSite(files, fn, { drafts = false } = {}) {
   const input = await mkdtemp(join(process.cwd(), ".tmp-src-"));
   let out;
   try {
+    await writeFile(join(input, ".gitignore"), "*\n");
     await cp("src", input, {
       recursive: true,
       filter: (source) => !PASSTHROUGH.has(relative("src", source)),

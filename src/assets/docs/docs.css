@@ -56,19 +56,24 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   line-height: normal;
 }
 /* 8px above and below the tallest control (the 32px version summary), so
-   nothing sits on the bar's border; one line, so the bar stays 48px + 1px
-   border (--docs-bar-h). */
-.docs-bar-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
-.docs-crumbs { min-width: 0; }
-.docs-crumbs ol { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
-.docs-crumbs li { display: flex; align-items: center; gap: 8px; min-width: 0; }
+   nothing sits on the bar's border: 48px + 1px border (--docs-bar-h) on one
+   line. Where the path is wider than the room beside the version switch (a
+   phone, French, large text) it wraps, and the bar grows: the partial
+   measures it into --docs-bar-h. The path keeps at least 10em beside the
+   switch; with less, the switch takes a line of its own, on the right. */
+.docs-bar-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 48px; padding-top: 8px; padding-bottom: 8px; }
+.docs-crumbs { flex: 1 1 10em; min-width: 0; }
+/* The path wraps between its steps, never inside an ancestor's word; the
+   current page's name, last, wraps inside itself if it must. Nothing is
+   cut and nothing runs into its separator. */
+.docs-crumbs ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; padding: 0; list-style: none; }
+.docs-crumbs li { display: flex; align-items: baseline; gap: 8px; }
+.docs-crumbs li:last-child { min-width: 0; }
 .docs-crumbs li + li::before { content: "/"; color: var(--fg-soft); }
-.docs-crumbs li:last-child { overflow: hidden; }
-.docs-crumbs li:last-child > * { overflow: hidden; text-overflow: ellipsis; }
-.docs-crumbs a { color: var(--fg-muted); transition: color .15s ease; }
+.docs-crumbs a { color: var(--fg-muted); white-space: nowrap; transition: color .15s ease; }
 .docs-crumbs a:hover { color: var(--fg); }
-.docs-crumbs [aria-current] { color: var(--fg); }
-.docs-bar-right { display: flex; align-items: center; gap: 16px; flex: none; }
+.docs-crumbs [aria-current] { color: var(--fg); min-width: 0; overflow-wrap: anywhere; }
+.docs-bar-right { display: flex; align-items: center; gap: 16px; flex: none; margin-inline-start: auto; }
 
 /* Version menu: a <details> whose list opens as a popover under its summary. */
 .docs-version { position: relative; }
@@ -354,8 +359,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 /* App screenshots: a picture in figure.shot (lib/docs-render.js), whose dark
    source follows the site theme, in the device frame (chrome.css). In the
    docs it stands in the column at a small phone's width, never floats beside
-   a step. */
-.docs-main .prose figure.shot { float: none; inline-size: auto; max-inline-size: 240px; margin: 0; }
+   a step. It keeps the prose rhythm above it (blog.css), stated here
+   because the articles' own screenshot rule zeroes it on a narrow screen;
+   after a heading, the heading's shorter gap. */
+.docs-main .prose figure.shot { float: none; inline-size: auto; max-inline-size: 240px; margin: 1.1em 0 0; }
+.docs-main .prose :is(h2, h3) + figure.shot { margin-top: 0.6em; }
 
 /* CODE BLOCKS: a "// shell" head with the copy button, terminal colours in
    both themes. The pre scrolls sideways inside the block. */
@@ -503,14 +511,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
    - .a-tok: a packet or file that travels from (--x, --y) to where it is
      drawn, through (--mx, --my) when set, in --t; it exists only while it
      moves (opacity="0" in the SVG).
-   Only transform and opacity move. */
-.docs-figure.is-revealed .docs-anim .a-in {
-  animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+   Only transform and opacity move, and only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-figure.is-revealed .docs-anim .a-in {
+    animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok {
+    animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 }
-.docs-figure.is-revealed .docs-anim .a-tok {
-  animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
-}
-.docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 @keyframes docs-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
@@ -622,8 +632,6 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 @media (prefers-reduced-motion: reduce) {
   :is(.docs-bar, .docs-sidebar, .docs-main, .docs-onpage, .docs-home) :is(*, *::before, *::after) { transition: none !important; }
   .docs-figure.is-pending:not(.is-revealed) { opacity: 1; transform: none; }
-  /* The figure as drawn: every step in place, no token. */
-  .docs-anim :is(.a-in, .a-tok) { animation: none !important; }
 }
 
 /* PRINT: every figure whole, as drawn, and not cut at the column edge. */
