@@ -1,26 +1,29 @@
 # NakoCorp Website
 
-Website of [NakoCorp](https://www.nakocorp.com): the landing page for [Barking](https://github.com/nakocorp/barking), the open-source, end-to-end encrypted messenger, and its bilingual (EN/FR) blog. Hosted on GitHub Pages.
+Website of [NakoCorp](https://www.nakocorp.com): the home page of [Barking](https://github.com/nakocorp/barking), the open-source, end-to-end encrypted messenger, its bilingual (EN/FR) blog, its documentation, its network map and its sponsor and transparency pages. Hosted on GitHub Pages.
 
 ## Stack
 
-[Eleventy](https://www.11ty.dev/) 3 on Node 22 (see [.nvmrc](.nvmrc)). The build outputs a static site to `_site/`.
+[Eleventy](https://www.11ty.dev/) 3 on Node 22 (see [.nvmrc](.nvmrc)), Nunjucks and Markdown templates, plain CSS and browser JavaScript, tests with `node --test`. The build outputs a static site to `_site/`.
 
-- The homepage ([src/index.html](src/index.html)) is still plain HTML/CSS/JS, copied as-is, with a bilingual EN/FR switcher: English lives in the HTML, French strings are in [src/assets/js/site.js](src/assets/js/site.js). The browser language picks the default, and the choice is persisted in `localStorage`. Illustrations and diagrams are inline SVG and HTML/CSS mockups.
+- Every page exists in English and in French: the home page at `/` and `/fr/`, everything else under `/en/` and `/fr/`, and each page links to its twin in the other language.
 - The blog lives under `/en/blog/` and `/fr/blog/`, with two feeds per language, Atom (`/en/feed.xml`, `/fr/feed.xml`) and RSS 2.0 (`/en/rss.xml`, `/fr/rss.xml`), a `/sitemap.xml`, and a `/blog/` page that routes visitors to their language.
-- The blog has no third-party scripts. Its only JavaScript is the Paper/Ink theme script and the `/blog/` router.
+- Every page reads whole without JavaScript. The scripts only add to it: the Paper/Ink theme switch, the scenes' repeat and Pause button (`sky.js`), the blog list's search and topics, copy buttons and scroll reveals.
+- No third-party script, font or request. Fira Code is served from the site's own files.
 
 ## Structure
 
 ```
-src/index.html         the homepage
-src/assets/            CSS, JS, logo, blog assets (fonts, OG images), copied as-is
-src/en/blog/           English articles
-src/fr/blog/           French articles
+src/home.njk           the home page, once per language (markup in src/_includes/home.njk, strings in src/_data/home.js)
+src/en/, src/fr/       pages and articles per language (blog/, sponsor, transparency, network, legal pages)
+src/docs/              the documentation pages, built from the cached Barking docs (see Documentation)
+src/assets/            CSS, JS, logo, blog assets (Open Graph images), copied as-is
 src/_includes/         layouts, partials, article diagrams (diagrams/<translationKey>/<name>.njk)
 src/_data/             site data
 src/CNAME              custom domain (www.nakocorp.com), copied to _site/
-lib/                   pure logic (blog data, i18n, translations)
+design/                the design foundation's copy (see Design); never edited by hand
+covers/                one cover description per article; covers/dist/ holds what is drawn from them
+lib/                   pure logic (blog data, design files, i18n, docs, network, finances)
 tests/                 node:test suites, with helpers in tests/helpers/
 scripts/og-image.html  Open Graph image generator (command in its header comment)
 eleventy.config.js     Eleventy configuration
@@ -34,6 +37,8 @@ The site's identity, "Dot sky", comes from the NakoCorp design foundation, kept 
 - `covers/`: one description per article, `covers/<translationKey>.json`, and `default.json` for an article without one; `covers/dist/` holds what `node design/scripts/covers.mjs <site clone>` draws from them, with a manifest.
 
 `tests/design.test.js` checks every file of both folders against its manifest, and that the covers were drawn with the copy present; its message names the command that repairs a file. The build serves only what a page loads, under `/assets/design/` and `/assets/covers/`; templates inline the rest with the `sky`, `cover`, `icon` and `picto` shortcodes ([lib/design.js](lib/design.js)).
+
+[PRODUCT.md](PRODUCT.md) says how the site uses the identity: which pages carry a sky, where Blanche the samoyed appears, and the weight a page may have.
 
 The art (everything under `design/art/`) and the covers (everything under `covers/`) are © NaKoCorp under AGPL-3.0-only: see [design/ART-LICENSE.md](design/ART-LICENSE.md) and [covers/dist/ART-LICENSE.md](covers/dist/ART-LICENSE.md). The token and sky files are code, under the site's licence.
 
@@ -77,6 +82,7 @@ tags: [barking]
 barking: true
 draft: false
 cta: Try the prototype and tell us what breaks.   # optional, a line above the common call to action
+cover: default             # optional: the default cover, until the article has one of its own (see Covers)
 ---
 ```
 
@@ -94,8 +100,23 @@ cta: Try the prototype and tell us what breaks.   # optional, a line above the c
 
 - SVG ids in a diagram (markers, gradients, `aria-labelledby` targets) are fixed strings, and the build fails on a duplicate id. Use at most one diagram with ids per page, or prefix each diagram's ids with its name.
 - `h2` and `h3` get an id from their text at build time, so `#section-name` links to a section.
+- A published article needs a cover: its own, or `cover: default` in its front matter (see Covers). The tests name an article that has neither.
 - Open Graph images are generated with [scripts/og-image.html](scripts/og-image.html), see its header comment for the command.
 - The style guides ([EN](src/en/blog/style-guide.md), [FR](src/fr/blog/guide-de-style.md)) cover the voice and format.
+
+## Covers
+
+Each article has a cover: a sky scene that states the article's one idea, shared by its two languages. It plays under the article's title, with its key and a Pause button, and shows as a still image wherever the article is listed. The rules of a cover (what it may show, how it ends, when Blanche may appear) are in [design/DESIGN.md](design/DESIGN.md), under "Scenes" and "Covers".
+
+A cover is a description, `covers/<translationKey>.json`, and what the foundation's cover tool draws from it into `covers/dist/`: the live fragment in each language and the Paper and Ink stills. The tool lives in NakoCorp's Barking-Cloud repository. To write an article with its cover:
+
+1. Write the article in both languages, with the same `translationKey`.
+2. Read "Scenes" and "Covers" in [design/DESIGN.md](design/DESIGN.md), then write `covers/<translationKey>.json` in your clone of this repository.
+3. From a Barking-Cloud checkout on `main`, draw it: `node design/scripts/covers.mjs <path to this clone>`. The tool refuses a description that breaks a rule and says why; fix it and draw again.
+4. Check it by eye: `npm run serve`, then open the article and the blog list in both themes, on a phone-sized window (320 px) and a desktop one (1280 px), and once more with reduced motion turned on, where the cover shows its last picture.
+5. Open one pull request with the article, its description and the redrawn `covers/dist/`.
+
+Without access to Barking-Cloud you can still publish an article: put `cover: default` in the front matter of both languages and add no description. The article takes the default cover, a quiet sky, until a maintainer draws one for it. `npm test` fails when a description in `covers/` has not been drawn, or was drawn with another copy of `design/`, and its message names the command that repairs it.
 
 ## Deployment
 
