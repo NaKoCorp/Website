@@ -448,6 +448,10 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   font-size: clamp(var(--size-heading-mobile), 1rem + 2vw, var(--size-heading-section));
   line-height: 1.15;
   text-wrap: balance;
+  /* A flex item aligned to the start takes its widest word as its least
+     width, which overflow-wrap does not lower: held to its column, the
+     heading splits a word only when the word alone is wider than it. */
+  max-inline-size: 100%;
 }
 .feature-desc { max-inline-size: 60ch; margin: 0; color: var(--fg-muted); font-size: var(--size-lead); line-height: 1.55; }
 .feature-body .article-meta { margin: 0; }

@@ -312,6 +312,16 @@ function rulesOf(css) {
   return found;
 }
 
+test("the index's lead heading is held to its column, so a long word breaks instead of widening the page", async () => {
+  // .feature-body is a column flex container aligned to the start: without
+  // a cap its heading is as wide as its widest word, whatever overflow-wrap says.
+  const rules = rulesOf(await readFile("src/assets/blog/blog.css", "utf8"));
+  const body = rules.find((r) => r.selector === ".feature-body" && r.within.length === 0)?.body ?? "";
+  assert.match(body, /display:\s*flex/, "the card's text column is no longer a flex container: check this test still means something");
+  const heading = rules.filter((r) => r.selector === ".feature-body h2" && r.within.length === 0).map((r) => r.body).join(";");
+  assert.match(heading, /max-inline-size:\s*100%/, ".feature-body h2 is not held to its column");
+});
+
 test("a heading's word is hyphenated only on a screen under 18em, in every stylesheet of the site and the blog", async () => {
   for (const file of ["src/assets/css/site.css", "src/assets/blog/blog.css"]) {
     const rules = rulesOf(await readFile(file, "utf8"));

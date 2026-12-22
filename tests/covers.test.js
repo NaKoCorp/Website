@@ -223,6 +223,43 @@ test("a draft and an article marked cover: default show the default cover", asyn
   assert.equal(coverKeyOf("no-description-yet", undefined), "default");
 });
 
+// Every article of src/, each with its file and its front matter.
+async function sources() {
+  const found = [];
+  for (const lang of ["en", "fr"]) {
+    const dir = join("src", lang, "blog");
+    for (const file of (await readdir(dir)).filter((f) => f.endsWith(".md")).sort()) {
+      const { data } = matter(await readFile(join(dir, file), "utf8"));
+      found.push({ file: join(dir, file), data });
+    }
+  }
+  return found;
+}
+
+test("every published article has a cover of its own or says cover: default; the test names the ones that do not", async () => {
+  const articles = await sources();
+  assert.ok(articles.length >= 28, `${articles.length} articles`);
+  const without = articles
+    .filter(({ data }) => !data.draft && data.cover !== "default") // a draft is any truthy draft, as lib/blog-data.js reads it
+    .filter(({ data }) => coverKeyOf(data.translationKey, data.cover) !== data.translationKey)
+    .map(({ file, data }) => `${file} (translationKey ${data.translationKey}): no covers/${data.translationKey}.json`);
+  assert.deepEqual(
+    without,
+    [],
+    `published without a cover; write its covers/<translationKey>.json and draw it, or say cover: default:\n${without.join("\n")}`,
+  );
+});
+
+test("no description in covers/ is without an article, default apart", async () => {
+  const keys = new Set((await sources()).map(({ data }) => data.translationKey));
+  const orphans = (await readdir("covers"))
+    .filter((f) => f.endsWith(".json") && f !== "default.json")
+    .sort()
+    .filter((f) => !keys.has(f.replace(/\.json$/, "")))
+    .map((f) => `covers/${f}: no article has the translationKey ${f.replace(/\.json$/, "")}`);
+  assert.deepEqual(orphans, [], `a description without an article:\n${orphans.join("\n")}`);
+});
+
 test("blog.css holds no --cover- token and no cover keyframes; no template includes covers/; icons.test.js no longer excepts svg.cover-art", async () => {
   const css = await readFile("src/assets/blog/blog.css", "utf8");
   assert.doesNotMatch(css, /--cover-/);

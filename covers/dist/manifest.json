@@ -2,10 +2,18 @@
   "design": "bfa55ef0806685e987c077e1032ad57176bb75ee0051a0ebc7852e9f3a9432c7",
   "files": {
     "ART-LICENSE.md": "dbcf7e4d8dbb42ab2caf0105bc7167f1ce6306bbb438fbeb91b30dd343402fd1",
+    "bad-connections.en.html": "15615ac3db5d6ebdb6fce5d62747bbf7f61901245d895eb99bbb21ae1377c04c",
+    "bad-connections.fr.html": "4735e9c8b2f64993a810f813bd1ec6276659da2260fdb2d7f31d6c93f3bbade2",
+    "bad-connections.still-ink.svg": "80de25769c67030d8528bfaa339bbd962c6b94df46d0948abaac9a609cfecaf7",
+    "bad-connections.still-paper.svg": "eed04f6e6ec10d527dd70b2ce9788d5b98bf9b03cc3109b24992c4b582e3540f",
     "default.en.html": "5dcb12904b241994c3ce517aae86f59e1e4fa90726c2a5ee10c725c10b12cf5b",
     "default.fr.html": "cf79cac5615008dda110979b82bee38f62348147b2307070aad9e7ce565818ba",
     "default.still-ink.svg": "e7b91e4148974e6ccfdf8f9a2a30dae521447c1afac46c95303e9161148a8ba0",
     "default.still-paper.svg": "41a5b944f51a582e9349a50455dcae025378261d7e73c6e53716152c3ceb4cbf",
+    "delivered-once.en.html": "bab8a644dd3cdecf1ae499683b1ec197d127b07f23b9a109d7cf10ace45be545",
+    "delivered-once.fr.html": "a61d76f132b5449bb62a51e62f77193b0bd703cdd38981f4baa604fb3b833c99",
+    "delivered-once.still-ink.svg": "feac558404e45d7b02f1286704d0a3c39efbe7a5d8eea76dffb3c2dde9235c4b",
+    "delivered-once.still-paper.svg": "6d9842e2422aa0e5cc93e73c47f53e608b73d43f796ced8865f721c902834819",
     "first-message.en.html": "f74ad230dc6e5911b8d1d73ff8ab25e77c2f94a76df17958c4d79d32a57d4100",
     "first-message.fr.html": "530cdaa5ee631d425c93d73940dde61255300e316829a346c9c051cb92309831",
     "first-message.still-ink.svg": "f5c612c4d63ad4895b246e92b60302993d95a3a0bc10f0cfa44cfb1f53e8edfe",
@@ -26,16 +34,45 @@
     "post-quantum.fr.html": "ea789e02b6a21be21a87f2bbea9eeac2229f22970f882b53dd5530f9f46ad69a",
     "post-quantum.still-ink.svg": "f7af8c189125f5612d1cf021306d8fea6f4118b631f56c2e71e0622f5ae4ae11",
     "post-quantum.still-paper.svg": "f983f616ea2229c8ac742f2034e7548acf9d91e262d76924d1ac6569a9252b4a",
+    "push-without-apple.en.html": "0146ef9a10f5111c4d48904fa519c9ddc75de24e7a784200a91809b915cbac0a",
+    "push-without-apple.fr.html": "e4235ff887d4c80a89d717ef6ed2fec7e381a513a70656454473b276931cbdcd",
+    "push-without-apple.still-ink.svg": "b0472be90da271d62e09e90e92a7117a306a2b360e168c0ef4126f73fcc940eb",
+    "push-without-apple.still-paper.svg": "a1faea050a1305ef510eec48ed996cb9fb37ef04f2fb8026dfb057b3d138dfea",
+    "run-a-relay.en.html": "94db57cc9666870d0f681042096feeeaf6bac34d32e13a30806df4154c8add2a",
+    "run-a-relay.fr.html": "e221c1d69d14d9cbea42e2d06d3aa723b14cfa197715ffd1b9a52df85a527b90",
+    "run-a-relay.still-ink.svg": "4e5e4ad032762e5a5efb1adcf2aafaa8e760797cf19a0a111a2cc9387bccbd14",
+    "run-a-relay.still-paper.svg": "9977a69408be995e7ba590d740572198b683556bbc59903839b6becdbd2f153f",
+    "see-where-it-went.en.html": "8c795bf50e2a3b3aaca33205ff5dbc44379a8f21b829cabd6d06a38445c8f4a3",
+    "see-where-it-went.fr.html": "acc83162579be6732698384035c2e6a324564c4d2f353098d474d157db81b044",
+    "see-where-it-went.still-ink.svg": "1c444636c0c99cd1d58c77a77c73202b3a69754b24a08cb65f7d1dacbaabfb78",
+    "see-where-it-went.still-paper.svg": "f080404ee20f60323ab0724e13abfc6b8abc84bd5d594036875ea3c4d432ff93",
     "trust-no-node.en.html": "515d04ba4da2298af0c40f4d6940afd92f787c7480f8c1fa05bf685af9a6c2c6",
     "trust-no-node.fr.html": "24a39558604e744c64f44b07b27297d0c1e35698607a64e0c53929f40934f109",
     "trust-no-node.still-ink.svg": "82458641b99bd24457ca7fb07261c8dfb1329454cd80c5d662b57cf37aca7a86",
     "trust-no-node.still-paper.svg": "96cf19b1ac6abcd851576b0f70d595ed74056fdc7a1f4627cb59747d7f91f372",
+    "verifiable-releases.en.html": "ba5700ff6c0258b578e8ba5ade01679ed01961c9a98b4d476522a6254bc93219",
+    "verifiable-releases.fr.html": "b346ec40ac9a428bb6c62c7b433aee91755ada193c30f5df4d39b2ef823818a4",
+    "verifiable-releases.still-ink.svg": "3167fdd8d5d89c22de9d7b93db02b33de8423ba064cc965f1a1076c90f7b6279",
+    "verifiable-releases.still-paper.svg": "ba8e4c517360a11c76ff3efa47243a366232ba9b44d2e7a6913d3b5f3f108d70",
+    "who-owns-a-mailbox.en.html": "c7678e5715776bcf0a3a7485b0378866a6f093c9bdf31919a5725c91eac9b91f",
+    "who-owns-a-mailbox.fr.html": "b44887b6b210d3c2ce33fd9d8e6042a9cf63bb15746d49b787e1eb9608b39a63",
+    "who-owns-a-mailbox.still-ink.svg": "5537c96a899487cc5ee4b50ebb6754217b4c90cafdf99ab879db729a511f7598",
+    "who-owns-a-mailbox.still-paper.svg": "f5a60a9bff1a91d311a2e38e1eaaa0c00d99bc2c1bb190b55d90abe44c92d99d",
     "why-barking.en.html": "75fa97438c9480a4c9b97ac5b773279d4ab9a9fcaf50a235739bb85b253e681e",
     "why-barking.fr.html": "4b6c0490aa5a96367cbe13894ba5536dff38dc5d6e2c390fd503dcfe9422c2c2",
     "why-barking.still-ink.svg": "613a57008ecdab62ef667b4eedd2b5f8c448d7bb0fe97c86dc7a1fb8f58f945e",
     "why-barking.still-paper.svg": "e1e3feee6cc310250ac2c83b96bdbd1443a6cfa68fb43e4e3ae3b97f32ace3a8"
   },
   "covers": {
+    "bad-connections": {
+      "source": "63c43024d35da09f20d3a7bf89c816cf7cea4ec9f6af089ab7b956be7fd2d9a3",
+      "files": [
+        "bad-connections.en.html",
+        "bad-connections.fr.html",
+        "bad-connections.still-ink.svg",
+        "bad-connections.still-paper.svg"
+      ]
+    },
     "default": {
       "source": "d1e6a6e885bed52448880ce380fae72b112b97f7b614a7b769fae71a86d1cdd5",
       "files": [
@@ -43,6 +80,15 @@
         "default.fr.html",
         "default.still-ink.svg",
         "default.still-paper.svg"
+      ]
+    },
+    "delivered-once": {
+      "source": "2e786961288471fe1e9d34a7f879c1b17253bb1319d51b266ae1bf29910e7f71",
+      "files": [
+        "delivered-once.en.html",
+        "delivered-once.fr.html",
+        "delivered-once.still-ink.svg",
+        "delivered-once.still-paper.svg"
       ]
     },
     "first-message": {
@@ -90,6 +136,33 @@
         "post-quantum.still-paper.svg"
       ]
     },
+    "push-without-apple": {
+      "source": "11a70b9c0728459cfc7b4e8f85f36209b0917847983e79c149fbb9740b7c4ade",
+      "files": [
+        "push-without-apple.en.html",
+        "push-without-apple.fr.html",
+        "push-without-apple.still-ink.svg",
+        "push-without-apple.still-paper.svg"
+      ]
+    },
+    "run-a-relay": {
+      "source": "310c2a0b1861ac8164af63d0f1c0845ed802a489cf810d2d63a4336440fb0499",
+      "files": [
+        "run-a-relay.en.html",
+        "run-a-relay.fr.html",
+        "run-a-relay.still-ink.svg",
+        "run-a-relay.still-paper.svg"
+      ]
+    },
+    "see-where-it-went": {
+      "source": "e5b859ea4ce24b403ccbab37a69ea3dbde1e9f247643ed24863254d0399aa2b2",
+      "files": [
+        "see-where-it-went.en.html",
+        "see-where-it-went.fr.html",
+        "see-where-it-went.still-ink.svg",
+        "see-where-it-went.still-paper.svg"
+      ]
+    },
     "trust-no-node": {
       "source": "0f956bc39e02aaebde678f4dece2fa82adb8b9339e7944994b4c94363c432b0b",
       "files": [
@@ -97,6 +170,24 @@
         "trust-no-node.fr.html",
         "trust-no-node.still-ink.svg",
         "trust-no-node.still-paper.svg"
+      ]
+    },
+    "verifiable-releases": {
+      "source": "2860f6b8ce525abc2bc97f9b5c466def54b4de7823a38e60358fc407801da656",
+      "files": [
+        "verifiable-releases.en.html",
+        "verifiable-releases.fr.html",
+        "verifiable-releases.still-ink.svg",
+        "verifiable-releases.still-paper.svg"
+      ]
+    },
+    "who-owns-a-mailbox": {
+      "source": "7e5b439906dc567200af3dbdd2673de668f3986fbff1a11d61c3e55362617898",
+      "files": [
+        "who-owns-a-mailbox.en.html",
+        "who-owns-a-mailbox.fr.html",
+        "who-owns-a-mailbox.still-ink.svg",
+        "who-owns-a-mailbox.still-paper.svg"
       ]
     },
     "why-barking": {
