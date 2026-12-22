@@ -1,30 +1,38 @@
 <!doctype html>
-<!-- Open Graph images. From the repo root, for each language (en, fr):
-     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=src/assets/blog/og-en.png "file://$PWD/scripts/og-image.html#en" -->
-<html>
+<!-- Open Graph images, 1200 x 630, one per language. From the repo root:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=src/assets/blog/og-en.png "file://$PWD/scripts/og-image.html#en"
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --hide-scrollbars --window-size=1200,630 --screenshot=src/assets/blog/og-fr.png "file://$PWD/scripts/og-image.html#fr"
+     Rendered by a browser on purpose: the still's unlit dots are zero-length
+     strokes with round caps, which other rasterisers may drop. Look at the
+     dots in both PNG files at full size before keeping them. -->
+<html data-theme="dark">
 <head>
 <meta charset="utf-8">
+<!-- Colours, the title's size and the Ink theme come from the token file, so the
+     picture follows the tokens. -->
+<link rel="stylesheet" href="../design/web/tokens.css">
 <style>
-  @font-face { font-family: "Fira Code"; font-weight: 400; src: url("../node_modules/@fontsource/fira-code/files/fira-code-latin-400-normal.woff2") format("woff2"); }
   @font-face { font-family: "Fira Code"; font-weight: 600; src: url("../node_modules/@fontsource/fira-code/files/fira-code-latin-600-normal.woff2") format("woff2"); }
   html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
   body {
-    display: flex; flex-direction: column; justify-content: center; gap: 44px;
-    box-sizing: border-box; padding: 0 96px;
-    background: radial-gradient(640px 420px at 82% 30%, rgba(102,64,175,.38), transparent 70%), #120E19;
-    color: #F2EFF7; font-family: "Fira Code", monospace;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    background: var(--surface); color: var(--fg); font-family: "Fira Code", monospace;
   }
+  /* The route scene's Ink still, 288 x 164, shown at exactly twice its size. */
+  .still { display: block; width: 576px; height: 328px; }
+  .name { display: flex; align-items: center; gap: 32px; }
+  /* The logo tile as before: its one allowed gradient, no glow around it. */
   .tile {
-    position: relative; width: 144px; height: 144px; border-radius: 32px;
-    background: linear-gradient(145deg, #7c55c9, #4E3189);
-    box-shadow: 0 0 0 2px rgba(197,155,255,.4), 0 18px 48px rgba(102,64,175,.45);
+    position: relative; flex: none; width: 144px; height: 144px; border-radius: 32px;
+    background: linear-gradient(145deg, var(--logo-tile-top), var(--purple-d));
   }
   .mark { position: absolute; left: 50%; top: 50%; width: 112px; height: auto; transform: translate(-50%, -50%); }
-  .eyebrow { margin: 0 0 18px; font-size: 30px; color: #B9A6E0; }
-  h1 { margin: 0; font-size: 84px; font-weight: 600; letter-spacing: -2px; line-height: 1.1; }
+  h1 { margin: 0; font-size: var(--size-display-hero); font-weight: 600; letter-spacing: var(--tracking-display); line-height: 1; }
 </style>
 </head>
 <body>
+<img class="still" src="../design/art/scenes/route.still-ink.svg" width="576" height="328" alt="">
+<div class="name">
 <div class="tile">
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5000 4732" class="mark">
 <g transform="translate(0.000000,4732.000000) scale(0.100000,-0.100000)"
@@ -490,9 +498,7 @@ l384 -295 21 27 c60 74 336 431 336 436 0 5 -766 596 -772 596 -2 0 -82 -102
 </g>
 </svg>
 </div>
-<div>
-  <p class="eyebrow">// blog</p>
-  <h1 id="title">NakoCorp blog</h1>
+<h1 id="title">NakoCorp blog</h1>
 </div>
 <script>
   if (location.hash === "#fr") {

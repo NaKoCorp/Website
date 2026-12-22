@@ -76,6 +76,22 @@ test("the head carries Open Graph, Twitter and the language's feed", async () =>
   assert.match(head(fr), new RegExp(`og-fr\\.png`));
 });
 
+test("the share images keep their paths and are 1200 × 630", async () => {
+  const { en, fr } = await pages();
+  for (const [lang, html] of [["en", en], ["fr", fr]]) {
+    const path = `/assets/blog/og-${lang}.png`;
+    assert.match(head(html), new RegExp(`<meta property="og:image" content="${SITE}${path}">`));
+    assert.match(head(html), new RegExp(`<meta name="twitter:image" content="${SITE}${path}">`));
+    // A PNG opens with its 8-byte signature, then the IHDR chunk: length (4),
+    // type (4), width (4, big-endian), height (4).
+    const png = await readFile(join("src", path));
+    assert.deepEqual([...png.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], `${path} is a PNG`);
+    assert.equal(png.toString("latin1", 12, 16), "IHDR", `${path} starts with its header`);
+    assert.equal(png.readUInt32BE(16), 1200, `${path} width`);
+    assert.equal(png.readUInt32BE(20), 630, `${path} height`);
+  }
+});
+
 test("<head> opens with charset, viewport and colour scheme, then the theme script, before the stylesheets", async () => {
   const h = head((await pages()).en);
   const first = h.replace(/^<head>\s*/, "");
