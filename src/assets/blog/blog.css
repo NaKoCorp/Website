@@ -708,20 +708,25 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    screen; under it otherwise. The head is a size container, measured in its
    own text, so with large text the two stack again. The title block comes
    first in reading order either way. */
-.article-hero.has-scene { container-type: inline-size; }
-@container (width >= 60em) {
+/* Named: the scene inside is a container of its own, and its key asks this
+   one. */
+.article-hero.has-scene { container: article-hero / inline-size; }
+@container article-hero (width >= 60em) {
   .article-hero.has-scene > .blog-wrap {
     display: grid;
-    /* The scene's column is the wider one: its key holds five words on one
-       line with room to spare while the font is still loading, so the line
-       never wraps then unwraps under the reader. */
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: calc(12 * var(--pitch));
     /* Top-aligned: the figure's height settles as the font loads and the
        Pause control takes its band; a centred figure would move with it. */
     align-items: start;
   }
   .article-hero.has-scene .sky-figure { margin-block: 0; }
+  /* In this column a wrapping key takes one line or two depending on the
+     language and on whether the font has loaded yet, and a word that jumps
+     from one line to the other moves under the reader. Here the key sets
+     its entries in three equal columns, by the column's width alone: two
+     lines in every language, before and after the font arrives. */
+  .article-hero.has-scene .sky-key { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* A separator and the item it introduces, kept together: a wrapped meta
    line never starts or ends with a separator alone. */
