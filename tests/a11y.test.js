@@ -36,9 +36,14 @@ test("a link inside a sentence outside the prose is underlined, not told by its 
   }
   // "Edit on GitHub": the arrow follows its words across the link's gap, not
   // a space the underline would run under.
+  // The link is not a flex container (its words wrap like text); its last
+  // word and the arrow share a box that does not break, the arrow 4px after
+  // the word by a margin, never alone on a line.
   const docsPage = await readFile("src/docs/page.njk", "utf8");
-  assert.match(docsPage, /\{\{ l\.editOnGitHub \}\}\{% icon "arrow"/);
-  assert.match(rulesFor(docs, ".docs-meta a"), /display:\s*inline-flex;[^;]*;\s*gap:\s*4px/);
+  assert.match(docsPage, /<span class="link-end">\{\{ editLast \}\}\{% icon "arrow", 12, "control" %\}<\/span><\/a>/);
+  assert.doesNotMatch(rulesFor(docs, ".docs-meta a"), /display:\s*(inline-)?flex|gap:/);
+  assert.match(rulesFor(docs, ".docs-meta .link-end"), /white-space:\s*nowrap/);
+  assert.match(rulesFor(docs, ".docs-meta .link-end .icon"), /margin-inline-start:\s*4px/);
 });
 
 // The block of the first `@container`/`@media` rule that opens with `prelude`.

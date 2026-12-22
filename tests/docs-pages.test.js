@@ -361,3 +361,13 @@ test("at large text the docs home takes one column, and its title breaks rather 
   for (const m of css.matchAll(/@media \(max-width: ([^)]+)\) \{\s*\.docs-grid \{/g)) assert.match(m[1], /em$/, m[0]);
   assert.match(css, /\.docs-home \.docs-head h1 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: auto;/);
 });
+
+test("Edit on GitHub keeps its arrow on the line of its last word: the two share a box that does not break", async () => {
+  const f = await site();
+  const edit = (html) => /<p class="docs-meta">[\s\S]*?<a href="https:\/\/github\.com[^"]*">([\s\S]*?)<\/a>/.exec(html)?.[1] ?? "";
+  for (const [path, words] of [["en/docs/cli/sync", "Edit on"], ["fr/docs/cli/sync", "Modifier sur"]]) {
+    const link = edit(f[path]);
+    assert.ok(link.startsWith(`${words} <span class="link-end">GitHub<svg class="icon"`), `${path}: ${link.slice(0, 60)}`);
+    assert.match(link, /aria-hidden="true"[\s\S]*<\/svg><\/span>$/, `${path}: the arrow, hidden, ends the box`);
+  }
+});
