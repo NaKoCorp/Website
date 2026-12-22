@@ -354,9 +354,10 @@ test("at large text the docs home takes one column, and its title breaks rather 
   const css = await readFile("src/assets/docs/docs.css", "utf8");
   // In em, so that a larger default text size counts as a narrower window:
   // the main column never shrinks beside the route figure's 26rem.
-  const query = /@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/.exec(css)?.[1] ?? "";
+  const query = [...css.matchAll(/@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/g)].map((m) => m[1]).find((q) => q.includes(".docs-home")) ?? "";
   assert.match(query, /\.docs-home \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 48px; \}/);
   assert.match(query, /\.docs-home-figure \{ position: static; max-width: 36rem; \}/);
-  assert.doesNotMatch(/@media \(max-width: 1100px\) \{[^@]*/.exec(css)?.[0] ?? "", /\.docs-home/);
+  // The docs columns are in rem, so the queries that drop them are in em too.
+  for (const m of css.matchAll(/@media \(max-width: ([^)]+)\) \{\s*\.docs-grid \{/g)) assert.match(m[1], /em$/, m[0]);
   assert.match(css, /\.docs-home \.docs-head h1 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: auto;/);
 });

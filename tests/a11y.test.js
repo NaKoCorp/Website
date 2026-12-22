@@ -121,17 +121,36 @@ test("the French home page says its technical lines in French, and marks the Eng
   assert.ok(en.some((line) => /planned/.test(line)), "the English page keeps its words");
 });
 
-test("the header's row never runs past the screen: it wraps, and draws in where large text leaves under 15em", async () => {
+test("the header keeps one row at large text: its widths are asked of itself in em, and the scroll padding follows its height", async () => {
   const css = await readFile("src/assets/blog/chrome.css", "utf8");
-  // Whatever the text size and however the browser applies it, the row
-  // wraps rather than scroll the page sideways.
-  assert.match(rulesFor(css, ".site-nav .nav-inner"), /flex-wrap:\s*wrap/);
-  // With the text at 200 % on a 320px screen (10em) and the 44px theme
-  // switch of a touch screen, the gaps and the Menu button's padding draw in,
-  // so the row keeps one line (measured in Chromium: 284px of 288).
-  const tight = block(css, "@media (width < 15em) {");
+  // The header is a query container: a container query in em reads the
+  // header's own text size, so the browser's text-size setting and a larger
+  // root size alike keep the Menu button longer and draw the row in sooner
+  // (a media query in em follows the setting only, a media query in px
+  // neither). Measured in Chromium with both at 200 %, fine pointer and
+  // touch, 320 to 1280px, home, blog, article and docs, EN and FR: one row,
+  // 69px, everywhere.
+  assert.match(rulesFor(css, ".site-nav"), /container:\s*site-nav \/ inline-size/);
+  const queries = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@(media|container)([^{]*)\{/g)].map((m) => [m[1], m[2].trim()]);
+  const sizes = queries.filter(([, q]) => /width/.test(q));
+  const nav = sizes.filter(([kind, q]) => kind === "container" && q.startsWith("site-nav"));
+  for (const [, q] of nav) assert.match(q, /^site-nav \(width [<>]=? [\d.]+em\)$/, q);
+  for (const em of ["67.5625em", "45em", "25em", "15em"]) assert.ok(nav.some(([, q]) => q.includes(em)), em);
+  // No width media query is left for the header's rules.
+  for (const m of css.matchAll(/@media[^{]*width[^{]*\{/g)) assert.doesNotMatch(block(css, m[0]), /\.site-nav/, m[0]);
+  // Under 15em the gaps and the Menu button draw in, so the row fits at
+  // 320px with the text at 200 % and the 44px theme switch of a touch screen.
+  const tight = block(css, "@container site-nav (width < 15em) {");
   assert.match(rulesFor(tight, ".site-nav .nav-right"), /column-gap:\s*4px/);
-  assert.match(rulesFor(tight, ".site-nav .nav-inner"), /column-gap:\s*4px/);
   assert.match(rulesFor(tight, ".site-nav .menu-button"), /padding:\s*0 4px/);
-  assert.match(rulesFor(tight, ".site-nav .lang-switch"), /gap:\s*2px/);
+  // Beyond what the queries plan for, the row wraps rather than scroll
+  // sideways, and the page's scroll padding is the header's real height.
+  assert.match(rulesFor(css, ".site-nav .nav-inner"), /flex-wrap:\s*wrap/);
+  const nav_ = await readFile("src/_includes/partials/nav.njk", "utf8");
+  assert.match(nav_, /new ResizeObserver\(function \(\) \{ document\.documentElement\.style\.setProperty\("--site-nav-h", h\.offsetHeight \+ "px"\)/);
+  const blog = await readFile("src/assets/blog/blog.css", "utf8");
+  assert.match(rulesFor(blog, "html"), /scroll-padding-top:\s*calc\(var\(--site-nav-h, 69px\) \+ 16px\)/);
+  const docs = await readFile("src/assets/docs/docs.css", "utf8");
+  assert.match(docs, /--docs-nav-h:\s*var\(--site-nav-h, 69px\)/);
+  assert.match(docs, /html:has\(\.docs-bar\) \{ scroll-padding-top: calc\(var\(--docs-top\) \+ 16px\); \}/);
 });

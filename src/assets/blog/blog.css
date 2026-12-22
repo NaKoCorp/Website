@@ -27,8 +27,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
-  /* Anchors and focused elements stop below the sticky nav (68px + border). */
-  scroll-padding-top: 85px;
+  /* Anchors and focused elements stop 16px below the sticky nav: 68px and
+     its border, or its real height when the nav's script measures one. */
+  scroll-padding-top: calc(var(--site-nav-h, 69px) + 16px);
 }
 body {
   margin: 0;
@@ -729,7 +730,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .toc a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
 
 /* READING PROGRESS: a thin accent line under the sticky nav. */
-.reading-progress { position: fixed; top: 68px; left: 0; right: 0; z-index: 49; height: 3px; pointer-events: none; }
+.reading-progress { position: fixed; top: calc(var(--site-nav-h, 69px) - 1px); left: 0; right: 0; z-index: 49; height: 3px; pointer-events: none; }
 .reading-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
 
 /* ARTICLE COMPONENTS */
