@@ -109,6 +109,7 @@ export function recordOf(files, read) {
 }
 
 function main() {
+  process.chdir(fileURLToPath(new URL("..", import.meta.url)));
   const at = process.argv.indexOf("--from");
   const ref = at >= 0 ? process.argv[at + 1] : null;
   const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 1 << 26 });

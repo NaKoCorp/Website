@@ -2,8 +2,9 @@
     messages: `send --out usb/to-bob` writes .pkt files, someone carries
     them, the recipient's `receive --out usb/to-alice` reads them and writes
     the receipts. Bottom lane, the receipts come back the same way, and
-    `receive` prints `delivered ✓`. Files carried by hand, not the network:
-    neutral arrows, no transport colour. Still. ids are prefixed with the
+    `receive` prints `delivered ✓`. Files carried by hand, not the network,
+    are still the route the message takes: the route colour of a sky
+    (dot-route), the sender and the recipient phones (dot-route). Still. ids are prefixed with the
     figure name (-n- in the portrait drawing, .diagram-narrow, which
     docs.css shows instead under 560px). No blank line (Markdown). -#}
 {%- set t = {
@@ -46,14 +47,14 @@
 <title id="by-hand-title">{{ t.title }}</title>
 <desc id="by-hand-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="by-hand-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="by-hand-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
-<rect x="16" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="32" y="66" font-weight="600" fill="currentColor">{{ t.sender }}</text>
 <text x="32" y="84" font-size="11" fill="var(--fg-soft)">{{ t.sender2 }}</text>
 <rect x="28" y="176" width="128" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
 <text x="92" y="194" text-anchor="middle" font-size="11" fill="var(--status-ok)">{{ t.delivered }}</text>
-<rect x="552" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="552" y="40" width="152" height="176" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="568" y="66" font-weight="600" fill="currentColor">{{ t.recipient }}</text>
 <text x="568" y="84" font-size="11" fill="var(--fg-soft)">{{ t.recipient2 }}</text>
 <text x="568" y="100" font-size="11" fill="var(--fg-soft)">{{ t.recipient3 }}</text>
@@ -64,7 +65,7 @@
 <text x="360" y="146" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand1 }}</text>
 <text x="360" y="162" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand2 }}</text>
 <text x="360" y="178" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand3 }}</text>
-<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-arrow)">
+<g fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-arrow)">
 <path d="M168 104H282"/>
 <path d="M432 104H546"/>
 <path d="M552 160H438"/>
@@ -89,9 +90,9 @@
 <title id="by-hand-n-title">{{ t.title }}</title>
 <desc id="by-hand-n-desc">{{ t.desc }}</desc>
 <defs>
-<marker id="by-hand-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
+<marker id="by-hand-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
-<rect x="16" y="16" width="328" height="64" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="16" width="328" height="64" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="32" y="42" font-weight="600" fill="currentColor">{{ t.sender }}</text>
 <text x="32" y="60" font-size="11" fill="var(--fg-soft)">{{ t.sender2 }}</text>
 <rect x="216" y="32" width="112" height="28" rx="8" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1"/>
@@ -102,10 +103,10 @@
 <rect x="192" y="188" width="7" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="180" y="224" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand1 }} · {{ t.hand2 }}</text>
 <text x="180" y="240" text-anchor="middle" font-size="11" fill="var(--fg-muted)">{{ t.hand3 }}</text>
-<rect x="16" y="324" width="328" height="56" rx="14" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="16" y="324" width="328" height="56" rx="14" fill="var(--surface-card)" stroke="var(--dot-route)" stroke-width="1.2"/>
 <text x="32" y="348" font-weight="600" fill="currentColor">{{ t.recipient }}</text>
 <text x="32" y="366" font-size="11" fill="var(--fg-soft)">{{ t.recipient2 }} {{ t.recipient3 }}</text>
-<g fill="none" stroke="var(--fg-soft)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-n-arrow)">
+<g fill="none" stroke="var(--dot-route)" stroke-width="1.5" stroke-linecap="round" marker-end="url(#by-hand-n-arrow)">
 <path d="M150 80V142"/>
 <path d="M150 252V318"/>
 <path d="M210 324V258"/>

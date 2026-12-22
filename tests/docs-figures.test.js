@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import nunjucks from "nunjucks";
 
 // The documentation figures (src/_includes/docs/figures), rendered as the
@@ -139,4 +139,27 @@ test("the figure animations play under .is-revealed and stop under reduced motio
   assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
   // Steps held for the reveal (with scripts) only outside reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.docs-wait \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
+});
+
+// A relay, a phone, a travelled route and the message have one colour each,
+// in a diagram as in a sky (design/DESIGN.md, Dots): dot-node, dot-route,
+// dot-route, dot-lit. A route through relays used to take the internet
+// transport colour; no diagram shows a transport now, so none takes it.
+test("diagrams and figures draw relays, phones, routes and messages in the sky's colours", () => {
+  const files = ["src/_includes/diagrams", "src/_includes/docs/figures"].flatMap((dir) =>
+    readdirSync(dir, { recursive: true }).map((f) => `${dir}/${f}`).filter((f) => f.endsWith(".njk")),
+  );
+  for (const file of [...files, "src/_includes/home.njk"]) {
+    assert.doesNotMatch(readFileSync(file, "utf8"), /var\(--transport-(net|ble|wifi|lora)\)/, file);
+  }
+  for (const [name, tokens] of Object.entries({
+    "docs-route": ["dot-node", "dot-route", "dot-lit"],
+    "sync-cycle": ["dot-node", "dot-route", "dot-lit"],
+    "dht-replication": ["dot-node", "dot-route", "dot-lit"],
+    "wake-path": ["dot-node", "dot-route", "dot-lit"],
+    "relay-in-the-network": ["dot-node", "dot-route"],
+  })) {
+    const html = render(name, "en");
+    for (const token of tokens) assert.match(html, new RegExp(`var\\(--${token}\\)`), `${name}: ${token}`);
+  }
 });

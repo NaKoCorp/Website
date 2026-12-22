@@ -1,7 +1,9 @@
 {#- Article 07: one direction of one conversation over three days. Each day
     has its own mailbox ID (accent chip, truncated hex, illustrative values)
     and so its own set of responsible nodes, picked from the same fifteen
-    nodes drawn in each column. No transport colour: nothing travels here.
+    nodes drawn in each column. No route colour: nothing travels here. The nodes
+    are relays, in the relay colour (dot-node) as in a sky: a responsible
+    node filled and larger, any other one hollow.
     ids are prefixed with the diagram name. No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -38,7 +40,7 @@
 <text x="{{ c.x }}" y="109" text-anchor="middle" fill="var(--accent)" font-weight="600">{{ c.id }}</text>
 {%- for n in range(0, 15) %}
 {%- set on = n in c.on %}
-<circle cx="{{ c.x - 56 + 28 * (n % 5) }}" cy="{{ 148 + 30 * ((n / 5) | round(0, 'floor')) }}" r="{{ 7 if on else 5 }}" fill="{{ 'var(--accent)' if on else 'var(--surface-alt)' }}" stroke="{{ 'var(--accent)' if on else 'var(--border-strong)' }}" stroke-width="1.2"/>
+<circle cx="{{ c.x - 56 + 28 * (n % 5) }}" cy="{{ 148 + 30 * ((n / 5) | round(0, 'floor')) }}" r="{{ 7 if on else 5 }}" fill="{{ 'var(--dot-node)' if on else 'var(--surface-alt)' }}" stroke="var(--dot-node)" stroke-width="1.2"/>
 {%- endfor %}
 <text x="{{ c.x }}" y="242" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ t.held }}</text>
 {%- endfor %}

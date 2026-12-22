@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { withSite } from "./helpers/site.js";
 import { labels } from "../lib/i18n.js";
 import { scrollRegions } from "../lib/blog-data.js";
+import { createDocsMarkdown, renderDocBody } from "../lib/docs-render.js";
+import { urlFor } from "../lib/docs.js";
 
 const SITE = "https://www.nakocorp.com";
 
@@ -329,6 +331,74 @@ test("a heading's word is hyphenated only on a screen under 18em, in every style
     assert.ok(headings.length > 0, `${file}: no heading is ever hyphenated`);
     for (const rule of headings) {
       assert.deepEqual(rule.within, ["@media (width < 18em)"], `${file}: "${rule.selector}" hyphenates outside the narrow-screen query`);
+    }
+  }
+});
+
+// A selector list, split at its top-level commas (not inside :has() or :is()).
+const selectorsOf = (selector) => {
+  const out = [];
+  let depth = 0, from = 0;
+  for (let i = 0; i < selector.length; i++) {
+    if (selector[i] === "(") depth++;
+    else if (selector[i] === ")") depth--;
+    else if (selector[i] === "," && depth === 0) out.push(selector.slice(from, i).trim()), (from = i + 1);
+  }
+  return [...out, selector.slice(from).trim()];
+};
+const STYLESHEETS = ["src/assets/blog/chrome.css", "src/assets/blog/blog.css", "src/assets/docs/docs.css"];
+
+test("an app screenshot is a picture inside figure.shot, in an article (as written today) and in the docs (as docs-render now builds it); one rule gives .device-frame and figure.shot > picture the same frame; no article file changes", async () => {
+  // Articles: each <picture> is the only child of a <figure class="shot">,
+  // written by hand, with no frame class of its own: the frame is CSS's.
+  for (const file of ["src/en/blog/see-where-it-went.md", "src/fr/blog/voir-ou-est-passe-votre-message.md"]) {
+    const md = await readFile(file, "utf8");
+    const pictures = md.match(/<picture>/g) ?? [];
+    assert.ok(pictures.length >= 3, `${file}: its screenshots are gone`);
+    assert.equal((md.match(/<figure class="shot">\n<picture>/g) ?? []).length, pictures.length, `${file}: a picture outside figure.shot`);
+    assert.doesNotMatch(md, /device-frame|<figure class="shot [^"]*"/, `${file}: the frame belongs to the stylesheet`);
+  }
+  // The docs: a screenshot with a dark twin becomes the same figure, on its
+  // own (not inside a paragraph).
+  const page = { version: "0.11", release: "0.11.2", latest: true, lang: "en", path: "app", section: "app", title: "App", description: "d", sourcePath: "docs/en/app/index.md" };
+  const ctx = { md: createDocsMarkdown(), figure: () => null, pageExists: () => true, fileExists: (v, p) => p.endsWith("-dark.png"), repo: "NaKoCorp/Barking", assetBase: "/docs-assets/0.11", urlFor };
+  const html = renderDocBody({ ...page, body: "Before.\n\n![Contacts](../../assets/screens/contacts-light.png)\n\nAfter." }, ctx);
+  assert.match(html, /<p>Before\.<\/p>\n<figure class="shot"><picture><source data-theme-dark [^>]*><img [^>]*><\/picture><\/figure>\n<p>After\.<\/p>/);
+  // One rule frames both, top level, as DESIGN.md's device frame says.
+  const rules = rulesOf(await readFile("src/assets/blog/chrome.css", "utf8"));
+  const frame = rules.filter((r) => r.within.length === 0 && selectorsOf(r.selector).includes(".device-frame") && selectorsOf(r.selector).includes("figure.shot > picture"));
+  assert.equal(frame.length, 1, "no single rule frames .device-frame and figure.shot > picture");
+  assert.match(frame[0].body, /border:\s*1px solid var\(--border-strong\)/);
+  assert.match(frame[0].body, /border-radius:\s*var\(--radius-panel\)/);
+  assert.match(frame[0].body, /max-inline-size:\s*min\(100%, 390px\)/);
+  assert.doesNotMatch(frame[0].body, /shadow/);
+  // No other rule draws a second outline or corner on a screenshot.
+  for (const file of STYLESHEETS) {
+    for (const r of rulesOf(await readFile(file, "utf8"))) {
+      if ((r.selector === frame[0].selector && r.body === frame[0].body) || !/\bshot\b|picture/.test(r.selector)) continue;
+      assert.doesNotMatch(r.body, /(^|;)\s*border(-radius)?\s*:/, `${file}: "${r.selector}" frames a screenshot a second time`);
+    }
+  }
+});
+
+test("a figure's frame is the dotted hairline and its caption the meta role", async () => {
+  const rules = rulesOf(await readFile("src/assets/blog/blog.css", "utf8"));
+  // One rule frames an article's diagram and a docs figure alike.
+  const frame = rules.filter((r) => r.within.length === 0 && selectorsOf(r.selector).includes(".prose figure:has(> .diagram)") && selectorsOf(r.selector).includes(".docs-figure"));
+  assert.equal(frame.length, 1, "no single rule frames the article's diagrams and the docs figures");
+  assert.match(frame[0].body, /border:\s*1px dotted var\(--border-control\)/);
+  assert.match(frame[0].body, /border-radius:\s*var\(--radius-card\)/);
+  // The caption: the meta role (Fira Code 400 at the caption size, 1.5), in
+  // the muted text colour, as a sky's key is.
+  const caption = rules.filter((r) => r.within.length === 0 && selectorsOf(r.selector).includes(".prose figcaption"));
+  assert.equal(caption.length, 1);
+  assert.match(caption[0].body, /font:\s*400 var\(--size-caption\) \/ 1\.5 var\(--font-mono\)/);
+  assert.match(caption[0].body, /color:\s*var\(--fg-muted\)/);
+  // No other rule gives a docs figure another border.
+  for (const file of STYLESHEETS) {
+    for (const r of rulesOf(await readFile(file, "utf8"))) {
+      if ((r.selector === frame[0].selector && r.body === frame[0].body) || !/docs-figure/.test(r.selector)) continue;
+      assert.doesNotMatch(r.body, /(^|;)\s*border\s*:/, `${file}: "${r.selector}"`);
     }
   }
 });

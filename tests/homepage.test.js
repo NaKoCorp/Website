@@ -274,7 +274,8 @@ test("the phone mock-up is in the journey section, inside .device-frame", async 
     assert.doesNotMatch(main(html), /phone-notch|class="phone( |")/);
   }
   const chrome = await readFile("src/assets/blog/chrome.css", "utf8");
-  const rule = /\.device-frame \{([^}]*)\}/.exec(chrome)[1];
+  // The rule app screenshots share (figure.shot > picture, layouts.test.js).
+  const rule = /\.device-frame,\s*figure\.shot > picture \{([^}]*)\}/.exec(chrome)[1];
   assert.match(rule, /border: 1px solid var\(--border-strong\)/);
   assert.match(rule, /border-radius: var\(--radius-panel\)/);
   assert.match(rule, /max-inline-size: min\(100%, 390px\)/);

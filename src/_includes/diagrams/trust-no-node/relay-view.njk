@@ -2,7 +2,9 @@
     layers. Outer: the connection (client IP, timing), visible. Middle: the
     clear header and its fields, visible. Inner: the sealed content, which
     only the recipient's devices open. No Noise XX layer (that belongs to the
-    planned mesh). No transport colour: nothing here is a message path.
+    planned mesh). No route colour: nothing here is a message path. The
+    sealed content is the message shown large, drawn as a sky draws a sealed
+    message (dot-lit), its words and padlock on the page's ground (surface).
     No blank line (Markdown). -#}
 {%- set t = {
   en: {
@@ -41,13 +43,13 @@
 <text x="{{ xs[loop.index0] + ws[loop.index0] / 2 }}" y="{{ ys[loop.index0] + 17 }}" text-anchor="middle">{{ f }}</text>
 {%- endfor %}
 </g>
-<rect x="72" y="214" width="576" height="82" rx="10" fill="var(--purple)"/>
+<rect x="72" y="214" width="576" height="82" rx="10" fill="var(--dot-lit)"/>
 <g transform="translate(108 255)">
-<path d="M-7 -4V-10a7 7 0 0 1 14 0V-4" fill="none" stroke="#fff" stroke-width="2.5"/>
-<rect x="-11" y="-4" width="22" height="16" rx="3" fill="#fff"/>
+<path d="M-7 -4V-10a7 7 0 0 1 14 0V-4" fill="none" stroke="var(--surface)" stroke-width="2.5"/>
+<rect x="-11" y="-4" width="22" height="16" rx="3" fill="var(--surface)"/>
 </g>
-<text x="136" y="244" font-weight="600" fill="#fff">{{ t.body }}</text>
-<text x="136" y="264" font-size="12" fill="#fff">{{ t.bodyWhat }}</text>
-<text x="136" y="282" font-size="12" fill="#fff">{{ t.only }}</text>
-<text x="632" y="244" text-anchor="end" font-size="12" fill="#fff">{{ t.blind }}</text>
+<text x="136" y="244" font-weight="600" fill="var(--surface)">{{ t.body }}</text>
+<text x="136" y="264" font-size="12" fill="var(--surface)">{{ t.bodyWhat }}</text>
+<text x="136" y="282" font-size="12" fill="var(--surface)">{{ t.only }}</text>
+<text x="632" y="244" text-anchor="end" font-size="12" fill="var(--surface)">{{ t.blind }}</text>
 </svg>

@@ -44,9 +44,11 @@ permalink: "{{ home.url }}"
       {%- endif %}{% endfor %}
       {%- endfor %}
     </div>
+    {#- Links in body-sm text: their arrows are the 12px icon, the size for
+        small text. -#}
     <ul class="docs-more">
       {%- for s in sections %}{% if s.id == "start" or s.id == "contribute" %}
-      <li><a href="{{ home | docsUrl(s.id) }}">{{ s.titles[lang] }}{% icon "arrow", 24, "control" %}</a></li>
+      <li><a href="{{ home | docsUrl(s.id) }}">{{ s.titles[lang] }}{% icon "arrow", 12, "control" %}</a></li>
       {%- endif %}{% endfor %}
     </ul>
   </div>

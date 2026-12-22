@@ -419,8 +419,13 @@
 /* DEVICE FRAME: the hairline frame around an app screenshot or a phone
    mock-up of the site. A 1px border-strong outline with panel corners, at
    most a phone's width; what it holds keeps its own proportions. No shadow,
-   no gloss, and the image itself is never edited. */
-.device-frame {
+   no gloss, and the image itself is never edited. An app screenshot is a
+   picture in figure.shot (written so in an article, built so by
+   lib/docs-render.js in the docs): the frame is drawn around its picture,
+   whose light or dark source follows the theme. */
+.device-frame,
+figure.shot > picture {
+  display: block;
   box-sizing: border-box;
   inline-size: fit-content;
   max-inline-size: min(100%, 390px);
@@ -429,4 +434,5 @@
   border-radius: var(--radius-panel);
   overflow: hidden;
 }
-.device-frame > img { display: block; max-inline-size: 100%; block-size: auto; }
+.device-frame > img,
+figure.shot > picture > img { display: block; max-inline-size: 100%; block-size: auto; }

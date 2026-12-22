@@ -6,7 +6,8 @@
     scrolls into view (blog.js); otherwise all three are drawn at once.
     One drawing per state, so they sit in a row on a wide column and stack
     on a narrow one instead of shrinking. ids are prefixed with the
-    diagram name. -#}
+    diagram name. A relay is outlined in the relay colour of a sky (dot-node),
+    a relay that is down in its dimmer colour (dot-ahead), dashed. -#}
 {%- set t = {
   en: {
     title: "Why 2 relays per zone, in 3 zones",
@@ -27,7 +28,7 @@
 }[lang] -%}
 {%- macro relay(x, y, down) -%}
 <g{% if down %} class="zone-down" opacity=".45"{% endif %}>
-<rect x="{{ x }}" y="{{ y }}" width="32" height="16" rx="3" fill="var(--surface-alt)" stroke="var(--fg-soft)" stroke-width="1.2"{% if down %} stroke-dasharray="3 3"{% endif %}/>
+<rect x="{{ x }}" y="{{ y }}" width="32" height="16" rx="3" fill="var(--surface-alt)" stroke="{{ 'var(--dot-ahead)' if down else 'var(--dot-node)' }}" stroke-width="1.2"{% if down %} stroke-dasharray="3 3"{% endif %}/>
 <circle cx="{{ x + 8 }}" cy="{{ y + 8 }}" r="2.5" fill="{{ 'var(--danger)' if down else 'var(--status-ok)' }}"/>
 <path d="M{{ x + 15 }} {{ y + 6 }}h11M{{ x + 15 }} {{ y + 10 }}h7" stroke="var(--fg-soft)" stroke-width="1.2" stroke-linecap="round"/>
 </g>
