@@ -12,17 +12,17 @@
   <div class="wrap">
     {% sky "route", lang, "hero" %}
     <div class="hero-text">
+      <p class="hero-pill">{{ t.hero_pill | safe }}</p>
       <div class="hero-intro">
-        <p class="hero-pill">{{ t.hero_pill | safe }}</p>
         <h1>{{ t.hero_h1 | safe }}</h1>
-        <p class="lead">{{ t.hero_p | safe }}</p>
-      </div>
-      <div class="hero-side">
         <ul class="hero-points" role="list">
           <li>{% icon "padlock", 24 %}<span><span class="point-t">{{ t.chip1_t | safe }}</span> <span class="point-s">{{ t.chip1_s | safe }}</span></span></li>
           <li>{% icon "lora", 24 %}<span><span class="point-t">{{ t.chip2_t | safe }}</span> <span class="point-s">{{ t.chip2_s | safe }}</span></span></li>
           <li>{% icon "check", 24 %}<span><span class="point-t">{{ t.chip3_t | safe }}</span> <span class="point-s">{{ t.chip3_s | safe }}</span></span></li>
         </ul>
+      </div>
+      <div class="hero-side">
+        <p class="lead">{{ t.hero_p | safe }}</p>
         <div class="hero-ctas">
           <a class="btn btn-primary" href="#how">{{ t.hero_cta_primary | safe }}</a>
           <a class="btn btn-ghost" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">{{ t.hero_cta_secondary | safe }}</a>
@@ -176,7 +176,7 @@
         <div class="tech">id = hash(secret)</div>
       </div>
     </div>
-      <div class="device-frame journey-phone reveal" role="img" aria-label="{{ t.hero_art }}">
+      <div class="device-frame journey-phone reveal" role="img" aria-label="{{ t.journey_phone }}">
         <div class="phone-screen" data-theme="light">
           <div class="phone-status"><span>18:06</span><span>✕ 4G</span></div>
           <div class="app-bar">
@@ -267,18 +267,18 @@
           </div>
           <div class="tl">
             <div class="tl-title">{{ t.ui_path | safe }}</div>
-            <div class="tl-item"><span class="tl-dot dot-you" aria-hidden="true"></span>
+            <div class="tl-item"><span class="tl-dot dot-you" aria-hidden="true">✎</span>
               <div><div class="tl-name">{{ t.ui_s1 | safe }}</div><div class="tl-sub">{{ t.ui_s1s | safe }}</div></div></div>
-            <div class="tl-item"><span class="tl-dot c-ble" aria-hidden="true"></span>
+            <div class="tl-item"><span class="tl-dot c-ble" aria-hidden="true">ᛒ</span>
               <div><div class="tl-name">{{ t.ui_s2 | safe }}</div><div class="tl-sub">Bluetooth LE · 18:04:09</div>
                 <div class="seen">{{ t.ui_s2w | safe }}</div></div></div>
-            <div class="tl-item"><span class="tl-dot c-lora" aria-hidden="true"></span>
+            <div class="tl-item"><span class="tl-dot c-lora" aria-hidden="true">≋</span>
               <div><div class="tl-name">{{ t.ui_s3 | safe }}</div><div class="tl-sub">LoRa 868 MHz · 12 km</div>
                 <div class="seen">{{ t.ui_s3w | safe }}</div></div></div>
-            <div class="tl-item"><span class="tl-dot c-net" aria-hidden="true"></span>
+            <div class="tl-item"><span class="tl-dot c-net" aria-hidden="true">◎</span>
               <div><div class="tl-name">{{ t.ui_s4 | safe }}</div><div class="tl-sub">{{ t.ui_s4s | safe }}</div>
                 <div class="seen">{{ t.ui_s4w | safe }}</div></div></div>
-            <div class="tl-item"><span class="tl-dot dot-ok" aria-hidden="true"></span>
+            <div class="tl-item"><span class="tl-dot dot-ok" aria-hidden="true">✓</span>
               <div><div class="tl-name">{{ t.ui_s5 | safe }}</div><div class="tl-sub">{{ t.ui_s5s | safe }}</div></div></div>
           </div>
         </div>
@@ -373,14 +373,14 @@
     <div class="layers">
       <div class="reveal">
         <div class="onion">
-          <div class="onion-label"><b class="c-ble">{{ t.on_1 | safe }}</b><span>{{ t.on_1s | safe }}</span></div>
+          <div class="onion-label"><b>{{ t.on_1 | safe }}</b><span>{{ t.on_1s | safe }}</span></div>
           <div class="l2">
-            <div class="onion-label"><b class="c-net">{{ t.on_2 | safe }}</b><span>{{ t.on_2s | safe }}</span></div>
+            <div class="onion-label"><b>{{ t.on_2 | safe }}</b><span>{{ t.on_2s | safe }}</span></div>
             <div class="hdr">
               <span>{{ t.on_h1 | safe }}</span><span>{{ t.on_h2 | safe }}</span><span>{{ t.on_h3 | safe }}</span><span>{{ t.on_h4 | safe }}</span><span>{{ t.on_h5 | safe }}</span><span>{{ t.on_h6 | safe }}</span>
             </div>
             <div class="l3">
-              <div class="onion-label"><b class="c-ok">{{ t.on_3 | safe }}</b><span>{{ t.on_3s | safe }}</span></div>
+              <div class="onion-label"><b>{{ t.on_3 | safe }}</b><span>{{ t.on_3s | safe }}</span></div>
               <div class="core">
                 <span>{{ t.on_c1 | safe }}</span><span>{{ t.on_c2 | safe }}</span><span>{{ t.on_c3 | safe }}</span><span>{{ t.on_c4 | safe }}</span>
               </div>
@@ -407,7 +407,7 @@
 
 <!-- IDENTITY -->
 <section class="section alt" id="identity">
-  <div class="wrap split">
+  <div class="wrap split has-diagram">
     <div class="idtree reveal">
       <div class="svg-scroll"><svg class="diagram" viewBox="0 0 560 340" role="img" aria-labelledby="id-title">
         <title id="id-title">{{ t.id_title }}</title>
@@ -551,22 +551,22 @@
     <p class="lead">{{ t.cta_p | safe }}</p>
     <div class="cta-grid">
       <a class="cta-card reveal" href="https://github.com/nakocorp/barking" target="_blank" rel="noopener">
-        {% icon "eye", 24 %}
+        {% icon "eye", 24, "control" %}
         <h3>{{ t.cc1_t | safe }}</h3>
         <p>{{ t.cc1_p | safe }}</p>
       </a>
       <a class="cta-card reveal" href="#node">
-        {% icon "machine", 24 %}
+        {% icon "machine", 24, "control" %}
         <h3>{{ t.cc2_t | safe }}</h3>
         <p>{{ t.cc2_p | safe }}</p>
       </a>
       <a class="cta-card reveal" href="https://github.com/nakocorp/barking/issues" target="_blank" rel="noopener">
-        {% icon "code", 24 %}
+        {% icon "code", 24, "control" %}
         <h3>{{ t.cc3_t | safe }}</h3>
         <p>{{ t.cc3_p | safe }}</p>
       </a>
       <a class="cta-card reveal" href="{{ site.labels[lang].sponsorUrl }}">
-        {% icon "heart", 24 %}
+        {% icon "heart", 24, "control" %}
         <h3>{{ t.cc4_t | safe }}</h3>
         <p>{{ t.cc4_p | safe }}</p>
       </a>

@@ -100,7 +100,13 @@ export default function (eleventyConfig) {
   // Ids on h2/h3 so a section can be linked (design spec §5.6). Existing ids
   // are matched too, so a heading never takes an id already on the page, and
   // two equal ids fail the build.
-  eleventyConfig.addPlugin(IdAttributePlugin, { selector: "[id],h2,h3" });
+  // A soft hyphen (a syllable break written into a heading) is not part of
+  // its id.
+  const slugify = eleventyConfig.getFilter("slugify");
+  eleventyConfig.addPlugin(IdAttributePlugin, {
+    selector: "[id],h2,h3",
+    slugify: (text) => slugify(text.replace(/\u00ad/g, "")),
+  });
 
   // Newest first, to the second: `date` may carry a time, so two articles
   // published the same day keep their order.

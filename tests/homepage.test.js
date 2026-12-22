@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 import home from "../src/_data/home.js";
-import { pictoSvg, sceneFragment } from "../lib/design.js";
+import { iconSvg, pictoSvg, sceneFragment } from "../lib/design.js";
 import { SERVED_ICONS } from "../eleventy.config.js";
 
 const SITE = "https://www.nakocorp.com";
@@ -94,6 +94,25 @@ test("both languages have the same strings, none empty, no em dash and no emoji"
       assert.ok(!value.includes("—"), `${lang}.${key} has an em dash`);
       assert.doesNotMatch(value, /[\p{Emoji_Presentation}★◎⌘]/u, `${lang}.${key} has an emoji or a decorative glyph`);
     }
+});
+
+test("the comparison is a table with a caption and scoped headers", async () => {
+  const { en, fr } = await pages();
+  for (const [html, lang] of [[en, "en"], [fr, "fr"]]) {
+    const table = /<table>[\s\S]*?<\/table>/.exec(html)[0];
+    assert.ok(table.includes(`<caption class="visually-hidden">${home[lang].cmp_caption}</caption>`));
+    assert.equal((table.match(/<th scope="col"/g) || []).length, 2);
+    assert.equal((table.match(/<th scope="row"/g) || []).length, 6);
+    assert.doesNotMatch(html, /role="(table|row|cell|columnheader)"/);
+  }
+});
+
+test("headings never skip a level", async () => {
+  const { en } = await pages();
+  const levels = [...main(en).matchAll(/<h([1-6])/g)].map((m) => Number(m[1]));
+  assert.equal(levels[0], 1);
+  for (let i = 1; i < levels.length; i++)
+    assert.ok(levels[i] <= levels[i - 1] + 1, `h${levels[i - 1]} then h${levels[i]}`);
 });
 
 test("motion is opt-in and finite: no infinite; animations only inside the no-preference query", async () => {
@@ -305,4 +324,51 @@ test("home page colours come from tokens: no hex in home.njk or site.css", async
   // Borders over shadows: no drop shadow, no glow, no gradient.
   assert.doesNotMatch(css, /box-shadow/);
   assert.doesNotMatch(css + tpl, /radialGradient|radial-gradient|linear-gradient/);
+});
+
+// The hero fragment switches its three regions by the figure's width, inside
+// each region's SVG. site.css repeats that switch so it holds from the first
+// paint. The two must agree, or between an old and a new width every region
+// is hidden and the hero goes blank.
+test("site.css holds the hero fragment's own region switch, width for width", async () => {
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const rule = /@container \(width ([<>]=?) (\d+px)\) \{\s*[^{]*?> \.sky(\[data-layout="(\w+)"\]|:not\(\[data-layout="(\w+)"\]\)) \{ display: none; \}/g;
+  const key = (m) => `${m[1]} ${m[2]} ${m[4] ? m[4] : `not ${m[5]}`}`;
+  const inSite = new Set([...css.matchAll(rule)].filter((m) => m[0].includes(".hero .sky-figure")).map(key));
+  for (const lang of ["en", "fr"]) {
+    const fragment = sceneFragment("route", lang, { hero: true });
+    const switches = [...fragment.matchAll(rule)].map(key);
+    assert.equal(switches.length, 4, `${lang}: the fragment switches its three regions in four rules`);
+    assert.deepEqual([...inSite].sort(), [...new Set(switches)].sort(),
+      `the hero's region switch in design/art/scenes/route.hero.${lang}.html changed: update the four .hero .sky-figure rules in src/assets/css/site.css to match`);
+  }
+});
+
+test("the hero's three points, the transport cards' zones and the contribute cards draw what they say", async () => {
+  const { en, fr } = await pages();
+  const icon = (name, size) => closed(iconSvg(name, size));
+  for (const [raw, lang] of [[en, "en"], [fr, "fr"]]) {
+    const html = closed(raw);
+    const points = /<ul class="hero-points"[\s\S]*?<\/ul>/.exec(section(html, null))[0];
+    const items = [...points.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+    assert.deepEqual(items.map((li) => ["padlock", "lora", "check"].find((n) => li.startsWith(icon(n, 24)))), ["padlock", "lora", "check"]);
+    const t = home[lang];
+    const zones = [...section(html, "how").matchAll(/<div class="zone">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+    assert.deepEqual(zones, [t.mz_a, t.mz_a, t.mz_b, t.mz_c]);
+    const cards = [...section(html, "contribute").matchAll(/<a class="cta-card[^"]*"[^>]*>\s*(<svg[\s\S]*?<\/svg>)/g)].map((m) => m[1]);
+    assert.deepEqual(cards.map((svg) => ["eye", "machine", "code", "heart"].find((n) => svg === icon(n, 24))), ["eye", "machine", "code", "heart"]);
+  }
+  // An icon inside a link is the icon of a control, so the guard against the
+  // sky's own shapes applies to it.
+  const tpl = await readFile("src/_includes/home.njk", "utf8");
+  for (const [, link] of tpl.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g))
+    for (const [call] of link.matchAll(/\{% icon [^%]*%\}/g)) assert.match(call, /"control" %\}$/, call);
+});
+
+test("the phones keep the app's own characters", async () => {
+  const { en, fr } = await pages();
+  for (const html of [en, fr]) {
+    const dots = [...section(html, "transparency").matchAll(/<span class="tl-dot [^"]*" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+    assert.deepEqual(dots, ["✎", "ᛒ", "≋", "◎", "✓"]);
+  }
 });

@@ -61,6 +61,9 @@ main p { margin: 0; }
 /* A word longer than its column (large text on a narrow screen) breaks
    rather than pushes the page sideways. */
 main { overflow-wrap: break-word; }
+/* Headings and table cells break with a hyphen at a syllable, in the page's
+   language; a word that still cannot fit breaks anywhere. */
+main :is(h1, h2, h3), .compare :is(th, td) { hyphens: auto; }
 
 .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
 .section { padding: var(--section-y) 0; }
@@ -102,11 +105,16 @@ main { overflow-wrap: break-word; }
 @container (width < 480px) { .hero .sky-figure > .sky[data-layout="wide"] { display: none; } }
 @container (width < 1080px) { .hero .sky-figure > .sky[data-layout="hero"] { display: none; } }
 @container (width >= 1080px) { .hero .sky-figure > .sky:not([data-layout="hero"]) { display: none; } }
-.hero-text { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 32px 64px; align-items: end; margin-top: 48px; }
-.hero-pill { display: inline-block; font-family: var(--mono); font-size: var(--size-caption); line-height: 1.5; padding: 4px 12px; border-radius: var(--radius-tag); border: 1px solid var(--border); color: var(--fg-muted); }
-.hero h1 { font-size: var(--size-display-hero); line-height: 1.1; letter-spacing: -0.03em; margin: 20px 0 24px; text-wrap: balance; }
+/* The words under the scene: the tag across, then two columns that share a
+   top edge, the headline with its three points on the left, the lead and the
+   actions on the right, so the primary action is in the first screen. */
+.hero-text { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 0 64px; align-items: start; margin-top: 32px; }
+.hero-pill { grid-column: 1 / -1; justify-self: start; margin: 0 0 20px; }
+.hero-side > .lead { margin: 0 0 32px; }
+.hero-pill { display: block; font-family: var(--mono); font-size: var(--size-caption); line-height: 1.5; padding: 4px 12px; border-radius: var(--radius-tag); border: 1px solid var(--border); color: var(--fg-muted); }
+.hero h1 { font-size: var(--size-display-hero); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 32px; text-wrap: balance; }
 .hero h1 em { font-style: normal; color: var(--accent); }
-.hero-points { list-style: none; margin: 0 0 32px; padding: 0; display: grid; gap: 16px; }
+.hero-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .hero-points li { display: flex; gap: 12px; align-items: flex-start; color: var(--fg); line-height: 1.5; }
 .hero-points .icon { align-self: flex-start; }
 .point-t { font-family: var(--mono); font-size: var(--size-body); font-weight: 500; }
@@ -174,15 +182,15 @@ main { overflow-wrap: break-word; }
 .compare thead .col-barking { background: color-mix(in srgb, var(--accent) 5%, var(--surface-alt)); }
 .yes, .compare .yes { color: var(--status-ok); font-weight: 600; }
 .no { color: var(--danger); }
-.plan { display: inline-block; margin-inline-start: 4px; color: var(--warn-fg); font-family: var(--mono); font-size: var(--size-caption); background: var(--warn-bg); padding: 2px 6px; border-radius: var(--radius-tag); }
+/* A tag that holds a word too long for its cell breaks it anywhere. */
+.plan { overflow-wrap: anywhere; display: inline-block; margin-inline-start: 4px; color: var(--warn-fg); font-family: var(--mono); font-size: var(--size-caption); background: var(--warn-bg); padding: 2px 6px; border-radius: var(--radius-tag); }
 
-/* Transport colour classes: --c for a card's edge, an onion layer, a stop
-   of the path in the phone. The dots' transport colours reach 3:1 on Paper. */
+/* Transport colour classes: --c for a card's edge and a stop of the path
+   in the phone. The dots' transport colours reach 3:1 on Paper. */
 .c-ble { --c: var(--dot-ble); }
 .c-wifi { --c: var(--dot-wifi); }
 .c-lora { --c: var(--dot-lora); }
 .c-net { --c: var(--dot-net); }
-.c-ok { --c: var(--status-ok); }
 
 /* HOW: the transports scene, then the four cards, each with its transport's
    3px top edge and the zone it serves. */
@@ -202,7 +210,7 @@ main { overflow-wrap: break-word; }
 .step h3 { font-size: var(--size-heading-card); margin-bottom: 8px; }
 .step p { font-size: var(--size-body-sm); line-height: 1.6; color: var(--fg-muted); }
 .step .tech { margin-top: 16px; font-family: var(--mono); font-size: var(--size-caption); color: var(--fg-muted); }
-.journey-phone { position: sticky; top: 96px; }
+.journey-phone { position: sticky; top: 96px; align-self: start; }
 
 .receipt { margin-top: 40px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 40px; align-items: center; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 36px; }
 .receipt h3 { font-size: var(--size-heading-feature); margin-bottom: 12px; }
@@ -233,9 +241,8 @@ main { overflow-wrap: break-word; }
 .tl { padding: 16px; flex: 1; }
 .tl-title { font-size: var(--size-caption); font-weight: 600; color: var(--fg-soft); margin: 0 0 12px; }
 .tl-item { display: grid; grid-template-columns: 24px 1fr; gap: 12px; position: relative; padding-bottom: 12px; }
-.tl-item:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 22px; bottom: 0; border-left: 2px dashed var(--border-strong); }
-/* Each hop is a lit dot of its transport, the sky's own mark; the line under it names the transport. */
-.tl-dot { justify-self: center; margin-top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--c); position: relative; z-index: 1; }
+.tl-item:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; border-left: 2px dashed var(--border-strong); }
+.tl-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--size-caption); color: var(--on-brand); background: var(--c); }
 .dot-you { --c: var(--brand); }
 .dot-ok { --c: var(--status-ok); }
 .tl-name { font-size: 0.8125rem; font-weight: 600; }
@@ -245,17 +252,18 @@ main { overflow-wrap: break-word; }
 
 /* SECURITY */
 .layers { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 48px; align-items: start; margin-top: 48px; }
-.onion { border-radius: var(--radius-panel); padding: 20px; border: 2px dashed var(--dot-ble); background: color-mix(in srgb, var(--dot-ble) 6%, transparent); }
+/* The onion nests on the surface steps with hairlines; no layer carries a
+   colour. The outer layer is planned, so its hairline is dotted. */
+.onion { border-radius: var(--radius-panel); padding: 20px; border: 1px dotted var(--border-control); background: var(--surface-alt); }
 .onion-label { font-family: var(--mono); font-size: var(--size-caption); display: flex; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-/* Layer names: fg on Paper (the border carries the colour), coloured on Ink. */
 .onion-label b { font-weight: 600; color: var(--fg); }
 .onion-label span { color: var(--fg-muted); }
-.onion .l2 { border-radius: var(--radius-card); padding: 16px; border: 2px solid var(--dot-net); background: color-mix(in srgb, var(--dot-net) 6%, transparent); }
-.onion .l3 { border-radius: var(--radius-chip); padding: 16px; border: 2px solid var(--status-ok); background: color-mix(in srgb, var(--status-ok) 7%, transparent); margin-top: 12px; }
-.onion .core { border-radius: var(--radius-tile); padding: 16px; background: var(--wash); margin-top: 12px; font-family: var(--mono); font-size: var(--size-caption); color: var(--fg); display: flex; flex-wrap: wrap; gap: 8px; }
+.onion .l2 { border-radius: var(--radius-card); padding: 16px; border: 1px solid var(--border-strong); background: var(--surface-card); }
+.onion .l3 { border-radius: var(--radius-chip); padding: 16px; border: 1px solid var(--border-strong); background: var(--surface-alt); margin-top: 12px; }
+.onion .core { border-radius: var(--radius-tile); padding: 16px; background: var(--surface-card); border: 1px solid var(--border); margin-top: 12px; font-family: var(--mono); font-size: var(--size-caption); color: var(--fg); display: flex; flex-wrap: wrap; gap: 8px; }
 .onion .core span { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-tag); padding: 4px 8px; }
 .hdr { display: flex; flex-wrap: wrap; gap: 8px; }
-.hdr span { font-family: var(--mono); font-size: var(--size-caption); background: color-mix(in srgb, var(--dot-net) 12%, transparent); color: var(--fg-muted); border-radius: var(--radius-tag); padding: 4px 8px; }
+.hdr span { font-family: var(--mono); font-size: var(--size-caption); background: var(--surface-alt); border: 1px solid var(--border); color: var(--fg-muted); border-radius: var(--radius-tag); padding: 4px 8px; }
 
 /* Threats: the attack after `cross`, the answer after `check`, both 12px
    pixel icons drawn as masks in the colour of their words. */
@@ -303,7 +311,8 @@ main { overflow-wrap: break-word; }
 .pq-flag.is-warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-border); }
 .pq-flag.is-ok { color: var(--status-ok); background: var(--ok-bg); border-color: transparent; }
 .pq-plus { align-self: center; font-family: var(--mono); font-size: 1.5rem; color: var(--fg-muted); }
-/* The join: the set's `arrow`, 24px, as a mask in the colour of the plus. */
+/* The join of "key and key joined into padlock": the set's `arrow`, 24px,
+   a mask in the colour of the plus, hidden from assistive technology. */
 .pq-arrow {
   align-self: center;
   inline-size: 24px;
@@ -331,12 +340,16 @@ main { overflow-wrap: break-word; }
 .pq-links { display: flex; flex-wrap: wrap; gap: 8px 24px; font-family: var(--mono); font-size: var(--size-body-sm); }
 .pq-links a { display: inline-flex; align-items: center; gap: 4px; min-block-size: 24px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
 .pq-links a:hover { text-decoration-color: currentColor; }
+@media (pointer: coarse) { .pq-links a { min-block-size: 44px; } }
 .pq-src { font-family: var(--mono); font-size: 0.8125rem; color: var(--fg-muted); }
 .pq-src a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 3px; }
 
 /* IDENTITY and NODE: a dot pictogram above the eyebrow. */
 .split .picto { margin-bottom: 16px; }
-.idtree { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 32px; }
+/* The key tree is drawn 560 wide and reads down to 480: its column is the
+   wider one, so it shows whole at every width from 1080px up. */
+.split.has-diagram { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 56px; }
+.idtree { background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-panel); padding: 20px; }
 .idtree svg { width: 100%; height: auto; display: block; }
 .idtree .it { font: 600 13px var(--mono); fill: var(--fg); }
 .idtree .it-danger { fill: var(--danger); }
@@ -411,16 +424,6 @@ main { overflow-wrap: break-word; }
 .svg-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .svg-scroll svg { display: block; width: 100%; height: auto; min-width: 480px; }
 
-/* INK-ONLY COLOURING: on Ink the transport colours are light enough for text,
-   so a few labels take them. Same rules for the toggle and for a dark system
-   without a choice. */
-:root[data-theme="dark"] .onion-label b { color: var(--c); }
-:root[data-theme="dark"] .hdr span { color: var(--dot-net); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .onion-label b { color: var(--c); }
-  :root:not([data-theme="light"]) .hdr span { color: var(--dot-net); }
-}
-
 /* MOTION: opt-in, and finite. Without JS, or with reduced motion, nothing
    is hidden and nothing moves. The scenes' motion is sky.css's. */
 @media (prefers-reduced-motion: no-preference) {
@@ -441,6 +444,7 @@ main { overflow-wrap: break-word; }
   .pillars .pillar:last-child { grid-column: span 2; }
   .transports, .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-text, .split, .layers, .receipt, .journey-body { grid-template-columns: minmax(0, 1fr); }
+  .hero-side { margin-top: 32px; }
   .receipt > * { min-width: 0; }
   .journey-phone { position: static; justify-self: center; }
   .pq-head { grid-template-columns: minmax(0, 1fr); gap: 24px; }
@@ -458,10 +462,9 @@ main { overflow-wrap: break-word; }
   .hero h1 { font-size: max(var(--size-heading-mobile), min(2.25rem, 13vw)); }
   .h2, .cta h2 { font-size: var(--size-heading-mobile); }
   .lead { font-size: 1rem; }
-  main :is(h1, h2, h3), .compare { hyphens: auto; }
   .pillars, .transports, .journey, .roadmap, .cta-grid, .feature-list, .node-facts { grid-template-columns: minmax(0, 1fr); }
   .pillars .pillar:last-child { grid-column: auto; }
-  .compare th, .compare td { padding: 12px 8px; font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .compare th, .compare td { padding: 12px 8px; font-size: 0.8125rem; }
   .compare thead td { width: 40%; }
   .receipt, .idtree { padding: 20px; }
   .pq-lock { padding: 20px; margin-top: 40px; }

@@ -21,7 +21,8 @@ const KINDS = new Set([
 // Task 5 replaces the drawn covers of the blog with scenes.
 const COVER_ART_UNTIL_TASK_5 = "cover-art";
 // For good: the phone mock-ups of the home page picture the app, whose own
-// glyphs (✓✓ delivered, ● verified, ✎ ≋ on the path) are content there.
+// characters are content there: ‹ back, ✕ and ●●● in the status bar, ● verified,
+// ✓✓ delivered, ↑ send, and ✎ ᛒ ≋ ◎ ✓ for the stops of the path.
 const PICTURES_THE_APP = "phone-screen";
 
 const GLYPHS = /[◐○●✗✓]/;
