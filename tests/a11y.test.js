@@ -86,3 +86,25 @@ test("the spending chart says each month's split in words beside its bar, not on
     }
   }
 });
+
+// When the last of an `animation` shorthand's animations ends, in seconds:
+// the largest delay + duration × iterations.
+function animationEnd(value) {
+  return Math.max(...value.split(",").map((one) => {
+    const times = [...one.matchAll(/(?<![\w-])([\d.]+)(m?s)\b/g)].map(([, n, unit]) => Number(n) / (unit === "ms" ? 1000 : 1));
+    const iterations = Number(/\s(\d+)(?:\s|$)/.exec(one.replace(/cubic-bezier\([^)]*\)/g, ""))?.[1] ?? 1);
+    const [duration = 0, delay = 0] = times;
+    return delay + duration * iterations;
+  }));
+}
+
+test("the packet that travels in a diagram stops within five seconds, and waits until its figure is in view", async () => {
+  const css = await readFile("src/assets/blog/blog.css", "utf8");
+  const motion = block(css, "@media (prefers-reduced-motion: no-preference) {");
+  const packet = /animation:\s*([^;]+);/.exec(rulesFor(motion, ".diagram-packet"))?.[1];
+  assert.ok(packet, "the packet's animation");
+  assert.ok(animationEnd(packet) <= 5, `the packet moves for ${animationEnd(packet)} s; more than 5 s needs a way to pause it`);
+  assert.match(rulesFor(motion, ".prose figure.will-reveal:not(.in) .diagram-packet"), /animation-play-state:\s*paused/);
+  // The measure reads what it should: three trips of 6 s were 18.8 s.
+  assert.equal(animationEnd("travel 6s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 18s"), 18.8);
+});
