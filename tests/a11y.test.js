@@ -58,7 +58,7 @@ function page(path) {
     const out = await buildSite();
     try {
       const pages = {};
-      for (const p of ["en/transparency", "fr/transparence"]) pages[p] = await readFile(join(out, p, "index.html"), "utf8");
+      for (const p of ["en/transparency", "fr/transparence", "", "fr"]) pages[p] = await readFile(join(out, p, "index.html"), "utf8");
       return pages;
     } finally {
       await rm(out, { recursive: true, force: true });
@@ -107,4 +107,16 @@ test("the packet that travels in a diagram stops within five seconds, and waits 
   assert.match(rulesFor(motion, ".prose figure.will-reveal:not(.in) .diagram-packet"), /animation-play-state:\s*paused/);
   // The measure reads what it should: three trips of 6 s were 18.8 s.
   assert.equal(animationEnd("travel 6s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 18s"), 18.8);
+});
+
+test("the French home page says its technical lines in French, and marks the English names it keeps", async () => {
+  const lines = (html) => [...html.matchAll(/<div class="tech">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+  const en = lines(await page(""));
+  const fr = lines(await page("fr"));
+  assert.equal(fr.length, 6);
+  assert.equal(en.length, fr.length);
+  // English words the French page used to show as they were.
+  for (const line of fr) assert.doesNotMatch(line.replace(/<span lang="en">[^<]*<\/span>/g, ""), /\b(planned|persistent|outbox|hop limit|expiry|resumable|fetch|wake-up|proof of work|double ratchet)\b/i, line);
+  assert.ok(fr.some((line) => /<span lang="en">/.test(line)), "an English name kept in French is marked");
+  assert.ok(en.some((line) => /planned/.test(line)), "the English page keeps its words");
 });

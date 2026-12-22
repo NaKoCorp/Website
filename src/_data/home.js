@@ -1,6 +1,7 @@
 // Homepage strings, English and French, each written by hand (never
 // machine-translated). Both languages have the same keys (tests/homepage.test.js).
-// A value may hold inline HTML (<em>, <strong>, <b>): the template prints it as is.
+// A value may hold inline HTML (<em>, <strong>, <b>, and <span lang="en"> for an
+// English name kept in French): the template prints it as is.
 export default {
   en: {
     meta_title: "Barking: the messenger that works without internet",
@@ -82,6 +83,12 @@ export default {
     j5_p: "Your contact's device checks its mailboxes (or is woken up on iOS), downloads the packet from any relay and decrypts it. Only it can.",
     j6_t: "Receipt erases the copies",
     j6_p: "The recipient reveals a secret that only they knew. Every relay holding a copy can check it and delete the packet, and phones in the mesh will too.",
+    j1_tech: "double ratchet · X25519 + ML-KEM-768",
+    j2_tech: "SQLCipher · persistent outbox",
+    j3_tech: "planned · hop limit + expiry",
+    j4_tech: "QUIC · S/Kademlia · proof of work",
+    j5_tech: "resumable fetch · wake-up push",
+    j6_tech: "id = hash(secret)",
     r_eyebrow: "// receipts by revealed secret",
     r_h3: "Delivered once means deleted everywhere.",
     r_p: "A packet's ID is the hash of a secret sealed inside it. To acknowledge it, the recipient publishes that secret. Any relay can verify it, without learning who sent it, and deletes its copy. Once the mesh exists, a message already delivered over it will not travel the internet afterwards.",
@@ -333,6 +340,12 @@ export default {
     j5_p: "L'appareil de votre contact relève ses boîtes (ou est réveillé sur iOS), télécharge le paquet depuis n'importe quel relais et le déchiffre. Lui seul le peut.",
     j6_t: "L'accusé efface les copies",
     j6_p: "Le destinataire révèle un secret que lui seul connaissait. Chaque relais qui garde une copie peut le vérifier et supprimer le paquet, et les téléphones du mesh le pourront aussi.",
+    j1_tech: "<span lang=\"en\">Double Ratchet</span> · X25519 + ML-KEM-768",
+    j2_tech: "SQLCipher · file d'envoi persistante",
+    j3_tech: "prévu · nombre de sauts limité + expiration",
+    j4_tech: "QUIC · S/Kademlia · preuve de travail",
+    j5_tech: "relève qui reprend · push de réveil",
+    j6_tech: "id = hash(secret)",
     r_eyebrow: "// accusés par secret révélé",
     r_h3: "Livré une fois, supprimé partout.",
     r_p: "L'identifiant d'un paquet est le hash d'un secret scellé à l'intérieur. Pour accuser réception, le destinataire publie ce secret. N'importe quel relais peut le vérifier, sans apprendre qui l'a envoyé, et supprime sa copie. Une fois le mesh en place, un message déjà livré par le mesh ne partira pas sur internet ensuite.",
