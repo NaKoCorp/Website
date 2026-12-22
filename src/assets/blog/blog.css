@@ -285,8 +285,9 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   line-height: 1.6;
 }
 .warning b, .warning strong { color: var(--warn-strong); }
-/* The `warning` pixel icon, 24px, on the first line of the words. */
-.warning > .icon { align-self: flex-start; margin-top: max(0px, 1em + (1lh - 24px) / 2); }
+/* The `warning` pixel icon, 24px, on the first line of the words, in the
+   colour of its title beside it. */
+.warning > .icon { color: var(--warn-strong); align-self: flex-start; margin-top: max(0px, 1em + (1lh - 24px) / 2); }
 
 /* RELEASE NOTE: what changed in Barking since the article. A full border
    in the accent wash, so it reads apart from the prototype warning. */
@@ -347,8 +348,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 }
 .post-nav a { display: flex; flex-direction: column; gap: 4px; color: var(--fg); font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); }
 .post-nav a:hover { color: var(--accent-hover); }
-.post-nav a span { font-weight: 400; font-size: var(--size-caption); color: var(--fg-soft); }
+.post-nav a span { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: var(--size-caption); color: var(--fg-soft); }
 .post-nav-next { grid-column: 2; text-align: right; }
+.post-nav-next span { justify-content: flex-end; }
+/* "Previous" draws the set's arrow turned back, as an open chevron is the
+   set's chevron turned. */
+.post-nav-prev .icon { scale: -1 1; }
 
 /* DIAGRAMS */
 .diagram { display: block; width: 100%; color: var(--fg); }
@@ -1014,6 +1019,7 @@ html { scrollbar-color: var(--fg-soft) transparent; accent-color: var(--purple);
   .index-tools { margin-bottom: 32px; }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav-next { grid-column: 1; text-align: left; }
+  .post-nav-next span { justify-content: flex-start; }
   /* Below ~600px a 640-wide diagram would set its 13px labels under 8px. */
   .prose figure > .diagram { min-width: 600px; }
   /* A wide table scrolls on its own instead of widening the page (in its

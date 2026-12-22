@@ -26,6 +26,11 @@ const COVER_ART_UNTIL_TASK_5 = "cover-art";
 const SITE_CSS_UNTIL_TASK_4 = join("css", "site.css");
 
 const GLYPHS = /[◐○●✗✓]/;
+// Arrows drawn as characters. In running prose an arrow is content ("Alice →
+// Bob"); it stands for an icon when it is the whole text of an element, or
+// when it opens or closes the text of a control (a link that goes on).
+const ARROWS = /[→←↗]/;
+const ARROW_EDGE = /^[→←↗]|[→←↗]$/;
 const ICON_SIZES = ["12", "24", "36"];
 const CONTROLS = new Set(["a", "button", "summary"]);
 
@@ -206,16 +211,20 @@ test("no control draws the relay or the phone grid", async () => {
   assert.deepEqual(found, []);
 });
 
-test("no page uses ◐ ○ ● ✗ ✓ as an icon", async () => {
+test("no page uses ◐ ○ ● ✗ ✓, or an arrow character, as an icon", async () => {
   // Inside pre, code and the text of a drawing they are content.
   const content = new Set(["pre", "code", "svg", "script", "style"]);
   const found = [];
   for (const { file, scopes } of await trees()) {
     for (const scope of scopes) {
       for (const node of walk(scope)) {
-        if (node.text === undefined || !GLYPHS.test(node.text)) continue;
+        if (node.text === undefined) continue;
         if (ancestor(node, (p) => content.has(p.name))) continue;
-        found.push(`${file}: ${node.text.trim().slice(0, 60)}`);
+        const text = node.text.trim();
+        const arrowIcon =
+          ARROWS.test(text) && (/^[→←↗\s]+$/.test(text) || (ARROW_EDGE.test(text) && ancestor(node, (p) => CONTROLS.has(p.name))));
+        if (!GLYPHS.test(text) && !arrowIcon) continue;
+        found.push(`${file}: ${text.slice(0, 60)}`);
       }
     }
   }
@@ -224,7 +233,7 @@ test("no page uses ◐ ○ ● ✗ ✓ as an icon", async () => {
   for (const file of (await readdir(dir, { recursive: true })).filter((f) => f.endsWith(".css"))) {
     if (file === SITE_CSS_UNTIL_TASK_4) continue;
     const css = await readFile(join(dir, file), "utf8");
-    for (const [decl] of css.matchAll(/content:[^;}]*/g)) if (GLYPHS.test(decl)) found.push(`${file}: ${decl}`);
+    for (const [decl] of css.matchAll(/content:[^;}]*/g)) if (GLYPHS.test(decl) || ARROWS.test(decl)) found.push(`${file}: ${decl}`);
   }
   assert.deepEqual([...new Set(found)], []);
 });
@@ -281,4 +290,22 @@ test("header: the lockup, the logo and the cockerel are unchanged; the menu butt
     for (const trigger of elements(root, "button").filter((b) => classes(b).includes("nav-group-trigger")))
       assert.deepEqual(await drawn(trigger), [["chevron", "12"]], file);
   }
+});
+
+test("previous and next links draw the set's arrow, hidden; previous turns it in CSS", async () => {
+  let links = 0;
+  for (const { file, html, scopes } of await trees()) {
+    for (const scope of scopes) {
+      for (const a of elements(scope, "a").filter((n) => n.attrs.rel === "prev" || n.attrs.rel === "next")) {
+        const icons = elements(a, "svg").filter((svg) => classes(svg).includes("icon"));
+        assert.equal(icons.length, 1, `${file}: ${a.attrs.rel}`);
+        assert.equal(await iconName(html, icons[0]), "arrow", `${file}: ${a.attrs.rel}`);
+        assert.equal(icons[0].attrs["aria-hidden"], "true");
+        links++;
+      }
+    }
+  }
+  assert.ok(links > 20, `${links} links`);
+  const css = await readFile("src/assets/blog/blog.css", "utf8");
+  assert.match(css, /\.post-nav-prev \.icon\s*\{[^}]*scale:\s*-1 1/);
 });

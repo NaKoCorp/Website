@@ -1,13 +1,13 @@
 {#- The site header, on every page: Barking lockup, section links, EN / FR,
     GitHub, theme toggle. One list of links: inline when the row has room
     (chrome.css, from 67.5625em: 1081px at the default text size), else a
-    native popover opened by the Menu button, which works without JS. Two groups hold related pages: Barking
-    (the homepage sections and the network map) and Sponsor (sponsor page,
-    transparency, running a relay). Inline, each group is a button that opens
-    its own popover under it, with one line per page saying what is there; in
-    the Menu panel the groups are shown open, under their names. Neither needs
-    a script. The lockup and the section links go to the homepage of the
-    page's language. -#}
+    native popover opened by the Menu button, which works without JS. Two
+    groups hold related pages: Barking (the homepage sections and the
+    network map) and Sponsor (sponsor page, transparency, running a relay).
+    Inline, each group is a button that opens its own popover under it, with
+    one line per page saying what is there; in the Menu panel the groups are
+    shown open, under their names. Neither needs a script. The lockup and
+    the section links go to the homepage of the page's language. -#}
 {%- set l = site.labels[lang] -%}
 {%- set gh = "https://github.com/nakocorp/barking" -%}
 {%- set url = page.url | string -%}
@@ -20,9 +20,13 @@
   {%- for s in docs.toc[docs.versions[0].id] or [] %}{% if s.id == "server" %}{% set relayUrl = "/" + lang + "/docs/server/" %}{% endif %}{% endfor -%}
 {%- endif -%}
 {#- Pixel icons of the set (design/DESIGN.md, Pictograms and icons): each
-    beside its word, so hidden from assistive technology. -#}
+    beside its word, so hidden from assistive technology. An icon that
+    shows a direction trails its word (a disclosure, a link that goes on);
+    any other icon comes first. 12px beside the header's small text, 24px
+    beside the Menu panel's. -#}
 {%- set chevron -%}{% icon "chevron", 12, "control" %}{%- endset -%}
 {%- set arrow -%}{% icon "arrow", 12, "control" %}{%- endset -%}
+{%- set arrowMenu -%}{% icon "arrow", 24, "control" %}{%- endset -%}
 <header class="site-nav">
   <div class="blog-wrap nav-inner">
     <a class="brand" href="{{ l.homeUrl }}" aria-label="Barking"{% if page.url == l.homeUrl %} aria-current="page"{% endif %}>
@@ -55,7 +59,7 @@
             <li><a href="{{ relayUrl }}"><span class="nav-item-title">{{ l.navRelay }}</span><span class="nav-item-hint">{{ l.navRelayHint }}</span></a></li>
           </ul>
         </li>
-        <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub{{ arrow | safe }}</a></li>
+        <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub{{ arrowMenu | safe }}</a></li>
       </ul>
     </nav>
     <div class="nav-right">

@@ -15,7 +15,7 @@ layout: layouts/base.njk
 {%- if item.latestUrl %}
 <div class="docs-old" role="note">
   <div class="blog-wrap">
-    <p>{{ l.oldVersion | replace("{old}", item.release) | replace("{latest}", docs.versions[0].release) }} <a href="{{ item.latestUrl }}">{{ l.oldVersionLink }} {% icon "arrow", 12, "control" %}</a></p>
+    <p>{{ l.oldVersion | replace("{old}", item.release) | replace("{latest}", docs.versions[0].release) }} <a href="{{ item.latestUrl }}">{{ l.oldVersionLink }} {% icon "arrow", 24, "control" %}</a></p>
   </div>
 </div>
 {%- endif %}

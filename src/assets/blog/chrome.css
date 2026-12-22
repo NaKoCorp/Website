@@ -117,6 +117,19 @@
 @media (pointer: coarse) {
   .site-nav .menu-button { min-block-size: 44px; }
 }
+/* Under a coarse pointer, the group buttons and the GitHub button keep
+   their look in the header's row and grow their target instead: a box
+   laid over them, 44px high at least (and wide), centred, that takes the
+   tap and moves nothing. The row's other targets sit further apart than
+   it reaches. */
+@media (pointer: coarse) {
+  .site-nav :is(.nav-group-trigger, .nav-gh) { position: relative; }
+  .site-nav :is(.nav-group-trigger, .nav-gh)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
 .site-nav .nav-list {
   /* Below the header; browsers without anchor() keep the first value. */
   position: fixed;
@@ -279,10 +292,9 @@
     .site-nav .nav-sub { top: 64px; left: 50%; translate: -50% 0; margin: 0; }
   }
 }
-/* The chevron turns; the open list fades and drops 4px from its button;
-   it closes at once. */
+/* The open list fades and drops 4px from its button; it closes at once.
+   The chevron turns in one step: a pixel icon is never smoothed. */
 @media (width >= 67.5625em) and (prefers-reduced-motion: no-preference) {
-  .site-nav .nav-group-trigger .icon { transition: rotate .2s cubic-bezier(.2, .7, .2, 1); }
   .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
     transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
   }

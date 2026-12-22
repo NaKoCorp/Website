@@ -40,8 +40,8 @@ layout: layouts/base.njk
       {% include "partials/cta.njk" %}
       {%- if older or newer %}
       <nav class="post-nav" aria-label="{{ l.previous }} / {{ l.next }}">
-        {%- if older %}<a class="post-nav-prev" href="{{ older.url }}" rel="prev"><span>← {{ l.previous }}</span>{{ older.data.title }}</a>{% endif %}
-        {%- if newer %}<a class="post-nav-next" href="{{ newer.url }}" rel="next"><span>{{ l.next }} →</span>{{ newer.data.title }}</a>{% endif %}
+        {%- if older %}<a class="post-nav-prev" href="{{ older.url }}" rel="prev"><span>{% icon "arrow", 12, "control" %}{{ l.previous }}</span>{{ older.data.title }}</a>{% endif %}
+        {%- if newer %}<a class="post-nav-next" href="{{ newer.url }}" rel="next"><span>{{ l.next }}{% icon "arrow", 12, "control" %}</span>{{ newer.data.title }}</a>{% endif %}
       </nav>
       {%- endif %}
     </div>

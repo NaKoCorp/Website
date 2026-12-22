@@ -33,6 +33,9 @@
 .funding-tabs a[aria-current] { color: var(--fg); font-weight: 600; background: var(--surface-card); box-shadow: 0 0 0 1px var(--border-strong); }
 /* Each tab: its 24px pixel icon, then its word, both in the word's colour. */
 .funding-tabs a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .funding-tabs a { min-block-size: 44px; }
+}
 
 /* ACTIONS: the one button, and the way to the invoices beside it. */
 .prose .sponsor-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
@@ -60,8 +63,7 @@
 .ledger-link-text { display: grid; gap: 2px; }
 .ledger-link-title { font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); }
 .ledger-link-meta { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.prose .ledger-link > .icon:last-child { margin-left: auto; transition: translate .2s cubic-bezier(.2, .7, .2, 1); }
-.prose .ledger-link:hover > .icon:last-child { translate: 4px 0; }
+.prose .ledger-link > .icon:last-child { margin-left: auto; }
 
 /* ZONES: three states of the relay core, in a row, stacked when narrow. */
 .prose .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -207,7 +209,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .funding-tabs a, .prose .ledger-link, .prose .ledger-link > .icon:last-child { transition: none; }
+  .funding-tabs a, .prose .ledger-link { transition: none; }
 }
 @media (forced-colors: active) {
   .goal-part, .goal-fill, .spend-seg, .spend-swatch, .goal-swatch, .spend-share::after { forced-color-adjust: none; }

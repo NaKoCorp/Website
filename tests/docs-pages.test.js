@@ -246,6 +246,9 @@ test("a page carries the copy labels, steps and callouts the script and styles u
   assert.match(html, /<ol class="steps" role="list">/);
   assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
   assert.match(html, /<aside class="callout callout-warning">/);
+  // docs.js puts the copy button's icons beside its word, from the page.
+  for (const name of ["copy", "done"])
+    assert.match(html, new RegExp(`<template data-copy-icon="${name}"><svg class="icon"[^>]* width="12" height="12"[^>]*>[\\s\\S]*?</svg></template>`), name);
 });
 
 test("the sidebar and on-this-page list, written twice, repeat no id", async () => {

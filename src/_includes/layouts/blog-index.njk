@@ -55,7 +55,7 @@ layout: layouts/base.njk
       <h2><a class="feature-link" href="{{ lead.url }}">{{ lead.data.title }}</a></h2>
       <p class="feature-desc">{{ lead.data.description }}</p>
       <p class="article-meta">{% set postDate = lead.date %}{% set postUpdated = (false if lead.data.release else lead.data.updated) %}{% include "partials/post-dates.njk" %}<span aria-hidden="true">·</span><span>{{ lead.content | readingTime }} {{ l.minRead }}</span>{%- if lead.data.release %}<span aria-hidden="true">·</span><span class="release-mark">{{ l.releaseMark }} v{{ lead.data.release.version }}</span>{% endif %}<span class="read-mark" data-read-key="{{ lead.data.translationKey }}" hidden><span aria-hidden="true">·</span>{{ l.readMark }}</span></p>
-      <span class="feature-cta" aria-hidden="true">{{ l.readArticle }} {% icon "arrow", 12 %}</span>
+      <span class="feature-cta" aria-hidden="true">{{ l.readArticle }} {% icon "arrow", 24 %}</span>
     </div>
   </div>
   {%- if posts.length > 1 %}

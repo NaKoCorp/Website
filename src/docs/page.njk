@@ -57,8 +57,8 @@ permalink: "{{ doc.url }}"
     </div>
     {%- if doc.prev or doc.next %}
     <nav class="post-nav docs-pager" aria-label="{{ l.previous }} / {{ l.next }}">
-      {%- if doc.prev %}<a class="post-nav-prev" href="{{ doc | docsUrl(doc.prev.path) }}" rel="prev"><span>← {{ l.previous }}</span>{{ doc.prev.title }}</a>{% endif %}
-      {%- if doc.next %}<a class="post-nav-next" href="{{ doc | docsUrl(doc.next.path) }}" rel="next"><span>{{ l.next }} →</span>{{ doc.next.title }}</a>{% endif %}
+      {%- if doc.prev %}<a class="post-nav-prev" href="{{ doc | docsUrl(doc.prev.path) }}" rel="prev"><span>{% icon "arrow", 12, "control" %}{{ l.previous }}</span>{{ doc.prev.title }}</a>{% endif %}
+      {%- if doc.next %}<a class="post-nav-next" href="{{ doc | docsUrl(doc.next.path) }}" rel="next"><span>{{ l.next }}{% icon "arrow", 12, "control" %}</span>{{ doc.next.title }}</a>{% endif %}
     </nav>
     {%- endif %}
   </article>

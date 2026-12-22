@@ -38,10 +38,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-bar summary::-webkit-details-marker,
 .docs-fold > summary::-webkit-details-marker,
 .docs-sidebar summary::-webkit-details-marker { display: none; }
+/* It turns in one step: a pixel icon is never smoothed. */
 :is(.docs-version, .docs-section, .docs-fold)[open] > summary > .icon:last-child { rotate: 180deg; }
-@media (prefers-reduced-motion: no-preference) {
-  :is(.docs-version, .docs-section, .docs-fold) > summary > .icon:last-child { transition: rotate .2s ease; }
-}
 
 /* DOCS BAR: under the site nav, sticky, one line. */
 .docs-bar {
@@ -86,6 +84,19 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .docs-version > summary:hover, .docs-version[open] > summary { border-color: var(--accent); }
 .docs-version-label { color: var(--fg-muted); }
+/* The chevron is in the colour of the words beside it ("latest"). */
+.docs-version > summary > .icon { color: var(--fg-muted); }
+/* The bar's height is fixed (32px summary): under a coarse pointer the
+   target grows instead, a box laid over the summary, 44px high, that takes
+   the tap and moves nothing. */
+@media (pointer: coarse) {
+  .docs-version > summary { position: relative; }
+  .docs-version > summary::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
 /* One version only: the release, no menu. */
 .docs-version-single { color: var(--fg-muted); white-space: nowrap; }
 .docs-latest {
@@ -133,7 +144,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   line-height: 1.5;
 }
 .docs-old p { margin: 0; padding: 12px 0; }
-.docs-old a { color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+/* The link, then its 24px arrow 8px after it, out of the underline. */
+.docs-old a { display: inline-flex; align-items: center; gap: 8px; color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .docs-old a:hover { color: var(--warn-strong); text-decoration-thickness: 2px; }
 
 /* GRID: section tree, prose at 70ch, "On this page". */
@@ -588,7 +600,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-family: var(--font-mono);
   font-size: var(--size-body-sm);
 }
-.docs-more a { color: var(--fg); transition: color .15s ease; }
+.docs-more a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); transition: color .15s ease; }
 .docs-more a:hover { color: var(--accent-hover); }
 @media (hover: none) {
   .docs-card li a { min-height: 40px; }
