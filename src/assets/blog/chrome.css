@@ -76,7 +76,10 @@
   font-size: 1rem;
   line-height: normal;
 }
-.site-nav .nav-inner { display: flex; align-items: center; gap: 16px; min-block-size: 68px; }
+/* The row wraps rather than run past the screen's edge: with large text set
+   in a browser that does not move em media queries, the right-hand group
+   takes a row of its own instead of making the page scroll sideways. */
+.site-nav .nav-inner { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 16px; min-block-size: 68px; }
 .site-nav .brand { display: flex; align-items: center; gap: 12px; flex: none; margin-inline-end: auto; color: var(--fg); }
 .site-nav .brand:hover { color: var(--fg); }
 .site-nav .brand-name { font-family: var(--font-mono); font-weight: 600; font-size: 1.1875rem; }
@@ -376,6 +379,16 @@
 @media (max-width: 400px) {
   .site-nav .brand-name { display: none; }
   .site-nav .menu-button { padding: 0 8px; }
+}
+/* Less than 15em of room, a narrow screen with large text (480px at the
+   text at 200 %), where the 44px theme switch of a touch screen would push
+   the row past the edge: the row's gaps and the Menu button's padding draw
+   in, so the brand, Menu, the language switch and the theme switch stay on
+   one line inside the gutters at 320px. */
+@media (width < 15em) {
+  .site-nav .nav-inner, .site-nav .nav-right { column-gap: 4px; }
+  .site-nav .lang-switch { gap: 2px; }
+  .site-nav .menu-button { padding: 0 4px; }
 }
 
 /* SKY: a live scene's figure in the page's column. design/web/sky.css draws

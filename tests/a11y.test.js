@@ -120,3 +120,18 @@ test("the French home page says its technical lines in French, and marks the Eng
   assert.ok(fr.some((line) => /<span lang="en">/.test(line)), "an English name kept in French is marked");
   assert.ok(en.some((line) => /planned/.test(line)), "the English page keeps its words");
 });
+
+test("the header's row never runs past the screen: it wraps, and draws in where large text leaves under 15em", async () => {
+  const css = await readFile("src/assets/blog/chrome.css", "utf8");
+  // Whatever the text size and however the browser applies it, the row
+  // wraps rather than scroll the page sideways.
+  assert.match(rulesFor(css, ".site-nav .nav-inner"), /flex-wrap:\s*wrap/);
+  // With the text at 200 % on a 320px screen (10em) and the 44px theme
+  // switch of a touch screen, the gaps and the Menu button's padding draw in,
+  // so the row keeps one line (measured in Chromium: 284px of 288).
+  const tight = block(css, "@media (width < 15em) {");
+  assert.match(rulesFor(tight, ".site-nav .nav-right"), /column-gap:\s*4px/);
+  assert.match(rulesFor(tight, ".site-nav .nav-inner"), /column-gap:\s*4px/);
+  assert.match(rulesFor(tight, ".site-nav .menu-button"), /padding:\s*0 4px/);
+  assert.match(rulesFor(tight, ".site-nav .lang-switch"), /gap:\s*2px/);
+});
