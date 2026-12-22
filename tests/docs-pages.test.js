@@ -102,7 +102,8 @@ test("a page has its sidebar, body, on-this-page list, meta line and prev link",
   const f = await site();
   const html = f["en/docs/cli/sync"];
   assert.match(html, /class="docs-sidebar"[\s\S]*?href="\/en\/docs\/cli\/sync\/" aria-current="page"/);
-  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<\/summary>/);
+  // Its word, then the chevron pixel icon.
+  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<svg class="icon"[^>]* width="12" height="12"[^>]*>[\s\S]*?<\/svg><\/summary>/);
   assert.match(html, /The sync command pulls new messages\./);
   assert.match(html, /class="docs-onpage"[\s\S]*?href="#syncing"/);
   assert.match(html, /Barking 0\.11\.2/);
@@ -245,6 +246,9 @@ test("a page carries the copy labels, steps and callouts the script and styles u
   assert.match(html, /<ol class="steps" role="list">/);
   assert.match(html, /<div class="code-block" data-copy(?:="")?><div class="code-head">/);
   assert.match(html, /<aside class="callout callout-warning">/);
+  // docs.js puts the copy button's icons beside its word, from the page.
+  for (const name of ["copy", "done"])
+    assert.match(html, new RegExp(`<template data-copy-icon="${name}"><svg class="icon"[^>]* width="12" height="12"[^>]*>[\\s\\S]*?</svg></template>`), name);
 });
 
 test("the sidebar and on-this-page list, written twice, repeat no id", async () => {

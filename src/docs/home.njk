@@ -46,7 +46,7 @@ permalink: "{{ home.url }}"
     </div>
     <ul class="docs-more">
       {%- for s in sections %}{% if s.id == "start" or s.id == "contribute" %}
-      <li><a href="{{ home | docsUrl(s.id) }}">{{ s.titles[lang] }} <span aria-hidden="true">→</span></a></li>
+      <li><a href="{{ home | docsUrl(s.id) }}">{{ s.titles[lang] }}{% icon "arrow", 24, "control" %}</a></li>
       {%- endif %}{% endfor %}
     </ul>
   </div>

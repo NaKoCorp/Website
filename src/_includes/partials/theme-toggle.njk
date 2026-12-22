@@ -1,4 +1,6 @@
 {#- Hidden until the theme script runs: without JS there is nothing to toggle.
     The button is named after the dark (Ink) theme and aria-pressed is "true"
-    while it is active, so the state is announced ("Dark theme, pressed"). -#}
-<button type="button" class="theme-toggle" aria-pressed="false" hidden><span aria-hidden="true">◐</span><span class="visually-hidden">{{ site.labels[lang].themeDark }}</span></button>
+    while it is active, so the state is announced ("Dark theme, pressed").
+    It shows the `theme` pixel icon only (a disc half lit): an icon button,
+    named by its hidden word. -#}
+<button type="button" class="theme-toggle" aria-pressed="false" hidden>{% icon "theme", 24, "control" %}<span class="visually-hidden">{{ site.labels[lang].themeDark }}</span></button>

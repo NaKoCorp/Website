@@ -29,7 +29,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-grid,
 .docs-home { max-width: var(--docs-wrap); }
 
-/* Shared chevron for the <details> of this section: drawn, not a glyph. */
+/* Shared chevron for the <details> of this section: the `chevron` pixel
+   icon at the end of each summary (12px), turned while it is open. */
 .docs-bar summary,
 .docs-sidebar summary,
 .docs-fold > summary,
@@ -37,22 +38,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .docs-bar summary::-webkit-details-marker,
 .docs-fold > summary::-webkit-details-marker,
 .docs-sidebar summary::-webkit-details-marker { display: none; }
-.docs-version > summary::after,
-.docs-section > summary::after,
-.docs-fold > summary::after {
-  content: "";
-  flex: none;
-  width: 6px;
-  height: 6px;
-  margin-inline-start: 8px;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: translateY(-2px) rotate(45deg);
-  transition: transform .2s ease;
-}
-.docs-version[open] > summary::after,
-.docs-section[open] > summary::after,
-.docs-fold[open] > summary::after { transform: translateY(1px) rotate(-135deg); }
+/* It turns in one step: a pixel icon is never smoothed. */
+:is(.docs-version, .docs-section, .docs-fold)[open] > summary > .icon:last-child { rotate: 180deg; }
 
 /* DOCS BAR: under the site nav, sticky, one line. */
 .docs-bar {
@@ -97,6 +84,19 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .docs-version > summary:hover, .docs-version[open] > summary { border-color: var(--accent); }
 .docs-version-label { color: var(--fg-muted); }
+/* The chevron is in the colour of the words beside it ("latest"). */
+.docs-version > summary > .icon { color: var(--fg-muted); }
+/* The bar's height is fixed (32px summary): under a coarse pointer the
+   target grows instead, a box laid over the summary, 44px high, that takes
+   the tap and moves nothing. */
+@media (pointer: coarse) {
+  .docs-version > summary { position: relative; }
+  .docs-version > summary::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
 /* One version only: the release, no menu. */
 .docs-version-single { color: var(--fg-muted); white-space: nowrap; }
 .docs-latest {
@@ -144,7 +144,8 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   line-height: 1.5;
 }
 .docs-old p { margin: 0; padding: 12px 0; }
-.docs-old a { color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+/* The link, then its 24px arrow 8px after it, out of the underline. */
+.docs-old a { display: inline-flex; align-items: center; gap: 8px; color: var(--warn-strong); font-weight: 600; text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
 .docs-old a:hover { color: var(--warn-strong); text-decoration-thickness: 2px; }
 
 /* GRID: section tree, prose at 70ch, "On this page". */
@@ -195,6 +196,9 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   transition: color .15s ease;
 }
 .docs-section > summary:hover, .docs-section[open] > summary { color: var(--fg); }
+@media (pointer: coarse) {
+  .docs-section > summary { min-height: 44px; }
+}
 .docs-section ul {
   display: grid;
   gap: 4px;
@@ -370,7 +374,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 .code-copy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-block-size: 28px;
   padding: 0 10px;
   border: 1px solid var(--ink-line);
@@ -381,13 +385,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   cursor: pointer;
   transition: color .15s ease, border-color .15s ease;
 }
-.code-copy svg { flex: none; }
 .code-copy:hover { color: var(--on-dark); border-color: var(--purple-l); }
 .code-copy:focus-visible { outline-color: var(--purple-l); }
 .code-copy.is-copied { color: var(--ok); border-color: var(--ok); }
 .code-copy.is-failed { color: var(--threat); border-color: var(--threat); }
-@media (hover: none) {
-  .code-copy { min-block-size: 36px; padding: 0 12px; }
+@media (hover: none), (pointer: coarse) {
+  .code-copy { min-block-size: 44px; padding: 0 12px; }
 }
 /* A block too wide for its column scrolls, and takes focus to do so from
    the keyboard (docs.js). */
@@ -444,7 +447,12 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 }
 .prose .callout > * { margin: 0; }
 .prose .callout > * + * { margin-top: .5em; }
+/* The title: the kind's 12px pixel icon (lib/docs-render.js), then its word,
+   both in the title's colour. */
 .prose .callout-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--font-mono);
   font-size: var(--size-caption);
   font-weight: 600;
@@ -592,7 +600,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-family: var(--font-mono);
   font-size: var(--size-body-sm);
 }
-.docs-more a { color: var(--fg); transition: color .15s ease; }
+.docs-more a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); transition: color .15s ease; }
 .docs-more a:hover { color: var(--accent-hover); }
 @media (hover: none) {
   .docs-card li a { min-height: 40px; }

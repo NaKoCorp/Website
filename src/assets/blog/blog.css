@@ -235,7 +235,7 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 .copy-code {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-block-size: 28px;
   padding: 4px 10px;
   border: 1px solid var(--ink-line);
@@ -249,7 +249,6 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   cursor: pointer;
   transition: color .15s ease, border-color .15s ease, opacity .15s ease;
 }
-.copy-code svg { flex: none; }
 .copy-code:hover { color: var(--on-dark); border-color: var(--purple-l); }
 .copy-code:focus-visible { outline-color: var(--purple-l); }
 .copy-code.is-copied { color: var(--ok); border-color: var(--ok); }
@@ -262,10 +261,13 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   .prose .code-wrap:focus-within > .copy-code,
   .prose .code-wrap > .copy-code.is-copied { opacity: 1; }
 }
+/* 44px under a coarse pointer; on touch the button keeps a row of its own
+   above the first line (8px, the button, 8px). */
+@media (hover: none), (pointer: coarse) {
+  .copy-code { min-block-size: 44px; padding: 6px 12px; }
+}
 @media (hover: none) {
-  .copy-code { min-block-size: 36px; padding: 6px 12px; }
-  /* The button keeps a row of its own above the first line. */
-  .prose .code-wrap > pre { padding-top: 52px; }
+  .prose .code-wrap > pre { padding-top: 60px; }
 }
 
 /* PROTOTYPE WARNING */
@@ -283,6 +285,9 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
   line-height: 1.6;
 }
 .warning b, .warning strong { color: var(--warn-strong); }
+/* The `warning` pixel icon, 24px, on the first line of the words, in the
+   colour of its title beside it. */
+.warning > .icon { color: var(--warn-strong); align-self: flex-start; margin-top: max(0px, 1em + (1lh - 24px) / 2); }
 
 /* RELEASE NOTE: what changed in Barking since the article. A full border
    in the accent wash, so it reads apart from the prototype warning. */
@@ -343,8 +348,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 }
 .post-nav a { display: flex; flex-direction: column; gap: 4px; color: var(--fg); font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); }
 .post-nav a:hover { color: var(--accent-hover); }
-.post-nav a span { font-weight: 400; font-size: var(--size-caption); color: var(--fg-soft); }
+.post-nav a span { display: flex; align-items: center; gap: 8px; font-weight: 400; font-size: var(--size-caption); color: var(--fg-soft); }
 .post-nav-next { grid-column: 2; text-align: right; }
+.post-nav-next span { justify-content: flex-end; }
+/* "Previous" draws the set's arrow turned back, as an open chevron is the
+   set's chevron turned. */
+.post-nav-prev .icon { scale: -1 1; }
 
 /* DIAGRAMS */
 .diagram { display: block; width: 100%; color: var(--fg); }
@@ -485,11 +494,12 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   transition: border-color .15s ease;
 }
 .index-search:focus-within { border-color: var(--accent); outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.index-search-icon { position: absolute; left: 14px; pointer-events: none; }
+/* The `search` pixel icon, 24px, in the field's placeholder colour. */
+.index-search > .icon { position: absolute; left: 12px; pointer-events: none; }
 .index-search input {
   width: 100%;
   min-block-size: 42px;
-  padding: 10px 44px 10px 40px;
+  padding: 10px 44px 10px 44px;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -648,17 +658,34 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .prose .status-list ul { list-style: none; margin: 0; padding: 0; }
 .prose .status-list li { position: relative; margin: 0; padding: 8px 0 8px 32px; border-top: 1px solid var(--border); }
 .prose .status-list li:last-child { border-bottom: 1px solid var(--border); }
-.prose .status-list li::before { position: absolute; left: 4px; top: 9px; font-family: var(--font-mono); font-weight: 600; }
-.prose .is-done li::before { content: "✓"; color: var(--status-ok); }
+/* The markers are pixel icons (check, clock, warning), 24px, drawn as CSS
+   masks from the served icon files (SERVED_ICONS in eleventy.config.js) in
+   the colour of the line's text, which forced colours set like the text's.
+   The list's own words (its heading) say what each one means. */
+.prose .status-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(8px + (1lh - 24px) / 2);
+  inline-size: 24px;
+  block-size: 24px;
+  background-color: currentColor;
+  mask: var(--marker) center / 24px 24px no-repeat;
+  forced-color-adjust: none;
+}
+.prose .is-done li::before { --marker: url("/assets/design/icons/check-icon.svg"); }
 .prose .is-planned li { border-top-style: dashed; color: var(--fg-muted); }
 .prose .is-planned li:last-child { border-bottom-style: dashed; }
-.prose .is-planned li::before { content: "○"; color: var(--fg-soft); }
+.prose .is-planned li::before { --marker: url("/assets/design/icons/clock-icon.svg"); }
 .prose .is-limit ul { padding: 8px 16px; border: 1px solid var(--warn-border); border-radius: var(--radius-card); background: var(--warn-bg); }
 .prose .is-limit li { border-color: var(--warn-border); color: var(--warn-fg); }
 .prose .is-limit li:first-child { border-top: 0; }
 .prose .is-limit li:last-child { border-bottom: 0; }
 .prose .is-limit li strong { color: var(--warn-strong); }
-.prose .is-limit li::before { content: "!"; color: var(--warn-strong); }
+.prose .is-limit li::before { --marker: url("/assets/design/icons/warning-icon.svg"); }
+@media (forced-colors: active) {
+  .prose .status-list li::before { background-color: CanvasText; }
+}
 .prose .term { margin: 1.6em 0; overflow: hidden; border: 1px solid var(--ink-line); border-radius: var(--radius-card); background: var(--term-bg); }
 .prose .term-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--ink-line); font-family: var(--font-mono); font-size: var(--size-caption); color: var(--on-dark-soft); }
 .prose .term-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-line); }
@@ -992,6 +1019,7 @@ html { scrollbar-color: var(--fg-soft) transparent; accent-color: var(--purple);
   .index-tools { margin-bottom: 32px; }
   .post-nav { grid-template-columns: 1fr; }
   .post-nav-next { grid-column: 1; text-align: left; }
+  .post-nav-next span { justify-content: flex-start; }
   /* Below ~600px a 640-wide diagram would set its 13px labels under 8px. */
   .prose figure > .diagram { min-width: 600px; }
   /* A wide table scrolls on its own instead of widening the page (in its

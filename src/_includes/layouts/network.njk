@@ -109,7 +109,7 @@ scripts: ["/assets/blog/network.js"]
   <div class="blog-wrap net-map-section">
     <figure class="net-map">
       <div class="net-canvas" style="aspect-ratio: {{ network.map.width }} / {{ network.map.height }}">
-        <svg viewBox="0 0 {{ network.map.width }} {{ network.map.height }}" role="img" aria-labelledby="net-map-title net-map-desc" xmlns="http://www.w3.org/2000/svg">
+        <svg class="map" viewBox="0 0 {{ network.map.width }} {{ network.map.height }}" role="img" aria-labelledby="net-map-title net-map-desc" xmlns="http://www.w3.org/2000/svg">
           <title id="net-map-title">{{ t.mapTitle }}</title>
           <desc id="net-map-desc">
             {%- if network.countries.length -%}

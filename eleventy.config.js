@@ -27,7 +27,8 @@ const DEFAULT_INPUT = "src";
 // Files of design/ a stylesheet points at (a mask, a background), served
 // under /assets/design/: the pixel icons by name, the mascot by pose (its
 // Paper and Ink files). Everything else of design/ is inlined by a shortcode.
-export const SERVED_ICONS = [];
+// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit).
+export const SERVED_ICONS = ["check", "clock", "warning"];
 export const SERVED_MASCOT = [];
 
 const STILL = /^[a-z0-9]+(-[a-z0-9]+)*\.still-(paper|ink)\.svg$/;

@@ -11,10 +11,10 @@ fundingTabs: true
 styles: ["/assets/blog/funding.css"]
 scripts: ["/assets/blog/blog.js"]
 ---
-{%- set check -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>{%- endset -%}
-{%- set cross -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>{%- endset -%}
+{%- set check -%}{% icon "check", 24 %}{%- endset -%}
+{%- set cross -%}{% icon "cross", 24 %}{%- endset -%}
 <p>Barking est un logiciel libre sous AGPL-3.0, développé en public par NakoCorp et financé de notre poche. Les dons passent par <a href="{{ sponsor.url }}">GitHub Sponsors</a>&#8239;: GitHub ne prend aucune commission sur les dons de comptes personnels, et rien sur ce site ne suit si vous donnez ou non.</p>
-<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub {% icon "arrow", 24, "control" %}</a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>
 
 <h2>Ce que ça coûte aujourd’hui</h2>
 <p>Le réseau public repose sur un socle d’au moins 6 relais&#8239;: 2 par zone, dans trois zones au minimum, dont une en Europe et une en Amérique du Nord. Chaque zone garde un relais si l’autre tombe, et le réseau survit à la perte d’une zone entière. Ce socle coûte environ 32&#8239;€ par mois.</p>
@@ -79,4 +79,4 @@ scripts: ["/assets/blog/blog.js"]
   <li>Relire la cryptographie et <a href="https://github.com/nakocorp/barking/issues">ouvrir une issue</a>.</li>
   <li><a href="https://github.com/nakocorp/barking">Mettre une étoile à Barking sur GitHub</a> pour que d’autres le découvrent.</li>
 </ul>
-<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Soutenir sur GitHub {% icon "arrow", 24, "control" %}</a><a class="sponsor-secondary" href="/fr/transparence/">Où va l’argent</a></p>

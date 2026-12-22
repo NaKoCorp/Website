@@ -2,6 +2,13 @@
    (lockup, section links, EN / FR, GitHub, theme toggle) and the footer.
    Load after tokens.css, before the page's own stylesheet. */
 
+/* PIXEL ICONS ({% icon %}, design/art/pictograms/<name>-icon.svg): drawn
+   at 12, 24 or 36px on their own grid and never scaled in between, so no
+   rule here sizes them, and nothing shrinks them in a row. Their fill is the
+   colour of the text beside them (currentColor), which forced colours
+   replace with the system's text colour, word and icon alike. */
+.icon { display: inline-block; flex: none; align-self: center; max-width: none; vertical-align: middle; }
+
 /* LANGUAGE SWITCH AND THEME TOGGLE */
 .lang-switch {
   display: inline-flex;
@@ -34,12 +41,17 @@
   background: none;
   color: var(--fg-muted);
   font: inherit;
-  font-size: 1.125rem;
   line-height: 1;
   cursor: pointer;
   transition: color .15s ease, border-color .15s ease;
 }
 .theme-toggle[hidden] { display: none; }
+/* With scripts on, the theme script reveals the switch once the page is
+   parsed: its place in the header is kept until then, so nothing moves
+   when it comes. */
+@media (scripting: enabled) {
+  .site-nav .theme-toggle[hidden] { display: inline-flex; visibility: hidden; }
+}
 .theme-toggle:hover { color: var(--accent-hover); border-color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -48,7 +60,9 @@
 
 /* NAV: translucent Paper in light, Ink in dark. One list of links
    (partials/nav.njk): a native popover under the Menu button by default, which
-   works without JS, inline from 1081px, where the whole row fits. */
+   works without JS, inline from 67.5625em (1081px at the default text
+   size), where the whole row fits: in em, so that larger text, which widens
+   the row, keeps the Menu button longer. */
 .site-nav {
   position: sticky;
   top: 0;
@@ -72,9 +86,14 @@
 .site-nav .lang-switch a { color: var(--fg-muted); }
 .site-nav .lang-switch a:hover { color: var(--fg); }
 .site-nav .lang-switch [aria-current] { color: var(--fg); }
-.site-nav .nav-gh { font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--surface); background: var(--fg); padding: 8px 16px; border-radius: 4px; }
+.site-nav .nav-gh { align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.8125rem; font-weight: 600; color: var(--surface); background: var(--fg); padding: 8px 16px; border-radius: 4px; }
 .site-nav .nav-gh:hover { color: var(--surface); background: var(--fg-muted); }
-.site-nav .theme-toggle { min-width: 36px; min-height: 36px; font-size: 1rem; color: var(--fg-muted); border-color: var(--border-strong); }
+/* An icon button: the 24px `theme` icon in a 36px square, 44px under a
+   coarse pointer. */
+.site-nav .theme-toggle { min-width: 36px; min-height: 36px; color: var(--fg-muted); border-color: var(--border-strong); }
+@media (pointer: coarse) {
+  .site-nav .theme-toggle { min-width: 44px; min-height: 44px; }
+}
 .site-nav .theme-toggle:hover { color: var(--fg); border-color: var(--accent); }
 
 /* The Menu button and its popover list (the narrow layout). */
@@ -95,7 +114,22 @@
   cursor: pointer;
 }
 .site-nav .menu-button:hover { border-color: var(--accent); }
-.site-nav .menu-button svg { flex: none; }
+@media (pointer: coarse) {
+  .site-nav .menu-button { min-block-size: 44px; }
+}
+/* Under a coarse pointer, the group buttons and the GitHub button keep
+   their look in the header's row and grow their target instead: a box
+   laid over them, 44px high at least (and wide), centred, that takes the
+   tap and moves nothing. The row's other targets sit further apart than
+   it reaches. */
+@media (pointer: coarse) {
+  .site-nav :is(.nav-group-trigger, .nav-gh) { position: relative; }
+  .site-nav :is(.nav-group-trigger, .nav-gh)::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, (100% - 44px) / 2);
+  }
+}
 .site-nav .nav-list {
   /* Below the header; browsers without anchor() keep the first value. */
   position: fixed;
@@ -124,7 +158,7 @@
 .site-nav .nav-list a {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-block-size: 44px;
   padding: 0 12px;
   border-radius: var(--radius-btn);
@@ -138,7 +172,7 @@
 /* GitHub sits in the list while the header has no room for its button. */
 .site-nav .nav-gh { display: none; }
 
-@media (min-width: 1081px) {
+@media (width >= 67.5625em) {
   .site-nav .menu-button { display: none; }
   /* The same list, inline: a popover that is never opened, shown in place. */
   .site-nav .nav-list {
@@ -158,14 +192,14 @@
   .site-nav .nav-list a:hover { background: none; }
   .site-nav .nav-list a[aria-current] { font-weight: inherit; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .site-nav .nav-list-gh { display: none; }
-  .site-nav .nav-gh { display: inline-block; }
+  .site-nav .nav-gh { display: inline-flex; }
   .site-nav .nav-links { margin-inline-end: auto; }
 }
 
 /* NAV GROUPS (partials/nav.njk): Barking and Sponsor. In the Menu panel a
    group is its name over its links, always open: the trigger button is
    hidden and the list, a popover that is never opened there, is shown in
-   place. Inline (from 1081px), the button opens the list as a popover under
+   place. Inline (from 67.5625em), the button opens the list as a popover under
    it, anchored by popovertarget, one line per page with what is there. */
 .site-nav .nav-group-trigger { display: none; }
 .site-nav .nav-group-label {
@@ -194,16 +228,17 @@
 .site-nav .nav-sub .nav-item-hint { display: none; }
 /* Only in the Menu panel: inline, a margin would lift the first group
    above the other links. */
-@media (max-width: 1080px) {
+@media (width < 67.5625em) {
   .site-nav .nav-group + li:not(.nav-group), .site-nav li:not(.nav-group) + .nav-group { margin-top: 4px; }
 }
 
-@media (min-width: 1081px) {
+@media (width >= 67.5625em) {
   .site-nav .nav-group-label { display: none; }
   .site-nav .nav-group-trigger {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    min-block-size: 24px;
     padding: 0;
     border: 0;
     background: none;
@@ -217,8 +252,8 @@
   .site-nav .nav-group-trigger:hover, .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger { color: var(--fg); }
   .site-nav .nav-group-trigger.is-current { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
   .site-nav .nav-group-trigger:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 4px; border-radius: 2px; }
-  .site-nav .nav-chevron { transition: rotate .2s cubic-bezier(.2, .7, .2, 1); }
-  .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-chevron { rotate: 180deg; }
+  /* The `chevron` icon points down; it turns while its list is open. */
+  .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger .icon { rotate: 180deg; }
   /* The open list, under its button. Browsers without anchor positioning
      keep it under the header, centred (the @supports rule below). */
   .site-nav .nav-sub {
@@ -257,8 +292,9 @@
     .site-nav .nav-sub { top: 64px; left: 50%; translate: -50% 0; margin: 0; }
   }
 }
-/* The open list fades and drops 4px from its button; it closes at once. */
-@media (min-width: 1081px) and (prefers-reduced-motion: no-preference) {
+/* The open list fades and drops 4px from its button; it closes at once.
+   The chevron turns in one step: a pixel icon is never smoothed. */
+@media (width >= 67.5625em) and (prefers-reduced-motion: no-preference) {
   .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
     transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
   }
@@ -334,9 +370,12 @@
   .site-nav .nav-inner { gap: 8px; }
   .site-nav .nav-right { gap: 8px; }
 }
-/* At 320px the lockup keeps its tile; the name is in the link's label. */
+/* At 320px the lockup keeps its tile; the name is in the link's label. The
+   Menu button draws closer around its icon and word, so that the row still
+   fits with the text at 200 %. */
 @media (max-width: 400px) {
   .site-nav .brand-name { display: none; }
+  .site-nav .menu-button { padding: 0 8px; }
 }
 
 /* SKY: a live scene's figure in the page's column. design/web/sky.css draws
