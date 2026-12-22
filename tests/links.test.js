@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { withSite } from "./helpers/site.js";
+import { servedSource } from "../eleventy.config.js";
 
 // Internal link check (design spec §5.9): every internal href/src of the built
 // HTML must resolve to a file of the output. The build is the real src/ with
@@ -32,6 +33,12 @@ async function resolves(out, url) {
   const path = decodeURI(url);
   if (path.startsWith(FONTS))
     return exists(join("node_modules/@fontsource/fira-code/files", path.slice(FONTS.length)));
+  // What design/ and covers/dist/ give is served for the real site only
+  // (eleventy.config.js): a link to it resolves when the real build serves it.
+  if (path.startsWith("/assets/design/") || path.startsWith("/assets/covers/")) {
+    const source = servedSource(path);
+    return source !== null && exists(source);
+  }
   const candidates = path.endsWith("/") ? [path + "index.html"] : [path, path + "/index.html"];
   for (const candidate of candidates) {
     // The ledger's receipts are copied from finances/ at the repo root, for
@@ -59,7 +66,12 @@ test("every internal link and resource of the built pages resolves", async () =>
         const sources = pages.map((f) => ({ file: f, path: join(out, f) }));
         for (const { file, path } of sources) {
           const html = await readFile(path, "utf8");
-          for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+          // A srcset lists candidates ("url 2x, url"): each URL is a resource
+          // (the dark stills of the not-found page and the blog index).
+          const urls = [...html.matchAll(/\s(href|src|srcset)="([^"]*)"/g)].flatMap(([, attr, value]) =>
+            attr === "srcset" ? value.split(",").map((c) => c.trim().split(/\s+/)[0]) : [value],
+          );
+          for (const raw of urls) {
             if (!isInternal(raw)) continue;
             // Relative links resolve against the page; the query and fragment go.
             const url = new URL(raw, `https://site${pagePath(file.split("\\").join("/"))}`).pathname;

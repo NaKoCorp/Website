@@ -88,7 +88,15 @@
 {#- Headings are set in Fira Code 600: fetched with the stylesheets, so the
     h1 does not reflow late. -#}
 <link rel="preload" href="/assets/blog/fonts/fira-code-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/blog/tokens.css">
+<link rel="stylesheet" href="/assets/design/tokens.css">
+{#- The sky's stylesheet and module, only on a page that holds a live scene
+    or a cover: the shortcodes that write a fragment record it, and the
+    content is rendered before this layout. sky.css after the tokens it
+    uses, before chrome.css, whose rules place the figure. -#}
+{%- set sky = page | holdsScene %}
+{%- if sky %}
+<link rel="stylesheet" href="/assets/design/sky.css">
+{%- endif %}
 <link rel="stylesheet" href="/assets/blog/chrome.css">
 <link rel="stylesheet" href="/assets/blog/blog.css">
 {%- for href in styles %}
@@ -107,5 +115,8 @@
 {{ content | safe }}
 </main>
 {% include "partials/footer.njk" %}
+{%- if sky %}
+<script type="module" src="/assets/design/sky.js"></script>
+{%- endif %}
 </body>
 </html>

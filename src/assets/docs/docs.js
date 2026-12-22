@@ -105,13 +105,17 @@
     live.className = "visually-hidden";
     live.setAttribute("role", "status");
     document.body.appendChild(live);
-    var ICON_COPY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
-    var ICON_DONE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+    // The icons are pixel icons the page renders in <template>s
+    // (docs/page.njk); the label goes in as text.
+    var icon = function (name) {
+      var template = document.querySelector('template[data-copy-icon="' + name + '"]');
+      return template && template.content.firstElementChild ? template.content.firstElementChild.cloneNode(true) : document.createTextNode("");
+    };
     // state: "copied", "failed" or none.
     var label = function (button, state) {
-      // The icons are constants; the label goes in as text.
-      button.innerHTML = (state === "copied" ? ICON_DONE : ICON_COPY) + "<span></span>";
-      button.lastChild.textContent = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : copyLabel;
+      var word = document.createElement("span");
+      word.textContent = state === "copied" ? copiedLabel : state === "failed" ? failedLabel : copyLabel;
+      button.replaceChildren(icon(state === "copied" ? "done" : "copy"), word);
       button.classList.toggle("is-copied", state === "copied");
       button.classList.toggle("is-failed", state === "failed");
     };

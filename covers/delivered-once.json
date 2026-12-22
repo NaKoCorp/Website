@@ -1,0 +1,215 @@
+{
+  "id": "delivered-once",
+  "stars": {
+    "seed": 91,
+    "density": 0.017
+  },
+  "labels": {
+    "you": {
+      "en": "recipient",
+      "fr": "destinataire"
+    },
+    "done": {
+      "en": "erased everywhere",
+      "fr": "effacé partout"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "check",
+      "en": "every copy erased",
+      "fr": "chaque copie effacée"
+    },
+    {
+      "kind": "relay",
+      "en": "relay that held a copy",
+      "fr": "relais qui gardait une copie"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path of the receipt",
+      "fr": "chemin de l’accusé"
+    },
+    {
+      "kind": "message",
+      "en": "receipt",
+      "fr": "accusé de réception"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "you",
+      "via": [
+        "r1",
+        "r2",
+        "r3",
+        "r4",
+        "r5"
+      ],
+      "to": "done",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [
+    {
+      "at": 1800,
+      "light": "done"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "done",
+          "name": "check",
+          "at": [
+            38,
+            11
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            29,
+            25
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            35,
+            6
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            53,
+            6
+          ]
+        },
+        {
+          "id": "r4",
+          "at": [
+            59,
+            25
+          ]
+        },
+        {
+          "id": "r5",
+          "at": [
+            44,
+            37
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            13,
+            25
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "above"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "done",
+          "name": "check",
+          "at": [
+            62,
+            11
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            53,
+            25
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            59,
+            6
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            77,
+            6
+          ]
+        },
+        {
+          "id": "r4",
+          "at": [
+            83,
+            25
+          ]
+        },
+        {
+          "id": "r5",
+          "at": [
+            68,
+            37
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            37,
+            25
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "One receipt erases every copy",
+    "fr": "Un accusé efface chaque copie"
+  },
+  "desc": {
+    "en": "The recipient’s phone sends one receipt to a relay, which passes it on to the other relays that hold a copy, each deleting its own, until the message is erased everywhere, as the check says.",
+    "fr": "Le téléphone du destinataire envoie un seul accusé de réception à un relais, qui le transmet aux autres relais qui gardent une copie, chacun effaçant la sienne, jusqu’à ce que le message soit effacé partout, comme le dit la coche."
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "id": "no-central-server",
+  "stars": {
+    "seed": 44,
+    "density": 0.017
+  },
+  "labels": {
+    "box": {
+      "en": "Bob’s mailbox",
+      "fr": "boîte de Bob"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "mailbox",
+      "en": "mailbox",
+      "fr": "boîte aux lettres"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "route",
+      "en": "to one of its five closest relays",
+      "fr": "vers l’un de ses cinq relais les plus proches"
+    },
+    {
+      "kind": "message",
+      "en": "copy",
+      "fr": "copie"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "box",
+      "via": [],
+      "to": "ra",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "b",
+      "from": "box",
+      "via": [],
+      "to": "rb",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "c",
+      "from": "box",
+      "via": [],
+      "to": "rc",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "d",
+      "from": "box",
+      "via": [],
+      "to": "rd",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "e",
+      "from": "box",
+      "via": [],
+      "to": "re",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "box",
+          "name": "mailbox",
+          "at": [
+            30,
+            14
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "ra",
+          "at": [
+            18,
+            10
+          ]
+        },
+        {
+          "id": "rb",
+          "at": [
+            28,
+            3
+          ]
+        },
+        {
+          "id": "rc",
+          "at": [
+            49,
+            7
+          ]
+        },
+        {
+          "id": "rd",
+          "at": [
+            55,
+            23
+          ]
+        },
+        {
+          "id": "re",
+          "at": [
+            27,
+            35
+          ]
+        },
+        {
+          "id": "f1",
+          "at": [
+            3,
+            37
+          ]
+        },
+        {
+          "id": "f2",
+          "at": [
+            68,
+            38
+          ]
+        },
+        {
+          "id": "f3",
+          "at": [
+            68,
+            3
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "box",
+          "side": "left"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "box",
+          "name": "mailbox",
+          "at": [
+            54,
+            14
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "ra",
+          "at": [
+            42,
+            11
+          ]
+        },
+        {
+          "id": "rb",
+          "at": [
+            52,
+            3
+          ]
+        },
+        {
+          "id": "rc",
+          "at": [
+            73,
+            7
+          ]
+        },
+        {
+          "id": "rd",
+          "at": [
+            79,
+            23
+          ]
+        },
+        {
+          "id": "re",
+          "at": [
+            51,
+            35
+          ]
+        },
+        {
+          "id": "f1",
+          "at": [
+            8,
+            8
+          ]
+        },
+        {
+          "id": "f2",
+          "at": [
+            14,
+            36
+          ]
+        },
+        {
+          "id": "f3",
+          "at": [
+            110,
+            30
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "box",
+          "side": "left"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "A mailbox on its five closest relays",
+    "fr": "Une boîte sur ses cinq relais les plus proches"
+  },
+  "desc": {
+    "en": "Bob’s mailbox lives on the five relays closest to it, each joined to it by a path, while the relays farther away hold nothing and no directory says where it is.",
+    "fr": "La boîte de Bob vit sur les cinq relais les plus proches d’elle, chacun relié à elle par un chemin, tandis que les relais plus lointains n’en gardent rien et qu’aucun annuaire ne dit où elle est."
+  }
+}

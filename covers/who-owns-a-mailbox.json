@@ -1,0 +1,241 @@
+{
+  "id": "who-owns-a-mailbox",
+  "stars": {
+    "seed": 131,
+    "density": 0.017
+  },
+  "labels": {
+    "me": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "key": {
+      "en": "your key",
+      "fr": "votre clé"
+    },
+    "box": {
+      "en": "your mailbox",
+      "fr": "votre boîte"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "mailbox",
+      "en": "mailbox",
+      "fr": "boîte aux lettres"
+    },
+    {
+      "kind": "picto",
+      "name": "key",
+      "en": "key that proves the mailbox is yours",
+      "fr": "clé qui prouve que la boîte est la vôtre"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "your phone’s request",
+      "fr": "demande de votre téléphone"
+    },
+    {
+      "kind": "ahead",
+      "en": "strangers’ requests, after yours",
+      "fr": "demandes d’inconnus, après la vôtre"
+    },
+    {
+      "kind": "message",
+      "en": "proved request",
+      "fr": "demande prouvée"
+    }
+  ],
+  "routes": [
+    {
+      "id": "s1",
+      "from": "s1",
+      "via": [],
+      "to": "box",
+      "transport": null,
+      "travelled": 0,
+      "abandoned": false
+    },
+    {
+      "id": "s2",
+      "from": "s2",
+      "via": [],
+      "to": "box",
+      "transport": null,
+      "travelled": 0,
+      "abandoned": false
+    },
+    {
+      "id": "s3",
+      "from": "s3",
+      "via": [],
+      "to": "box",
+      "transport": null,
+      "travelled": 0,
+      "abandoned": false
+    },
+    {
+      "id": "own",
+      "from": "me",
+      "via": [
+        "key"
+      ],
+      "to": "box",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "box",
+          "name": "mailbox",
+          "at": [
+            52,
+            6
+          ]
+        },
+        {
+          "id": "key",
+          "name": "key",
+          "at": [
+            28,
+            18
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "me",
+          "at": [
+            6,
+            32
+          ]
+        },
+        {
+          "id": "s1",
+          "at": [
+            6,
+            3
+          ]
+        },
+        {
+          "id": "s2",
+          "at": [
+            42,
+            38
+          ]
+        },
+        {
+          "id": "s3",
+          "at": [
+            69,
+            30
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "me",
+          "side": "below"
+        },
+        {
+          "for": "box",
+          "side": "above"
+        },
+        {
+          "for": "key",
+          "side": "above"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "box",
+          "name": "mailbox",
+          "at": [
+            76,
+            6
+          ]
+        },
+        {
+          "id": "key",
+          "name": "key",
+          "at": [
+            52,
+            18
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "me",
+          "at": [
+            30,
+            32
+          ]
+        },
+        {
+          "id": "s1",
+          "at": [
+            30,
+            3
+          ]
+        },
+        {
+          "id": "s2",
+          "at": [
+            66,
+            38
+          ]
+        },
+        {
+          "id": "s3",
+          "at": [
+            93,
+            30
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "me",
+          "side": "below"
+        },
+        {
+          "for": "box",
+          "side": "above"
+        },
+        {
+          "for": "key",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "A mailbox’s owner now comes first",
+    "fr": "Le propriétaire d’une boîte passe désormais en premier"
+  },
+  "desc": {
+    "en": "Strangers can compute your mailbox and take its free slots, but you, proving with your key that it is yours, now come first and take a stranger’s slot when it is full.",
+    "fr": "Des inconnus peuvent calculer votre boîte et en prendre les places libres, mais vous, en prouvant avec votre clé qu’elle est à vous, passez désormais en premier et prenez la place d’un inconnu quand elle est pleine."
+  }
+}

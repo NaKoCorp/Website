@@ -1,0 +1,244 @@
+{
+  "id": "push-without-apple",
+  "stars": {
+    "seed": 109,
+    "density": 0.017
+  },
+  "labels": {
+    "node": {
+      "en": "node",
+      "fr": "nœud"
+    },
+    "push": {
+      "en": "push relay",
+      "fr": "relais push"
+    },
+    "phone": {
+      "en": "your iPhone",
+      "fr": "votre iPhone"
+    },
+    "bell": {
+      "en": "Barking push",
+      "fr": "push Barking"
+    },
+    "sealed": {
+      "en": "sealed token",
+      "fr": "jeton scellé"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "bell",
+      "en": "notification",
+      "fr": "notification"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "sealed",
+      "en": "sealed token",
+      "fr": "jeton scellé"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path of the wake-up",
+      "fr": "chemin du réveil"
+    },
+    {
+      "kind": "message",
+      "en": "wake-up",
+      "fr": "réveil"
+    },
+    {
+      "kind": "received",
+      "en": "phone woken",
+      "fr": "téléphone réveillé"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "node",
+      "via": [
+        "sealed",
+        "push"
+      ],
+      "to": "phone",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [
+    {
+      "at": 1700,
+      "light": "bell"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "bell",
+          "name": "bell",
+          "at": [
+            52,
+            13
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "node",
+          "at": [
+            14,
+            5
+          ]
+        },
+        {
+          "id": "push",
+          "at": [
+            14,
+            30
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "phone",
+          "at": [
+            58,
+            30
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          10,
+          15
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "node",
+          "side": "right"
+        },
+        {
+          "for": "sealed",
+          "side": "right"
+        },
+        {
+          "for": "push",
+          "side": "below"
+        },
+        {
+          "for": "phone",
+          "side": "below"
+        },
+        {
+          "for": "bell",
+          "side": "above"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "bell",
+          "name": "bell",
+          "at": [
+            76,
+            13
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "node",
+          "at": [
+            38,
+            5
+          ]
+        },
+        {
+          "id": "push",
+          "at": [
+            38,
+            30
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "phone",
+          "at": [
+            82,
+            30
+          ]
+        }
+      ],
+      "sealed": {
+        "at": [
+          34,
+          15
+        ],
+        "size": [
+          8,
+          5
+        ]
+      },
+      "plates": [
+        {
+          "for": "node",
+          "side": "right"
+        },
+        {
+          "for": "sealed",
+          "side": "right"
+        },
+        {
+          "for": "push",
+          "side": "below"
+        },
+        {
+          "for": "phone",
+          "side": "below"
+        },
+        {
+          "for": "bell",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "A wake-up that says nothing of who wrote",
+    "fr": "Un réveil qui ne dit rien de qui a écrit"
+  },
+  "desc": {
+    "en": "The node that holds your message asks the push relay, through a sealed token, to wake your iPhone, and the Barking push that rings the bell says nothing of who wrote.",
+    "fr": "Le nœud qui garde votre message demande au relais push, par un jeton scellé, de réveiller votre iPhone, et le push Barking qui fait sonner la cloche ne dit rien de qui a écrit."
+  }
+}

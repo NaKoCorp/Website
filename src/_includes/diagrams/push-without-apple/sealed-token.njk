@@ -5,7 +5,10 @@
     scale. Below the sealed part, what it holds, in a dashed box: readable
     by the relay only. Steps (--i) play in order when the figure scrolls
     into view: the clear header, then the token's fields, then the seal.
-    No transport colours. ids are prefixed with the diagram name. No blank
+    No transport colours. The sealed part is a sealed message, drawn as the
+    article's cover draws the sealed token: in dot-lit (its outline, a
+    faint wash of it, its bracket); its words stay text. The clear part and
+    the box of what it holds are neutral. ids are prefixed with the diagram name. No blank
     line (Markdown). -#}
 {%- set t = {
   en: {
@@ -79,11 +82,11 @@
 <path d="M488 136V108" stroke="var(--fg-soft)" stroke-width="1.2" stroke-dasharray="3 4"/>
 </g>
 <g class="step" style="--i:2">
-<path d="M352 36V28H704V36" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="528" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="var(--accent)">{{ t.sealed }}</text>
+<path d="M352 36V28H704V36" fill="none" stroke="var(--dot-lit)" stroke-width="1.5"/>
+<text x="528" y="20" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor">{{ t.sealed }}</text>
 {%- for s in segs %}{% if s.sealed %}
-<rect x="{{ s.x }}" y="44" width="{{ s.w }}" height="56" fill="color-mix(in srgb, var(--accent) 12%, var(--surface-card))" stroke="var(--accent)" stroke-width="2"/>
-<text x="{{ s.x + s.w / 2 }}" y="68" text-anchor="middle" font-weight="600" fill="var(--accent)">{{ s.label }}</text>
+<rect x="{{ s.x }}" y="44" width="{{ s.w }}" height="56" fill="color-mix(in srgb, var(--dot-lit) 8%, var(--surface-card))" stroke="var(--dot-lit)" stroke-width="2"/>
+<text x="{{ s.x + s.w / 2 }}" y="68" text-anchor="middle" font-weight="600" fill="currentColor">{{ s.label }}</text>
 <text x="{{ s.x + s.w / 2 }}" y="88" text-anchor="middle" font-size="11" fill="var(--fg-soft)">{{ s.bytes }}{% if s.bytes != "…" %} {{ t.unit }}{% endif %}</text>
 {%- endif %}{% endfor %}
 </g>

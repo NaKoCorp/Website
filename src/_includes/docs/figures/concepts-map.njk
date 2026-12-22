@@ -3,8 +3,12 @@
     seals a packet addressed to a mailbox, which waits on relay nodes; a
     contact's card gives the introduction mailbox where a first message (the
     invitation) goes; sync deposits, fetches and sends receipts between
-    your devices and the relays (internet transport colour: it carries the
-    packets). Still. ids are prefixed with the figure name (-n- in the
+    your devices and the relays (the route colour of a sky, dot-route: it
+    carries the packets; the devices are phones, dot-route, the relays
+    dot-node and the packet the message, dot-lit). The identity is a key
+    and the mailbox a pictogram of the covers, both dot-node like the
+    relays: told apart by their words, the identity also by its heavier
+    outline. The contact card is a neutral box (border-control). Still. ids are prefixed with the figure name (-n- in the
     portrait drawing, .diagram-narrow, which docs.css shows instead under
     560px: the card, the identity, the devices, the packet, the mailbox and
     the relays in one column, the first-message line down the right edge
@@ -78,7 +82,7 @@
 <desc id="concepts-map-desc">{{ t.desc }}</desc>
 <defs>
 <marker id="concepts-map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
-<marker id="concepts-map-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="concepts-map-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
 {%- for b in [
   { x: 16, y: 24, w: 208, title: t.identity, l1: t.identity1, l2: t.identity2, accent: true },
@@ -87,12 +91,12 @@
   { x: 296, y: 164, w: 184, title: t.packet, l1: t.packet1, l2: t.packet2 },
   { x: 552, y: 164, w: 152, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 }
 ] %}
-<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else 'currentColor' }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<rect x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="76" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if (b.accent or b.title == t.relays or b.title == t.mailbox) else 'var(--border-control)')) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 26 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 46 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
 <text x="{{ b.x + 16 }}" y="{{ b.y + 63 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>
 {%- endfor %}
-<rect x="424" y="276" width="280" height="68" rx="12" fill="var(--surface-card)" stroke="currentColor" stroke-width="1.2"/>
+<rect x="424" y="276" width="280" height="68" rx="12" fill="var(--surface-card)" stroke="var(--dot-node)" stroke-width="1.2"/>
 <text x="440" y="300" font-weight="600" fill="currentColor">{{ t.relays }}</text>
 <text x="440" y="319" font-size="11" fill="var(--fg-muted)">{{ t.relays1 }}</text>
 <text x="440" y="335" font-size="11" fill="var(--fg-soft)">{{ t.relays2 }}</text>
@@ -114,7 +118,7 @@
 <text x="620" y="136" text-anchor="end">{{ t.first2 }}</text>
 <text x="636" y="260">{{ t.waits }}</text>
 </g>
-<path d="M120 240V310H418" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" marker-start="url(#concepts-map-net)" marker-end="url(#concepts-map-net)"/>
+<path d="M120 240V310H418" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" marker-start="url(#concepts-map-net)" marker-end="url(#concepts-map-net)"/>
 <text x="136" y="302" font-size="11" fill="var(--fg-muted)">{{ t.sync }}</text>
 </svg>
 <svg class="diagram diagram-narrow" viewBox="0 0 360 704" role="img" aria-labelledby="concepts-map-n-title concepts-map-n-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="12">
@@ -122,7 +126,7 @@
 <desc id="concepts-map-n-desc">{{ t.desc }}</desc>
 <defs>
 <marker id="concepts-map-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--fg-soft)"/></marker>
-<marker id="concepts-map-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--transport-net)"/></marker>
+<marker id="concepts-map-n-net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--dot-route)"/></marker>
 </defs>
 {%- for b in [
   { y: 16, w: 220, title: t.card, l1: t.card1, l2: t.card2 },
@@ -132,7 +136,7 @@
   { y: 464, w: 220, title: t.mailbox, l1: t.mailbox1, l2: t.mailbox2 },
   { y: 576, w: 304, title: t.relays, l1: t.relays1, l2: t.relays2 }
 ] %}
-<rect x="40" y="{{ b.y }}" width="{{ b.w }}" height="{{ 68 if loop.last else 72 }}" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--accent)' if b.accent else 'currentColor' }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
+<rect x="40" y="{{ b.y }}" width="{{ b.w }}" height="{{ 68 if loop.last else 72 }}" rx="12" fill="var(--surface-card)" stroke="{{ 'var(--dot-route)' if b.title == t.devices else ('var(--dot-lit)' if b.title == t.packet else ('var(--dot-node)' if (b.accent or b.title == t.relays or b.title == t.mailbox) else 'var(--border-control)')) }}" stroke-width="{{ 2 if b.accent else 1.2 }}"/>
 <text x="56" y="{{ b.y + 24 }}" font-weight="600" fill="currentColor">{{ b.title }}</text>
 <text x="56" y="{{ b.y + 43 }}" font-size="11" fill="var(--fg-muted)">{{ b.l1 }}</text>
 <text x="56" y="{{ b.y + 59 }}" font-size="11" fill="var(--fg-soft)">{{ b.l2 }}</text>
@@ -154,6 +158,6 @@
 <text x="90" y="446">{{ t.to1 }} {{ t.to2 }}</text>
 <text x="90" y="558">{{ t.waits }}</text>
 </g>
-<path d="M34 276H22V668H192V650" fill="none" stroke="var(--transport-net)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#concepts-map-n-net)" marker-end="url(#concepts-map-n-net)"/>
+<path d="M34 276H22V668H192V650" fill="none" stroke="var(--dot-route)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#concepts-map-n-net)" marker-end="url(#concepts-map-n-net)"/>
 <text x="40" y="690" font-size="11" fill="var(--fg-muted)">{{ t.sync }}</text>
 </svg>

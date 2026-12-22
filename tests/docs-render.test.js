@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createDocsMarkdown, pageHeadings, renderDocBody } from "../lib/docs-render.js";
 import { urlFor } from "../lib/docs.js";
+import { iconSvg } from "../lib/design.js";
 
 const EXISTING = new Set(["start", "cli", "cli/sync"]);
 
@@ -94,14 +95,20 @@ test("HTML in code is code, not raw HTML", () => {
   assert.match(render("`<div>`\n\n```html\n<div>x</div>\n```"), /&lt;div&gt;/);
 });
 
-test("a screenshot with a dark twin becomes a picture", () => {
+test("a screenshot with a dark twin becomes a picture in figure.shot, in place of its paragraph", () => {
   const html = render("![Contacts](../../assets/screens/contacts-light.png)", {}, {
     fileExists: (v, p) => p === "docs/assets/screens/contacts-dark.png",
   });
   assert.match(
     html,
-    /<picture><source data-theme-dark srcset="\/docs-assets\/0\.11\/screens\/contacts-dark\.png" media="\(prefers-color-scheme: dark\)"><img src="\/docs-assets\/0\.11\/screens\/contacts-light\.png" alt="Contacts" loading="lazy"[^>]*><\/picture>/,
+    /^<figure class="shot"><picture><source data-theme-dark srcset="\/docs-assets\/0\.11\/screens\/contacts-dark\.png" media="\(prefers-color-scheme: dark\)"><img src="\/docs-assets\/0\.11\/screens\/contacts-light\.png" alt="Contacts" loading="lazy"[^>]*><\/picture><\/figure>\n?$/,
   );
+  // Within a sentence it stays a picture: a figure cannot sit inside a paragraph.
+  const inline = render("See ![Contacts](../../assets/screens/contacts-light.png) here.", {}, {
+    fileExists: (v, p) => p === "docs/assets/screens/contacts-dark.png",
+  });
+  assert.match(inline, /^<p>See <picture>[\s\S]*<\/picture> here\.<\/p>/);
+  assert.doesNotMatch(inline, /figure/);
 });
 
 test("a screenshot without a dark twin is a plain image", () => {
@@ -110,19 +117,23 @@ test("a screenshot without a dark twin is a plain image", () => {
   assert.match(html, /<img src="\/docs-assets\/0\.11\/screens\/contacts-light\.png" alt="Contacts"/);
 });
 
-test("callouts carry a translated title", () => {
+// The title of a callout: the pixel icon of its kind, then its word.
+const titled = (kind, word) => new RegExp(`<p class="callout-title">${iconSvg(kind, 12).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${word}</p>`);
+
+test("callouts carry a translated title, beside the icon of their kind", () => {
   const html = render("> [!WARNING]\n> careful *now*");
-  assert.match(html, /<aside class="callout callout-warning">\s*<p class="callout-title">Warning<\/p>\s*<p>careful <em>now<\/em><\/p>\s*<\/aside>/);
-  assert.match(render("> [!WARNING]\n> x", { lang: "fr" }), /Attention/);
-  assert.match(render("> [!TIP]\n> x", { lang: "fr" }), /Astuce/);
-  assert.match(render("> [!TIP]\n> x"), /callout-tip">\s*<p class="callout-title">Tip/);
-  assert.match(render("> [!NOTE]\n> x"), />Note</);
-  assert.match(render("> [!IMPORTANT]\n> x"), />Important</);
+  assert.match(html, /<aside class="callout callout-warning">\s*<p class="callout-title"><svg class="icon"[^>]*>[\s\S]*?<\/svg>Warning<\/p>\s*<p>careful <em>now<\/em><\/p>\s*<\/aside>/);
+  assert.match(html, titled("warning", "Warning"));
+  assert.match(render("> [!WARNING]\n> x", { lang: "fr" }), titled("warning", "Attention"));
+  assert.match(render("> [!IMPORTANT]\n> x"), titled("warning", "Important"));
+  assert.match(render("> [!TIP]\n> x", { lang: "fr" }), titled("eye", "Astuce"));
+  assert.match(render("> [!TIP]\n> x"), /callout-tip">\s*<p class="callout-title"><svg/);
+  assert.match(render("> [!NOTE]\n> x"), titled("eye", "Note"));
 });
 
 test("a callout with a marker alone and several paragraphs", () => {
   const html = render("> [!NOTE]\n>\n> one\n>\n> two");
-  assert.match(html, /<p class="callout-title">Note<\/p>\s*<p>one<\/p>\s*<p>two<\/p>\s*<\/aside>/);
+  assert.match(html, /<p class="callout-title"><svg[\s\S]*?<\/svg>Note<\/p>\s*<p>one<\/p>\s*<p>two<\/p>\s*<\/aside>/);
   assert.doesNotMatch(html, /<p><\/p>/);
 });
 

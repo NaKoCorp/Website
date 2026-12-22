@@ -8,13 +8,14 @@ layout: layouts/page.njk
 permalink: /en/sponsor/
 updated: 2026-12-10
 fundingTabs: true
+scene: no-centre
 styles: ["/assets/blog/funding.css"]
 scripts: ["/assets/blog/blog.js"]
 ---
-{%- set check -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>{%- endset -%}
-{%- set cross -%}<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>{%- endset -%}
+{%- set check -%}{% icon "check", 24 %}{%- endset -%}
+{%- set cross -%}{% icon "cross", 24 %}{%- endset -%}
 <p>Barking is free software under AGPL-3.0, built in the open by NakoCorp and paid for out of pocket. Sponsorships go through <a href="{{ sponsor.url }}">GitHub Sponsors</a>: GitHub takes no fee on sponsorships from personal accounts, and nothing on this site tracks whether you give.</p>
-<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub {% icon "arrow", 24, "control" %}</a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>
 
 <h2>What it costs today</h2>
 <p>The public network rests on a core of at least 6 relays: 2 per zone, in at least three zones, one of them in Europe and one in North America. Each zone keeps a relay if the other one goes down, and the network survives losing a whole zone. That core costs about €32 a month.</p>
@@ -79,4 +80,4 @@ scripts: ["/assets/blog/blog.js"]
   <li>Review the cryptography and <a href="https://github.com/nakocorp/barking/issues">open an issue</a>.</li>
   <li><a href="https://github.com/nakocorp/barking">Star Barking on GitHub</a> so more people find it.</li>
 </ul>
-<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub <span aria-hidden="true">↗</span></a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>
+<p class="sponsor-actions"><a class="sponsor-button" href="{{ sponsor.url }}">Sponsor on GitHub {% icon "arrow", 24, "control" %}</a><a class="sponsor-secondary" href="/en/transparency/">Where the money goes</a></p>

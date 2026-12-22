@@ -1,0 +1,205 @@
+{
+  "id": "key-not-phone-number",
+  "stars": {
+    "seed": 67,
+    "density": 0.017
+  },
+  "labels": {
+    "key": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "p1": {
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    "p2": {
+      "en": "laptop",
+      "fr": "ordinateur"
+    },
+    "p3": {
+      "en": "tablet",
+      "fr": "tablette"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "key",
+      "en": "your key",
+      "fr": "votre clé"
+    },
+    {
+      "kind": "phone",
+      "en": "device",
+      "fr": "appareil"
+    },
+    {
+      "kind": "route",
+      "en": "signature",
+      "fr": "signature"
+    },
+    {
+      "kind": "message",
+      "en": "signed list",
+      "fr": "liste signée"
+    },
+    {
+      "kind": "received",
+      "en": "signed device",
+      "fr": "appareil signé"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "key",
+      "via": [],
+      "to": "p1",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "b",
+      "from": "key",
+      "via": [],
+      "to": "p2",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "c",
+      "from": "key",
+      "via": [],
+      "to": "p3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "key",
+          "name": "key",
+          "at": [
+            30,
+            3
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "p1",
+          "at": [
+            12,
+            33
+          ]
+        },
+        {
+          "id": "p2",
+          "at": [
+            36,
+            33
+          ]
+        },
+        {
+          "id": "p3",
+          "at": [
+            60,
+            33
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "key",
+          "side": "right"
+        },
+        {
+          "for": "p1",
+          "side": "below"
+        },
+        {
+          "for": "p2",
+          "side": "below"
+        },
+        {
+          "for": "p3",
+          "side": "below"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "key",
+          "name": "key",
+          "at": [
+            54,
+            3
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "p1",
+          "at": [
+            34,
+            33
+          ]
+        },
+        {
+          "id": "p2",
+          "at": [
+            60,
+            33
+          ]
+        },
+        {
+          "id": "p3",
+          "at": [
+            86,
+            33
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "key",
+          "side": "right"
+        },
+        {
+          "for": "p1",
+          "side": "below"
+        },
+        {
+          "for": "p2",
+          "side": "below"
+        },
+        {
+          "for": "p3",
+          "side": "below"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "You are a key that signs your devices",
+    "fr": "Vous êtes une clé qui signe vos appareils"
+  },
+  "desc": {
+    "en": "Your key is you, and it signs your phone, your laptop and your tablet, which all light up, with no phone number anywhere.",
+    "fr": "Votre clé, c’est vous, et elle signe votre téléphone, votre ordinateur et votre tablette, qui s’allument tous, sans numéro de téléphone nulle part."
+  }
+}

@@ -1,0 +1,317 @@
+/*
+ * sky.css: the page parts around a scene's SVG (design foundation §5.5, §5.6,
+ * §5.9, §5.14). Load it after tokens.css; it uses those custom properties
+ * only. It declares no @font-face: the page serves Fira Code itself. Nothing
+ * here repeats: sky.js plays each cycle again by toggling .is-playing.
+ *
+ * Markup (written by sceneHtml):
+ *   figure.sky-figure[data-sky][data-cycle][data-pause-label][data-play-label][data-autoplay?]
+ *     div.sky[data-layout][style="--cols;--rows;--pitch;--ox"]   one per layout,
+ *                                         and "hero" (wide at the hero's pitch)
+ *       div.sky-comp > svg.sky-svg, span.sky-plate[style="--x;--y;--w;--h"]
+ *     ul.sky-key > li > svg.sky-sample, span
+ *     button.sky-pause                                          added by sky.js
+ * Which layout shows, and when plates, mascot and sky give way, depends on each
+ * composition's width (the hero's on the hero's minimum width, from the
+ * tokens): those rules come with the fragment, inside its SVG.
+ */
+
+/* The figure: a size container, so the layout follows its width. */
+.sky-figure {
+  container-type: inline-size;
+  margin-inline: 0;
+}
+
+/* The region: as wide as the figure, at most the field, rows × pitch high.
+   Its width is a whole number of pitches, so its edges fall between dots. */
+.sky {
+  position: relative;
+  overflow: clip;
+  inline-size: 100%;
+  inline-size: round(down, 100%, var(--pitch));
+  max-inline-size: calc(480 * var(--pitch));
+  block-size: calc(var(--rows) * var(--pitch));
+}
+
+/* The composition: cols × pitch, on whole pitches, placed by the anchor. Its
+   width in px never changes, so its width in em falls as the text grows. */
+.sky-comp {
+  position: absolute;
+  inset-block-start: 0;
+  left: calc((100% - var(--cols) * var(--pitch)) / 2);
+  left: round(down, (100% - var(--cols) * var(--pitch)) / 2, var(--pitch));
+  inline-size: calc(var(--cols) * var(--pitch));
+  block-size: 100%;
+  container-type: inline-size;
+  font-size: 1rem;
+}
+/* Off the centre, the composition keeps to its side while the field still fills the region. */
+.sky[data-anchor="left"] > .sky-comp {
+  left: max(0px, 100% - 480 * var(--pitch) + var(--ox) * var(--pitch));
+}
+.sky[data-anchor="right"] > .sky-comp {
+  left: min(100% - var(--cols) * var(--pitch), var(--ox) * var(--pitch));
+}
+
+/* The field: 480 pitches wide, its middle on the composition's middle; never scaled. */
+.sky-comp > .sky-svg {
+  position: absolute;
+  inset-block-start: 0;
+  left: calc(var(--ox) * var(--pitch) * -1);
+  display: block;
+  inline-size: calc(480 * var(--pitch));
+  max-inline-size: none;
+  block-size: calc(var(--rows) * var(--pitch));
+}
+
+/* Dots: each look takes its fill from its token. */
+.d-off { fill: var(--dot-off); }
+.d-star { fill: var(--dot-star); }
+.d-bright { fill: var(--dot-lit); }
+.d-relay { fill: var(--dot-node); }
+.d-relay-down { fill: var(--dot-ahead); }
+.d-phone { fill: var(--dot-route); }
+.d-route { fill: var(--dot-route); }
+.d-ahead { fill: var(--dot-ahead); }
+.d-message { fill: var(--dot-lit); }
+.d-received { fill: var(--dot-lit); }
+.d-sealed { fill: var(--dot-lit); }
+.d-provider { fill: var(--dot-ahead); }
+.d-ble { fill: var(--dot-ble); }
+.d-wifi { fill: var(--dot-wifi); }
+.d-lora { fill: var(--dot-lora); }
+.d-net { fill: var(--dot-net); }
+.d-picto { fill: var(--dot-node); }
+.d-picto-dim { fill: var(--dot-ahead); }
+
+/* The mascot's parts. */
+.m-fur { fill: var(--mascot-fur); }
+.m-shade { fill: var(--mascot-shade); }
+.m-line { fill: var(--mascot-line); }
+.m-ink { fill: var(--mascot-ink); }
+.m-ear { fill: var(--mascot-ear); }
+.m-blush { fill: var(--mascot-blush); }
+.m-tongue { fill: var(--mascot-tongue); }
+
+/* Mascot and pictogram art outside a scene (PNG or SVG). */
+.pixel {
+  image-rendering: pixelated;
+}
+
+/*
+ * The timeline. A dot is drawn in its final look; until its time it shows an
+ * earlier look, by an animation as long as that time (fill mode none):
+ *   .a  "not yet" (dot-ahead, small) until --t;
+ *   .b  the look named by data-before until --u (a relay before it falls,
+ *       a route before it is abandoned, a phone before the message arrives);
+ *   .tw a twinkling star, lit from --on to --off.
+ * Sizes change by scale around the dot's own centre (transform-box: fill-box):
+ * small is 60 % of the pitch, lit 76 %. A pictogram that is dimmed or lit
+ * again is a group whose keyframes come with the fragment, in the same query
+ * and under the same figure classes: it may change more than once.
+ */
+.sky-figure :is(.a, .b) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.sky-figure :is(.d-relay, .d-phone, .d-route, .d-message, .d-received, .d-sealed, .d-ble, .d-wifi, .d-lora, .d-net) {
+  --ahead-scale: calc(var(--dot-size-small) / var(--dot-size-lit));
+}
+.sky-figure .b {
+  --before-scale: calc(var(--dot-size-lit) / var(--dot-size-small));
+}
+.sky-figure [data-before="relay"] { --before-fill: var(--dot-node); }
+.sky-figure [data-before="route"] { --before-fill: var(--dot-route); }
+.sky-figure [data-before="ble"] { --before-fill: var(--dot-ble); }
+.sky-figure [data-before="wifi"] { --before-fill: var(--dot-wifi); }
+.sky-figure [data-before="lora"] { --before-fill: var(--dot-lora); }
+.sky-figure [data-before="net"] { --before-fill: var(--dot-net); }
+/* A phone that receives the message: a phone, at the lit size, until the arrival. */
+.sky-figure [data-before="phone"] {
+  --before-fill: var(--dot-route);
+  --before-scale: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky-figure:is([data-autoplay], .is-playing) .a {
+    animation: sky-ahead var(--t) step-end;
+  }
+  .sky-figure:is([data-autoplay], .is-playing) .b {
+    animation: sky-before var(--u) step-end;
+  }
+  /* An abandoned route: "not yet" until --t wins over "route" until --u. */
+  .sky-figure:is([data-autoplay], .is-playing) .a.b {
+    animation: sky-before var(--u) step-end, sky-ahead var(--t) step-end;
+  }
+  /* The twinkle needs the script (§5.9): without it only the story plays, once. */
+  .sky-figure.is-playing .tw {
+    animation: sky-twinkle calc(var(--off) - var(--on)) step-end var(--on);
+  }
+  @keyframes sky-ahead {
+    from, to { fill: var(--dot-ahead); scale: var(--ahead-scale, 1); }
+  }
+  @keyframes sky-before {
+    from, to { fill: var(--before-fill); scale: var(--before-scale); }
+  }
+  @keyframes sky-twinkle {
+    from, to { fill: var(--dot-lit); }
+  }
+}
+
+/* Plates: real text on the page's ground, in the meta role, sized to the cells
+   the scene keeps clear for them and growing with their text. */
+.sky-plate {
+  position: absolute;
+  left: calc(var(--x) * var(--pitch));
+  top: calc(var(--y) * var(--pitch));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: calc(var(--w) * var(--pitch));
+  min-block-size: calc(var(--h) * var(--pitch));
+  padding-inline: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  font: 400 var(--size-caption) / 1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
+/* The key: one sample and its word per kind, in a wrapping row. */
+.sky-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--inline) var(--stack);
+  margin: calc(3 * var(--pitch)) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--fg-muted);
+  font: 400 var(--size-caption) / 1.5 var(--font-mono);
+}
+.sky-key li {
+  display: flex;
+  align-items: center;
+  gap: var(--inline);
+}
+.sky-sample {
+  display: block;
+  flex: none;
+}
+
+/* Pause / Play: a real button on the page's ground, beside the sky (§5.9). */
+.sky-pause {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 24px;
+  margin-block-start: calc(3 * var(--pitch));
+  padding: var(--pitch) calc(3 * var(--pitch));
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-btn);
+  background: var(--surface);
+  color: var(--fg);
+  font: 500 var(--size-body-sm) / 1.5 var(--font-mono);
+  text-align: start;
+}
+.sky-pause:hover {
+  background: var(--surface-alt);
+}
+.sky-pause:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .sky-pause {
+    min-block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-pause {
+    display: none;
+  }
+}
+
+/* The last step of the retreat, by the viewport: under 18 em of the reader's
+   text size, the sky and its key give way; the text around stays. */
+@media (width < 18em) {
+  .sky-figure > :is(.sky, .sky-key, .sky-pause) {
+    display: none;
+  }
+}
+
+/* Print shows the still the markup holds, and no Pause, which cannot work on
+   paper (§5.9). Print reports no-preference for motion, so motion is switched
+   off here; !important, because the fragments' own rules select by id. */
+@media print {
+  .sky-figure,
+  .sky-figure * {
+    animation: none !important;
+  }
+  .sky-pause {
+    display: none !important;
+  }
+}
+
+/* More contrast: only what carries meaning stays on the ground. */
+@media (prefers-contrast: more) {
+  .sky-field,
+  .d-star,
+  .d-bright {
+    display: none;
+  }
+  .d-off {
+    fill: none;
+  }
+}
+
+/* Forced colours: meaning rests on form, in system colours; the mascot and
+   the pictograms keep theirs. The tokens the timeline uses follow too. */
+@media (forced-colors: active) {
+  .sky-figure {
+    --dot-node: CanvasText;
+    --dot-route: CanvasText;
+    --dot-ahead: GrayText;
+    --dot-lit: Highlight;
+    --dot-ble: CanvasText;
+    --dot-wifi: CanvasText;
+    --dot-lora: CanvasText;
+    --dot-net: CanvasText;
+  }
+  .sky-svg,
+  .sky-sample {
+    forced-color-adjust: none;
+  }
+  .sky-field,
+  .d-star,
+  .d-bright {
+    display: none;
+  }
+  .d-off {
+    fill: none;
+  }
+  .d-relay,
+  .d-phone,
+  .d-route,
+  .d-ble,
+  .d-wifi,
+  .d-lora,
+  .d-net,
+  .d-picto {
+    fill: CanvasText;
+  }
+  .d-relay-down,
+  .d-ahead,
+  .d-provider,
+  .d-picto-dim {
+    fill: GrayText;
+  }
+  .d-message,
+  .d-received,
+  .d-sealed {
+    fill: Highlight;
+  }
+  .sky-mascot,
+  .pixel {
+    forced-color-adjust: none;
+  }
+}
