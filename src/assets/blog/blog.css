@@ -702,6 +702,27 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 .article-hero .tag { color: var(--accent); }
+/* A standalone page whose head holds a scene (layouts/page.njk, `scene`):
+   the scene goes beside the title block where the head is wide enough for
+   both, so the page's first words and its first action stay on the first
+   screen; under it otherwise. The head is a size container, measured in its
+   own text, so with large text the two stack again. The title block comes
+   first in reading order either way. */
+.article-hero.has-scene { container-type: inline-size; }
+@container (width >= 60em) {
+  .article-hero.has-scene > .blog-wrap {
+    display: grid;
+    /* The scene's column is the wider one: its key holds five words on one
+       line with room to spare while the font is still loading, so the line
+       never wraps then unwraps under the reader. */
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: calc(12 * var(--pitch));
+    /* Top-aligned: the figure's height settles as the font loads and the
+       Pause control takes its band; a centred figure would move with it. */
+    align-items: start;
+  }
+  .article-hero.has-scene .sky-figure { margin-block: 0; }
+}
 /* A separator and the item it introduces, kept together: a wrapped meta
    line never starts or ends with a separator alone. */
 .meta-part { display: inline-flex; align-items: baseline; gap: 12px; min-inline-size: 0; }

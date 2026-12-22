@@ -210,7 +210,7 @@ for (const p of SPONSOR) {
     const [scene] = all;
     assert.match(scene.html, new RegExp(`^<figure class="sky-figure" data-sky="no-centre-${p.lang}"`));
     // At the head: inside the page's header, after the title block.
-    const hero = html.indexOf('<header class="article-hero">');
+    const hero = html.indexOf('<header class="article-hero has-scene">');
     assert.ok(hero >= 0 && scene.start > html.indexOf("<h1>", hero), "after the title");
     assert.ok(scene.end < html.indexOf("</header>", hero), "inside the head");
     const before = html.slice(0, scene.start);

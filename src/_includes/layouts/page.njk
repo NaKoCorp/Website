@@ -12,7 +12,7 @@ layout: layouts/base.njk
     scroll into view (data-article). -#}
 {%- set l = site.labels[lang] -%}
 <article data-article>
-  <header class="article-hero">
+  <header class="article-hero{% if scene %} has-scene{% endif %}">
     <div class="blog-wrap">
       <div class="article-head">
         {%- if fundingTabs %}
