@@ -18,6 +18,7 @@ import {
   MAP,
   PLACE_REACH,
   SHARE_REACH,
+  gridCells,
 } from "../lib/network.js";
 
 const FIXTURE = "tests/fixtures/census.json";
@@ -33,11 +34,11 @@ const BEFORE = "tests/fixtures/network-page.json";
 const WORDS_CHANGED = {
   en: [
     [". 1 1 1 ", ". "],
-    ["A lit country holds at least one relay; the number counts them.", "A lit country holds at least one relay. A plus of five dots marks relays: where countries are close, one plus stands for all of them, so a lit country may have none of its own. The list below names each country and its count."],
+    ["A lit country holds at least one relay; the number counts them.", "A plus of five dots marks relays. Where countries are close, one plus stands for all of them, and the dots around it stay dark so that it reads: a country that holds relays may show neither a plus nor a lit dot of its own. Elsewhere, a lit country holds at least one relay. The list under the map names each country and its count."],
   ],
   fr: [
     [". 1 1 1 ", ". "],
-    ["Un pays allumé héberge au moins un relais ; le nombre les compte.", "Un pays allumé héberge au moins un relais. Une croix de cinq points marque des relais : là où des pays sont proches, une seule croix les représente tous, et un pays allumé peut donc ne pas avoir la sienne. La liste ci-dessous nomme chaque pays et son nombre de relais."],
+    ["Un pays allumé héberge au moins un relais ; le nombre les compte.", "Une croix de cinq points marque des relais. Là où des pays sont proches, une seule croix les représente tous, et les points qui l’entourent restent éteints pour qu’elle se lise : un pays qui héberge des relais peut donc n’avoir ni croix ni point allumé. Ailleurs, un pays allumé héberge au moins un relais. La liste sous la carte nomme chaque pays et son nombre de relais."],
   ],
 };
 // Nothing reads a table row's country any more: the attribute left the rows.
@@ -144,7 +145,7 @@ test("no country spans a whole row of the map (antimeridian rings)", () => {
   }
   // Russia still reaches across the antimeridian: Chukotka sits east of -180+.
   assert.ok(dots.get("RU").some(([px]) => px < 50), "Chukotka is drawn");
-  // Fiji straddles the antimeridian: its marker sits at the right edge.
+  // Fiji straddles the antimeridian: its anchor sits at an edge.
   const fiji = anchors.get("FJ")[0];
   assert.ok(fiji < 20 || fiji > 1060, `Fiji at ${anchors.get("FJ")}`);
 });
@@ -273,7 +274,10 @@ function checkMap(spec) {
   for (const k of pluses) {
     // A plus sits on its country's place and nowhere else.
     assert.deepEqual(plusAt.get(k.code), placeOf(k.code), `${k.code}: its plus is not on its place`);
-    assert.equal(points(k.relay).length, 5, `${k.code}: a plus of five dots`);
+    // Five dots, fewer only where the grid's edge cuts the plus (the edge
+    // test below meets that case by name).
+    const [i] = plusAt.get(k.code);
+    assert.equal(points(k.relay).length, i === 0 || i === 179 ? 4 : 5, `${k.code}: a plus of five dots`);
   }
   // No two pluses share, overlap or touch; none puts a dot in another's ring.
   for (const a of pluses) {
@@ -358,10 +362,27 @@ test("a country the map cannot draw is named, never a failed build", () => {
   assert.deepEqual(missing, ["ZZ"]);
 });
 
-test("nothing wraps across the map's west and east edges: Fiji's plus is cut by the edge, not drawn on the other side", () => {
-  const m = mapLayers([{ code: "FJ", count: 1 }]);
-  for (const [px] of points(m.lit[0].relay)) assert.ok(px < 60, `a dot of Fiji's plus at x ${px}`);
-  for (const [px] of points(m.lit[0].path)) assert.ok(px < 60 || px > 1020);
+test("nothing wraps across the map's west and east edges: a plus or ring at column 0 or 179 never touches the other side", () => {
+  // What the placement reads and clears around a cell, at both edges and on
+  // every row: never a cell on the opposite edge, never another row's cell
+  // through the edge.
+  for (let j = 0; j < 71; j++) {
+    for (const i of [0, 1, 178, 179]) {
+      for (const which of ["plus", "ring"]) {
+        for (const [ci, cj] of gridCells([i, j], which)) {
+          assert.ok(Math.abs(ci - i) <= 2 && Math.abs(cj - j) <= 2, `${which} at [${i}, ${j}] reaches [${ci}, ${cj}]`);
+        }
+      }
+    }
+  }
+  // Fiji and Wallis and Futuna, alone, have their place on column 0: four
+  // dots, the west arm cut by the edge and drawn nowhere else.
+  for (const code of ["FJ", "WF"]) {
+    const m = mapLayers([{ code, count: 1 }]);
+    const relay = points(m.lit[0].relay);
+    assert.equal(relay.length, 4, `${code}: four dots`);
+    for (const [px] of relay) assert.ok(px < 12, `${code}: a dot of its plus at x ${px}`);
+  }
 });
 
 test("map: no mascot, no plate, no pulse, no status light; the table and its words are unchanged", async () => {
@@ -424,7 +445,11 @@ test("a relay in a country the map cannot draw: the build warns naming it, and t
   const { mkdtemp, writeFile } = await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const census = await fixture();
-  census.nodes = [...census.nodes, { ...census.nodes[0], id: "GGGGHHHH", country: "GI", ip_country: "GI" }];
+  census.nodes = [
+    ...census.nodes,
+    { ...census.nodes[0], id: "GGGGHHHH", country: "GI", ip_country: "GI" },
+    { ...census.nodes[0], id: "JJJJKKKK", country: "SJ", ip_country: "SJ" },
+  ];
   const file = join(await mkdtemp(join(tmpdir(), "nakocorp-census-")), "nodes.json");
   await writeFile(file, JSON.stringify(census));
   const previous = process.env.NETWORK_CENSUS;
@@ -440,12 +465,32 @@ test("a relay in a country the map cannot draw: the build warns naming it, and t
     if (previous === undefined) delete process.env.NETWORK_CENSUS;
     else process.env.NETWORK_CENSUS = previous;
   }
-  assert.ok(warned.some((w) => w.includes("[network]") && w.includes("GI")), `warned: ${warned.join(" | ")}`);
+  assert.ok(warned.some((w) => w.includes("[network]") && w.includes("GI") && w.includes("SJ")), `warned: ${warned.join(" | ")}`);
   const en = await readFile(join(dir, "en/network/index.html"), "utf8");
   const fr = await readFile(join(dir, "fr/reseau/index.html"), "utf8");
-  assert.ok(en.includes('<span class="net-missing">Not drawn on the map, but in the list and the table: Gibraltar.</span>'));
-  assert.ok(fr.includes('<span class="net-missing">Absents de la carte, mais dans la liste et le tableau : Gibraltar.</span>'));
+  // Each name escaped once: an ampersand reaches the page as &amp;, never as
+  // the text "&amp;".
+  assert.ok(en.includes('<span class="net-missing">Not on the map, but in the list and the table: Gibraltar, Svalbard &amp; Jan Mayen.</span>'), "en");
+  assert.ok(!en.includes("&amp;amp;"));
+  assert.ok(fr.includes('<span class="net-missing">Pas sur la carte, mais dans la liste et le tableau : Gibraltar, Svalbard et Jan Mayen.</span>'), "fr");
   assert.ok(en.includes('href="#country-GI"'), "listed under the map");
   // Without such a country the sentence is not there.
   assert.ok(!(await page("/en/network/")).includes("net-missing"));
+});
+
+test("the caption opens on the plus, and says a country with relays may show nothing of its own", async () => {
+  for (const [url, first, idea] of [
+    ["/en/network/", "A plus of five dots marks relays.", "a country that holds relays may show neither a plus nor a lit dot of its own"],
+    ["/fr/reseau/", "Une croix de cinq points marque des relais.", "un pays qui héberge des relais peut donc n’avoir ni croix ni point allumé"],
+  ]) {
+    const html = await page(url);
+    const caption = html.slice(html.indexOf("<figcaption>"), html.indexOf("</figcaption>"));
+    const legend = [...caption.matchAll(/<span>([^<]*)<\/span>/g)].map((m) => m[1]).find((t) => t.includes(first.slice(0, 12)));
+    assert.ok(legend, `${url}: no caption sentence opens on the plus`);
+    assert.ok(legend.startsWith(first), `${url}: the caption opens on ${legend.slice(0, 40)}`);
+    assert.ok(legend.includes(idea), `${url}: a country with relays may show nothing`);
+    // The list is above the caption: the words never say it is below.
+    assert.ok(html.indexOf('class="net-places"') < html.indexOf("<figcaption>"));
+    assert.doesNotMatch(caption, /below|ci-dessous/);
+  }
 });

@@ -28,8 +28,8 @@ scripts: ["/assets/blog/network.js"]
     operator: ["network operator", "network operators"],
     mapTitle: "Map of the Barking relays",
     mapEmpty: "World map. No relay to place yet.",
-    mapLegend: "A lit country holds at least one relay. A plus of five dots marks relays: where countries are close, one plus stands for all of them, so a lit country may have none of its own. The list below names each country and its count.",
-    mapMissing: "Not drawn on the map, but in the list and the table: {names}.",
+    mapLegend: "A plus of five dots marks relays. Where countries are close, one plus stands for all of them, and the dots around it stay dark so that it reads: a country that holds relays may show neither a plus nor a lit dot of its own. Elsewhere, a lit country holds at least one relay. The list under the map names each country and its count.",
+    mapMissing: "Not on the map, but in the list and the table: ",
     markerLabel: "{name}: {n} {relay}",
     eyebrow: "network",
     unknown: "unknown",
@@ -66,8 +66,8 @@ scripts: ["/assets/blog/network.js"]
     operator: ["opérateur réseau", "opérateurs réseau"],
     mapTitle: "Carte des relais Barking",
     mapEmpty: "Carte du monde. Aucun relais à placer pour l’instant.",
-    mapLegend: "Un pays allumé héberge au moins un relais. Une croix de cinq points marque des relais : là où des pays sont proches, une seule croix les représente tous, et un pays allumé peut donc ne pas avoir la sienne. La liste ci-dessous nomme chaque pays et son nombre de relais.",
-    mapMissing: "Absents de la carte, mais dans la liste et le tableau : {names}.",
+    mapLegend: "Une croix de cinq points marque des relais. Là où des pays sont proches, une seule croix les représente tous, et les points qui l’entourent restent éteints pour qu’elle se lise : un pays qui héberge des relais peut donc n’avoir ni croix ni point allumé. Ailleurs, un pays allumé héberge au moins un relais. La liste sous la carte nomme chaque pays et son nombre de relais.",
+    mapMissing: "Pas sur la carte, mais dans la liste et le tableau : ",
     markerLabel: "{name} : {n} {relay}",
     eyebrow: "réseau",
     unknown: "inconnu",
@@ -93,6 +93,8 @@ scripts: ["/assets/blog/network.js"]
   }
 }[lang] -%}
 {%- macro count(n, words) -%}<b class="net-num">{{ n }}</b> {{ words[0] if n == 1 else words[1] }}{%- endmacro -%}
+{#- mapMissing is followed by these names and a full stop: one wording, right
+    for one country or several. -#}
 {%- macro missingNames(codes) -%}{% for code in codes %}{{ code | countryName(lang) }}{{ ", " if not loop.last }}{% endfor %}{%- endmacro -%}
 {%- macro place(k) -%}{{ t.markerLabel | replace("{name}", k.code | countryName(lang)) | replace("{n}", k.count) | replace("{relay}", t.relay[0] if k.count == 1 else t.relay[1]) }}{%- endmacro -%}
 {%- macro unknown() -%}<span class="net-muted">{{ t.unknown }}</span>{%- endmacro -%}
@@ -157,7 +159,8 @@ scripts: ["/assets/blog/network.js"]
         {%- endif %}
         <span>{{ t.mapLegend }}</span>
         {%- if network.map.missing.length %}
-        <span class="net-missing">{{ t.mapMissing | replace("{names}", missingNames(network.map.missing)) }}</span>
+        {#- The names come from the macro, escaped once there; nothing escapes them again. #}
+        <span class="net-missing">{{ t.mapMissing }}{{ missingNames(network.map.missing) }}.</span>
         {%- endif %}
         {%- else %}
         <span>{{ t.mapEmpty }}</span>
