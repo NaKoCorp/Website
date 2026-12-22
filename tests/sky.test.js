@@ -59,14 +59,14 @@ function scenes(html) {
 
 test("a page without a scene loads neither sky.css nor sky.js", async () => {
   const pages = await site();
-  for (const p of ["en/docs/cli/sync", "en/privacy", "en/sponsor"]) {
+  for (const p of ["en/docs/cli/sync", "en/privacy"]) {
     assert.ok(pages[p], `missing ${p}`);
     assert.equal(scenes(pages[p]).length, 0, `${p} holds no scene yet`);
     assert.doesNotMatch(pages[p], /sky\.css/, p);
     assert.doesNotMatch(pages[p], /sky\.js/, p);
   }
   // And a page that holds one loads both: the layout follows what the page asked.
-  for (const p of ["en/docs", "fr/docs", "en/docs/0.10", "en/blog", "sky-probe"]) {
+  for (const p of ["en/docs", "fr/docs", "en/docs/0.10", "en/blog", "en/sponsor", "sky-probe"]) {
     assert.ok(pages[p], `missing ${p}`);
     assert.match(head(pages[p]), SKY_CSS, p);
     assert.match(pages[p], SKY_JS, p);
@@ -75,7 +75,7 @@ test("a page without a scene loads neither sky.css nor sky.js", async () => {
 
 test("sky.js is loaded as a module, after the fragment, from this site", async () => {
   const pages = await site();
-  for (const p of ["en/docs", "fr/docs", "en/blog", "sky-probe"]) {
+  for (const p of ["en/docs", "fr/docs", "en/blog", "en/sponsor", "sky-probe"]) {
     const html = pages[p];
     const all = scenes(html);
     assert.ok(all.length > 0, p);
@@ -93,7 +93,7 @@ test("sky.js is loaded as a module, after the fragment, from this site", async (
 
 test("the scene is not inside a link and holds nothing focusable", async () => {
   const pages = await site();
-  for (const p of ["en/docs", "fr/docs", "en/blog", "sky-probe"]) {
+  for (const p of ["en/docs", "fr/docs", "en/blog", "en/sponsor", "sky-probe"]) {
     const html = pages[p];
     assert.ok(scenes(html).length > 0, `${p} holds a scene`);
     for (const scene of scenes(html)) {

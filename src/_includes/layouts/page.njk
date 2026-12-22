@@ -4,7 +4,10 @@ layout: layouts/base.njk
 {#- A standalone page in one language (privacy policy, support, sponsor,
     transparency): no cover, no reading time, no call to action. `altUrl` is
     its translation; `updated` is the date shown under the title;
-    `fundingTabs` puts the sponsor and transparency tabs above the title.
+    `fundingTabs` puts the sponsor and transparency tabs above the title;
+    `scene` names one shared sky scene shown under the title block, the
+    page's one live scene (the sponsor page: grade 3 at its head, without
+    the mascot; its body stays grade 1).
     blog.js, when a page loads it (`scripts`), plays its figures as they
     scroll into view (data-article). -#}
 {%- set l = site.labels[lang] -%}
@@ -22,6 +25,9 @@ layout: layouts/base.njk
         <p class="article-meta"><span>{{ l.updatedOn }} <time datetime="{{ updated | isoDate }}">{{ updated | formatDate(lang) }}</time></span></p>
         {%- endif %}
       </div>
+      {%- if scene %}
+      {% sky scene, lang %}
+      {%- endif %}
     </div>
   </header>
   <div class="blog-wrap article-layout">

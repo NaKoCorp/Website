@@ -4,9 +4,13 @@ styles: ["/assets/blog/network.css"]
 scripts: ["/assets/blog/network.js"]
 ---
 {#- The network map: the last census of the Barking network (_data/network.js).
-    Countries holding relays light up on a dot map; the list below carries
+    A data map, not a scene: the land is a field of off dots, a country
+    holding relays is lit in the route colour, and a relay marker is the
+    relay's plus of five dots on the same grid (lib/network.js). It tells no
+    story: no mascot, no plates, nothing that moves. The list below carries
     every figure, so the map stays a picture (role="img") with its summary in
-    <desc>. No address is ever rendered: the census holds none. -#}
+    <desc>, and each marker's count is a link to its rows. No address is ever
+    rendered: the census holds none. -#}
 {%- set t = {
   en: {
     h1: "Where Barking relays run",
@@ -96,9 +100,10 @@ scripts: ["/assets/blog/network.js"]
       {%- if c %}
       <p class="net-status" data-generated="{{ c.generated_at }}" data-lang="{{ lang }}">
         <span>{{ t.census }} <time datetime="{{ c.generated_at | isoDateTime }}">{{ c.generated_at | censusTime(lang) }}</time></span>
-        <span class="net-sep" aria-hidden="true">·</span>
-        <span class="net-fresh">{{ t.every }}</span>
-        <span class="net-stale" hidden>{{ t.stale }}</span>
+        {#- A separator lives inside the item it introduces (.meta-part, as in
+            an article's meta line): a wrapped line never starts or ends with
+            it alone. network.js shows one of the two words after it. #}
+        <span class="meta-part"><span aria-hidden="true">·</span><span class="net-fresh">{{ t.every }}</span><span class="net-stale" hidden>{{ t.stale }}</span></span>
       </p>
       {%- else %}
       <p class="net-status is-empty"><span>{{ t.noCensus }}</span></p>
@@ -118,15 +123,19 @@ scripts: ["/assets/blog/network.js"]
           </desc>
           <path class="net-land" d="{{ network.map.land }}"/>
           {%- for k in network.map.lit %}
-          <path class="net-lit" data-country="{{ k.code }}" style="--d: {{ k.delay }}ms" d="{{ k.path }}"/>
+          <path class="net-lit" data-country="{{ k.code }}" d="{{ k.path }}"/>
+          {%- endfor %}
+          {%- for k in network.map.lit %}
+          <path class="net-relay" data-country="{{ k.code }}" d="{{ k.relay }}"/>
           {%- endfor %}
         </svg>
+        {#- Each marker's link: a target over the plus, then its count on the
+            page's ground beside it, west of the plus near the east edge. #}
         {%- for k in network.map.lit %}
-        <a class="net-marker" href="#country-{{ k.code }}" data-country="{{ k.code }}" style="left: {{ k.anchor[0] / network.map.width * 100 }}%; top: {{ k.anchor[1] / network.map.height * 100 }}%; --d: {{ k.delay }}ms" aria-label="{{ place(k) }}">
-          <span class="net-pin" aria-hidden="true">{{ k.count }}</span>
+        <a class="net-marker{% if k.anchor[0] > network.map.width * 0.9 %} is-east{% endif %}" href="#country-{{ k.code }}" data-country="{{ k.code }}" style="left: {{ k.anchor[0] / network.map.width * 100 }}%; top: {{ k.anchor[1] / network.map.height * 100 }}%" aria-label="{{ place(k) }}">
+          <span class="net-hit" aria-hidden="true"></span><span class="net-pin" aria-hidden="true">{{ k.count }}</span>
         </a>
         {%- endfor %}
-        {%- if network.map.lit.length %}<span class="net-scan" aria-hidden="true"></span>{% endif %}
       </div>
       {#- On a narrow map the pins would cover each other: the same links as a list. #}
       {%- if network.countries.length %}

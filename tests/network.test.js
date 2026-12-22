@@ -14,11 +14,16 @@ import {
   mapLayers,
   mergeCensuses,
   operatorCount,
+  placeRelays,
   spreadMarkers,
+  MAP,
   MARKER_GAP,
 } from "../lib/network.js";
 
 const FIXTURE = "tests/fixtures/census.json";
+// The relay table and every word of the page, as they were before the map
+// took the dot grid: the map changes its drawing, never its words.
+const BEFORE = "tests/fixtures/network-page.json";
 const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/;
 
 const fixture = async () => JSON.parse(await readFile(FIXTURE, "utf8"));
@@ -108,7 +113,7 @@ test("the map lights only the countries holding relays", () => {
   assert.deepEqual(m.lit.map((l) => l.code), ["FR", "SG"]);
   assert.ok(m.lit[0].path.length > 0, "France has dots");
   assert.equal(m.lit[1].path, "", "Singapore is too small for a dot but keeps its marker");
-  assert.ok(m.lit[0].delay > m.lit.find((l) => l.code === "FR").delay - 1);
+  assert.equal(m.lit[1].relay.match(/h0/g).length, 5, "and its marker is drawn");
 });
 
 test("no country spans a whole row of the map (antimeridian rings)", () => {
@@ -130,6 +135,18 @@ test("close markers are pushed apart, far ones stay", () => {
   const [a, b, c] = spreadMarkers([[500, 100], [510, 100], [100, 100]]);
   assert.ok(Math.hypot(b[0] - a[0], b[1] - a[1]) >= MARKER_GAP - 0.1);
   assert.deepEqual(c, [100, 100]);
+});
+
+// The dots of a path, as [x, y] pairs.
+const points = (d) => [...d.matchAll(/M(-?[\d.]+) (-?[\d.]+)h0/g)].map((r) => [Number(r[1]), Number(r[2])]);
+const key = ([px, py]) => `${px} ${py}`;
+const PITCH = MAP.width / (360 / MAP.step);
+const onGrid = ([px, py]) => (px - PITCH / 2) % PITCH === 0 && (py - PITCH / 2) % PITCH === 0;
+
+test("the land is a grid of dots, one pitch apart", () => {
+  const { dots } = dotMap();
+  assert.equal(PITCH, 6);
+  for (const [code, pts] of dots) for (const p of pts) assert.ok(onGrid(p), `${code} ${p}`);
 });
 
 let out;
@@ -185,6 +202,72 @@ for (const p of [
     assert.ok(!main.includes("<section") || !/<section[^>]*aria-label/.test(main), "plain sections, no extra landmarks");
   });
 }
+
+test("map: land dots take the off-dot token, lit countries the route token; a relay marker is a plus of five dots on the map's grid", async () => {
+  const css = await readFile("src/assets/blog/network.css", "utf8");
+  assert.match(css, /\.net-land \{[^}]*stroke: var\(--dot-off\);/);
+  assert.match(css, /\.net-lit \{[^}]*stroke: var\(--dot-route\);/);
+  assert.match(css, /\.net-relay \{[^}]*stroke: var\(--dot-node\);/);
+  const m = mapLayers([{ code: "FR", count: 3 }, { code: "DE", count: 1 }, { code: "SG", count: 1 }]);
+  const land = new Set(points(m.land).map(key));
+  const lit = new Set(m.lit.flatMap((k) => points(k.path).map(key)));
+  for (const k of m.lit) {
+    const relay = points(k.relay);
+    const [cx, cy] = k.anchor;
+    assert.ok(onGrid(k.anchor), `${k.code}: its centre ${k.anchor} is a cell of the grid`);
+    const plus = [[cx, cy], [cx - PITCH, cy], [cx + PITCH, cy], [cx, cy - PITCH], [cx, cy + PITCH]];
+    assert.deepEqual(relay.map(key).sort(), plus.map(key).sort(), `${k.code}: a plus of five dots`);
+    // Its cells hold nothing else, and the 5 x 5 square around it holds no
+    // lit dot: the plus reads as a shape, not as five more dots of its country.
+    for (const p of plus) assert.ok(!land.has(key(p)) && !lit.has(key(p)), `${k.code}: ${p} drawn twice`);
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) assert.ok(!lit.has(key([cx + dx * PITCH, cy + dy * PITCH])), `${k.code}: a lit dot beside its relay`);
+    }
+  }
+  for (const lang of ["en", "fr"]) {
+    const html = await page(lang === "en" ? "/en/network/" : "/fr/reseau/");
+    for (const code of ["CA", "DE", "FR"]) {
+      assert.match(html, new RegExp(`<path class="net-relay" data-country="${code}" d="(M\\d+ \\d+h0){5}"/?>`), `${lang} ${code}`);
+    }
+  }
+});
+
+test("two relays that would share a cell are drawn apart, each on a cell of its own", () => {
+  const same = [[540, 120], [540, 120], [541, 121]];
+  const cells = placeRelays(same);
+  assert.equal(new Set(cells.map(key)).size, 3, "three cells");
+  for (const c of cells) assert.ok(onGrid(c), `${c} is on the grid`);
+  // Far enough apart that two pluses and their clear rings never touch.
+  for (let i = 0; i < cells.length; i++) {
+    for (let j = i + 1; j < cells.length; j++) {
+      const d = Math.max(Math.abs(cells[i][0] - cells[j][0]), Math.abs(cells[i][1] - cells[j][1]));
+      assert.ok(d >= 5 * PITCH, `${cells[i]} and ${cells[j]} are ${d / PITCH} cells apart`);
+    }
+  }
+  // Near an edge too: the spread keeps them inside the map.
+  for (const [px, py] of placeRelays([[MAP.width - 2, 4], [MAP.width - 2, 4]])) {
+    assert.ok(px - PITCH > 0 && px + PITCH < MAP.width && py - PITCH > 0 && py + PITCH < MAP.height, `${px} ${py}`);
+  }
+});
+
+test("map: no mascot, no plate, no pulse, no status light; the table and its words are unchanged", async () => {
+  const before = JSON.parse(await readFile(BEFORE, "utf8"));
+  const css = await readFile("src/assets/blog/network.css", "utf8");
+  // A data map tells no story: nothing on it moves or fades by itself.
+  assert.doesNotMatch(css, /@keyframes|animation|net-scan|opacity/);
+  for (const [lang, url] of [["en", "/en/network/"], ["fr", "/fr/reseau/"]]) {
+    const html = await page(url);
+    const main = html.slice(html.indexOf('<article class="net"'), html.indexOf("</article>"));
+    assert.doesNotMatch(main, /<[^>]*class="[^"]*\b(sky-)?mascot\b|\/mascot\/|Blanche/, `${lang}: no mascot`);
+    assert.doesNotMatch(main, /plate/, `${lang}: no plate`);
+    assert.doesNotMatch(main, /sky-figure/, `${lang}: a data map, not a scene`);
+    assert.doesNotMatch(main, /net-ring|net-dot|net-scan|net-pulse/, `${lang}: no pulse, no status light`);
+    const table = main.slice(main.indexOf('<div class="net-table-wrap"'), main.indexOf("</table>") + "</table>".length);
+    assert.equal(table, before[lang].table, `${lang}: the table`);
+    const words = main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    assert.equal(words, before[lang].words, `${lang}: the words`);
+  }
+});
 
 test("/network/nodes.json republishes the validated census", async () => {
   const json = JSON.parse(await readFile(join(await site(), "network/nodes.json"), "utf8"));
