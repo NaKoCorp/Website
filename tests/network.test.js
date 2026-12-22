@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildSite } from "./helpers/build.js";
 import {
@@ -9,6 +10,7 @@ import {
   cleanCensus,
   dotMap,
   cleanText,
+  cleanVersion,
   emptyCensus,
   formatUptime,
   mapLayers,
@@ -493,4 +495,62 @@ test("the caption opens on the plus, and says a country with relays may show not
     assert.ok(html.indexOf('class="net-places"') < html.indexOf("<figcaption>"));
     assert.doesNotMatch(caption, /below|ci-dessous/);
   }
+});
+
+test("the version a relay reports takes only the characters a version needs", () => {
+  for (const ok of ["0.17.0", "0.7.0", "0.12.0", "1.0.0-rc.1", "1.2.3+build.5", "v2.0"]) assert.equal(cleanVersion(ok), ok);
+  for (const bad of [
+    '<img src=x onerror=alert(1)>',
+    '"><script>alert(1)</script>',
+    "1.0 beta",
+    "1.0&amp;",
+    "a'b",
+    "-1.0",
+    "",
+    null,
+    42,
+    "198.51.100.7",
+    "2001:db8::1",
+  ]) assert.equal(cleanVersion(bad), null, String(bad));
+  const c = cleanCensus({
+    schema: 1, generated_at: 100, ipdb: null, truncated: false, unreachable: 0,
+    nodes: [node("AAAAAAAA", '"><script>alert(1)</script>', 5), node("BBBBBBBB", "0.17.0", 5)],
+  });
+  assert.deepEqual(c.nodes.map((n) => n.software), [null, "0.17.0"]);
+});
+
+test("markup in what a relay reports never reaches the network pages", async () => {
+  const payloads = ['<img src=x onerror=alert(1)>', '"><script>alert(1)</script>'];
+  const dir = await mkdtemp(join(tmpdir(), "nakocorp-census-"));
+  const file = join(dir, "nodes.json");
+  const raw = await fixture();
+  raw.nodes = [
+    ...payloads.map((p, i) => node(`AAAAAAA${"ABC"[i]}`, p, 5, { as_name: p, country: "FR", in_table: true })),
+    node("CCCCCCCC", "0.17.0", 5, { as_name: "<b>x</b>" }),
+  ];
+  await writeFile(file, JSON.stringify(raw));
+  const previous = process.env.NETWORK_CENSUS;
+  process.env.NETWORK_CENSUS = file;
+  let built;
+  try {
+    built = await buildSite();
+  } finally {
+    if (previous === undefined) delete process.env.NETWORK_CENSUS;
+    else process.env.NETWORK_CENSUS = previous;
+  }
+  for (const url of ["en/network", "fr/reseau"]) {
+    const html = await readFile(join(built, url, "index.html"), "utf8");
+    const main = html.slice(html.indexOf('<article class="net"'), html.indexOf("</article>"));
+    assert.ok(main.includes('class="net-versions"'), "the versions are still summarised");
+    assert.ok(main.includes("0.17.0"));
+    assert.doesNotMatch(main, /<img/i, url);
+    assert.doesNotMatch(main, /<script/i, url);
+    // A name that is kept shows as text; no tag or attribute is opened by it.
+    assert.doesNotMatch(main, /<[^>]*onerror/i, url);
+    assert.doesNotMatch(main, /<[^>]*alert\(1\)/i, url);
+    assert.ok(!main.includes("<b>x</b>"), `${url}: a name is text, not markup`);
+    assert.ok(main.includes("&lt;b&gt;x&lt;/b&gt;"), `${url}: a name that is kept is escaped`);
+  }
+  const json = JSON.parse(await readFile(join(built, "network/nodes.json"), "utf8"));
+  assert.deepEqual(json.nodes.map((n) => n.software), [null, null, "0.17.0"]);
 });

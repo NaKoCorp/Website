@@ -154,7 +154,7 @@ scripts: ["/assets/blog/network.js"]
         <span class="net-summary">{{ t.summary | replace("{r}", count(c.nodes.length, t.relay)) | replace("{c}", count(network.countries.length, t.country)) | replace("{o}", count(network.operators, t.operator)) | safe }}</span>
         {%- if network.versions.length %}
         <span class="net-versions">{{ t.versions }}
-          {%- for v in network.versions %} {{ t.versionCount | replace("{n}", '<b class="net-num">' + v.count + '</b>') | replace("{v}", '<span class="net-code">' + v.software + '</span>' + ((" (" + (t.protocol | replace("{n}", v.protocol)) + ")") if v.protocol != null else "")) | safe }}{{ "," if not loop.last }}{% endfor -%}
+          {%- for v in network.versions %} {{ t.versionCount | replace("{n}", '<b class="net-num">' + v.count + '</b>') | replace("{v}", '<span class="net-code">' + (v.software | escape) + '</span>' + ((" (" + (t.protocol | replace("{n}", v.protocol)) + ")") if v.protocol != null else "")) | safe }}{{ "," if not loop.last }}{% endfor -%}
         </span>
         {%- endif %}
         <span>{{ t.mapLegend }}</span>
