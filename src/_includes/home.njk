@@ -470,14 +470,14 @@
     </div>
     <div class="term reveal">
       <div class="term-bar"><i></i><i></i><i></i><span>~/barking</span></div>
-<pre><span class="c"># build the relay</span>
+<pre><span class="c">{{ t.term_build }}</span>
 <span class="p">$</span> cargo build --release -p barking-node
 
-<span class="c"># create its key and database, then start it</span>
+<span class="c">{{ t.term_start }}</span>
 <span class="p">$</span> barking-node init --config barking-node.toml
 <span class="p">$</span> barking-node run --config barking-node.toml
 
-<span class="c"># meanwhile, on a laptop: the CLI client</span>
+<span class="c">{{ t.term_client }}</span>
 <span class="p">$</span> barking init --name laptop
 <span class="p">$</span> barking card --display-name Alice
 <span class="p">$</span> barking add '&lt;contact-card&gt;' --alias bob

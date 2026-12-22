@@ -146,6 +146,18 @@ test("the French home page says its technical lines in French, and marks the Eng
   assert.ok(en.some((line) => /planned/.test(line)), "the English page keeps its words");
 });
 
+test("the home page's terminal speaks the page's language in its comments; the commands stay as typed", async () => {
+  const comments = (html) => [...(/<div class="term[^"]*">[\s\S]*?<pre>([\s\S]*?)<\/pre>/.exec(html)?.[1] ?? "").matchAll(/<span class="c">([^<]*)<\/span>/g)].map((m) => m[1]);
+  const en = comments(await page(""));
+  const fr = comments(await page("fr"));
+  assert.equal(en.length, 3);
+  assert.equal(fr.length, en.length);
+  assert.deepEqual(en, ["# build the relay", "# create its key and database, then start it", "# meanwhile, on a laptop: the CLI client"]);
+  for (const line of fr) assert.doesNotMatch(line, /\b(build|create|start|meanwhile|laptop|the)\b/, line);
+  const commands = (html) => (/<div class="term[^"]*">[\s\S]*?<pre>([\s\S]*?)<\/pre>/.exec(html)?.[1] ?? "").replace(/<span class="c">[^<]*<\/span>/g, "");
+  assert.equal(commands(await page("fr")), commands(await page("")));
+});
+
 test("the header keeps one row at large text: its widths are asked of itself in em, and the scroll padding follows its height", async () => {
   const css = await readFile("src/assets/blog/chrome.css", "utf8");
   // The header is a query container: a container query in em reads the
