@@ -192,6 +192,16 @@ main { overflow-wrap: break-word; }
 .compare .yes { color: var(--fg); font-weight: 600; }
 .compare :is(.no, .part) { color: var(--fg-muted); }
 .compare :is(.yes, .no, .part) > .icon { margin-inline-end: 8px; vertical-align: -1px; }
+/* An answer is one or two short words: it is never hyphenated, and a yes
+   (one word, or a licence's name such as AGPL-3.0) never wraps. The layout
+   under 25em and 20em below gives the widest of them room at 280px. Only
+   where the text is so large for the screen that a word no longer fits its
+   column (under 17.5em, 280px at the default text size) does a word break,
+   with a hyphen at a syllable, as the other cells do. */
+@media (width >= 17.5em) {
+  .compare :is(.yes, .no, .part) { hyphens: manual; }
+  .compare .yes { white-space: nowrap; }
+}
 /* A tag that holds a word too long for its cell breaks it anywhere. */
 .plan { overflow-wrap: anywhere; display: inline-block; margin-inline-start: 4px; color: var(--warn-fg); font-family: var(--mono); font-size: var(--size-caption); background: var(--warn-bg); padding: 2px 6px; border-radius: var(--radius-tag); }
 
@@ -487,4 +497,17 @@ main { overflow-wrap: break-word; }
   .pq-ledger { grid-template-columns: minmax(0, 1fr); }
   .pq-col { padding: 20px; }
   .concept-note { text-align: start; }
+}
+/* A phone (under 25em, 400px at the default text size): an answer's mark
+   sits on its own line above its word, so the word has the whole width of
+   its column. From 17.5em to 20em (280px to 320px at the default text size)
+   the first column, whose questions wrap anyway, gives the two answer
+   columns some of its width: at 280px each then holds 65px of text, the
+   widest answer (AGPL-3.0) 60px. With text too large for that (under
+   17.5em) no width would hold a word whole, and the questions keep theirs. */
+@media (width < 25em) {
+  .compare :is(.yes, .no, .part) > .icon { display: block; margin: 0 0 4px; }
+}
+@media (17.5em <= width < 20em) {
+  .compare thead td { width: 34%; }
 }

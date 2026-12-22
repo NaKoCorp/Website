@@ -135,6 +135,51 @@ test("the comparison's answers are words in the text colours, each after the ico
   }
 });
 
+// Every rule of a stylesheet, with the at-rules that hold it (comments out).
+function cssRules(css) {
+  const found = [];
+  const walk = (text, within) => {
+    let i = 0;
+    while (i < text.length) {
+      const open = text.indexOf("{", i);
+      if (open < 0) break;
+      const prelude = text.slice(i, open).trim().split(";").pop().trim();
+      let depth = 1, j = open + 1;
+      for (; j < text.length && depth; j++) depth += text[j] === "{" ? 1 : text[j] === "}" ? -1 : 0;
+      const body = text.slice(open + 1, j - 1);
+      if (prelude.startsWith("@")) walk(body, [...within, prelude]);
+      else found.push({ selector: prelude, body, within });
+      i = j;
+    }
+  };
+  walk(css.replace(/\/\*[\s\S]*?\*\//g, ""), []);
+  return found;
+}
+
+// On a phone the answer columns are narrow: a 12px mark and its gap before
+// the word left too little room for "Rarement" or "AGPL-3.0", which then
+// broke inside. Measured at 280px with the default text: an answer column
+// is 74px wide with the first column at 40%, 81px at 34%; the widest answer,
+// "AGPL-3.0", is 60px, so its 8px padding on each side leaves it room only
+// with the mark above it and the first column narrower.
+test("on a phone an answer's mark sits above its word, which is never split at the default text size", async () => {
+  const rules = cssRules(await readFile("src/assets/css/site.css", "utf8"));
+  const within = (selector, media) => rules.filter((r) => r.selector === selector && r.within.join(" ") === media).map((r) => r.body).join(";");
+  // Under 25em (400px at the default text size) the mark takes a line of its own.
+  assert.match(within(".compare :is(.yes, .no, .part) > .icon", "@media (width < 25em)"), /display:\s*block/, "the mark stays beside its word on a phone");
+  // From 17.5em to 20em (280px to 320px) the first column gives the answers
+  // some of its width.
+  assert.match(within(".compare thead td", "@media (17.5em <= width < 20em)"), /width:\s*34%/, "the first column keeps 40% under 320px");
+  // An answer is never hyphenated, and a yes (one word, or a licence's name)
+  // never wraps, except where the text is so large for the screen (under
+  // 17.5em) that a word cannot fit its column whole.
+  assert.match(within(".compare :is(.yes, .no, .part)", "@media (width >= 17.5em)"), /hyphens:\s*manual/, "an answer can be hyphenated at the default text size");
+  assert.match(within(".compare .yes", "@media (width >= 17.5em)"), /white-space:\s*nowrap/, "a yes can wrap at the default text size");
+  for (const r of rules.filter((r) => /\.compare[^,]*\.(yes|no|part)\b/.test(r.selector) && /hyphens:\s*manual|white-space:\s*nowrap/.test(r.body))) {
+    assert.deepEqual(r.within, ["@media (width >= 17.5em)"], `${r.selector}: kept whole even with text too large for the screen`);
+  }
+});
+
 test("headings never skip a level", async () => {
   const { en } = await pages();
   const levels = [...main(en).matchAll(/<h([1-6])/g)].map((m) => Number(m[1]));
