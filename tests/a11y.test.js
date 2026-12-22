@@ -183,7 +183,9 @@ test("the header keeps one row at large text: its widths are asked of itself in 
   // 320px with the text at 200 % and the 44px theme switch of a touch screen.
   const tight = block(css, "@container site-nav (width < 15em) {");
   assert.match(rulesFor(tight, ".site-nav .nav-right"), /column-gap:\s*4px/);
+  assert.match(rulesFor(tight, ".site-nav .nav-inner"), /column-gap:\s*4px/);
   assert.match(rulesFor(tight, ".site-nav .menu-button"), /padding:\s*0 4px/);
+  assert.match(rulesFor(tight, ".site-nav .lang-switch"), /gap:\s*2px/);
   // Beyond what the queries plan for, the row wraps rather than scroll
   // sideways, and the page's scroll padding is the header's real height.
   assert.match(rulesFor(css, ".site-nav .nav-inner"), /flex-wrap:\s*wrap/);
