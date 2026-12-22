@@ -445,3 +445,13 @@ test("a figure's frame is the hairline and its caption the meta role", async () 
     }
   }
 });
+
+// The tests build from temporary copies of src/ at the repository root
+// (helpers/site.js); a crashed run leaves them where `git add -A` would see
+// them, so git ignores them.
+test("the temporary copies of src/ the tests make are ignored by git", async () => {
+  const helper = await readFile("tests/helpers/site.js", "utf8");
+  assert.match(helper, /mkdtemp\(join\(process\.cwd\(\), "\.tmp-src-"\)\)/);
+  const ignored = (await readFile(".gitignore", "utf8")).split("\n").map((l) => l.trim());
+  assert.ok(ignored.includes("/.tmp-src-*/"), ".tmp-src-* is not in .gitignore");
+});

@@ -10,3 +10,7 @@ _site/
 
 # Moderation bulletin, signed by the Pages workflow (scripts/sign-bulletin.js).
 /moderation/bulletin.json
+
+# Temporary copies of src/ the tests build from (tests/helpers/site.js); a
+# crashed run can leave them behind.
+/.tmp-src-*/
