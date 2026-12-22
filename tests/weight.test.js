@@ -7,9 +7,10 @@ import { buildSite } from "./helpers/build.js";
 
 // What a page may weigh: its HTML alone, compressed as a server would (gzip,
 // level 9). Measured when this test was written: home 46.4 kB (French, the
-// heavier), blog index 16.2 kB, heaviest article 24.6 kB. The home page carries
-// three live scenes, the most a page may hold, so 60 kB leaves room for its
-// text to grow and none for a fourth scene's worth of markup.
+// heavier), blog index 16.2 kB, heaviest article 24.6 kB. 60 kB leaves the
+// home page room for its text to grow. It would not stop a fourth scene by
+// itself (one scene's markup is about 11 kB compressed, so a fourth still
+// fits): the count of live scenes below is what holds a page to three.
 const LIMIT = 60_000;
 
 // Every stylesheet, script and font the site loaded on main before the
@@ -91,6 +92,14 @@ test("no page holds more than three live scenes; the index and an article hold o
   assert.equal(liveScenes(files["index.html"]), 3);
 });
 
+// An attribute's value in a tag, quoted with " or ' or not quoted at all.
+function attr(tag, name) {
+  const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\`]+))`, "i").exec(tag);
+  return m ? (m[1] ?? m[2] ?? m[3]) : undefined;
+}
+// What a <link rel=preload> fetches, by its `as`.
+const PRELOAD = { font: "font", style: "stylesheet", script: "script" };
+
 // Every stylesheet, script and font a built page or stylesheet asks for, as
 // "kind url", with the page or file that asks.
 function loaded(files) {
@@ -99,12 +108,16 @@ function loaded(files) {
   for (const [path, text] of Object.entries(files)) {
     if (path.endsWith(".html")) {
       for (const [tag] of text.matchAll(/<link\b[^>]*>/g)) {
-        const rel = /\srel="([^"]+)"/.exec(tag)?.[1] ?? "";
-        const href = /\shref="([^"]+)"/.exec(tag)?.[1];
-        if (/\bstylesheet\b/.test(rel)) add(`stylesheet ${href}`, path);
-        else if (/\b(preload|modulepreload)\b/.test(rel)) add(`${/\sas="font"/.test(tag) ? "font" : "script"} ${href}`, path);
+        const rel = attr(tag, "rel") ?? "";
+        const href = attr(tag, "href");
+        if (/\bstylesheet\b/i.test(rel)) add(`stylesheet ${href}`, path);
+        else if (/\bmodulepreload\b/i.test(rel)) add(`script ${href}`, path);
+        else if (/\bpreload\b/i.test(rel)) add(`${PRELOAD[(attr(tag, "as") ?? "").toLowerCase()] ?? "other"} ${href}`, path);
       }
-      for (const [, src] of text.matchAll(/<script\b[^>]*\ssrc="([^"]+)"/g)) add(`script ${src}`, path);
+      for (const [tag] of text.matchAll(/<script\b[^>]*>/g)) {
+        const src = attr(tag, "src");
+        if (src !== undefined) add(`script ${src}`, path);
+      }
     }
     // Stylesheets, and the <style> blocks of pages: fonts and imports.
     for (const [, url] of text.matchAll(/url\(\s*["']?([^"')]+\.(?:woff2?|ttf|otf))\b/g)) add(`font ${url}`, path);
@@ -122,4 +135,20 @@ test("no stylesheet, script or font is loaded from another host; sky.css and sky
   assert.deepEqual(extra, [], "only sky.css and sky.js are new");
   // Both additions are really loaded, by some page.
   for (const key of ADDED) assert.ok(found.has(key), `${key} is loaded`);
+});
+
+test("the census of loaded files reads any quoting and names a preload by what it fetches", () => {
+  const html = [
+    `<script src='/a.js'></script>`,
+    `<script defer src=/b.js></script>`,
+    `<script type="module" src="/c.js"></script>`,
+    `<script>inline()</script>`,
+    `<link rel=preload as=style href=/d.css>`,
+    `<link rel='preload' as='font' href='/e.woff2' crossorigin>`,
+    `<link rel="modulepreload" href="/f.js">`,
+    `<link rel=stylesheet href=/g.css>`,
+  ].join("\n");
+  assert.deepEqual([...loaded({ "x.html": html }).keys()].sort(), [
+    "font /e.woff2", "script /a.js", "script /b.js", "script /c.js", "script /f.js", "stylesheet /d.css", "stylesheet /g.css",
+  ]);
 });
