@@ -51,8 +51,10 @@
 .net-land, .net-lit, .net-relay { fill: none; stroke-linecap: round; }
 /* The land is the field of off dots: decoration, quiet on purpose. */
 .net-land { stroke: var(--dot-off); stroke-width: 3.6; }
-/* A country holding relays, in the colour of a travelled route. */
-.net-lit { stroke: var(--dot-route); stroke-width: 4.56; }
+/* A country holding relays, in the colour of a travelled route, at the
+   land's size: a plus is set apart by its size as well as its form, since on
+   Paper its colour and the route's differ by 1.37:1 only. */
+.net-lit { stroke: var(--dot-route); stroke-width: 3.6; }
 /* A relay: the plus of five dots of a sky, in the relay's colour, at the
    place of a country holding relays; close neighbours share one. Its clear
    ring keeps lit dots from touching it (lib/network.js), so it reads by its
@@ -89,7 +91,8 @@
    grow so that what is lit still shows. */
 @container (width < 480px) {
   .net-land { stroke-width: 4.2; }
-  .net-lit, .net-relay { stroke-width: 6; }
+  .net-lit { stroke-width: 4.2; }
+  .net-relay { stroke-width: 6; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .net-places a { transition: color .15s ease, border-color .15s ease; }
