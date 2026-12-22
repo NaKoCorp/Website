@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { withSite } from "./helpers/site.js";
+import { servedSource } from "../eleventy.config.js";
 
 // Internal link check (design spec §5.9): every internal href/src of the built
 // HTML must resolve to a file of the output. The build is the real src/ with
@@ -27,23 +28,16 @@ const pagePath = (file) => "/" + file.replace(/index\.html$/, "");
 // Fira Code is copied from the package, not from src/ (eleventy.config.js).
 const FONTS = "/assets/blog/fonts/";
 const RECEIPTS = "/finances/receipts/";
-// The files of design/ and covers/dist/ a page loads, served under these
-// names for the real site only (eleventy.config.js): checked at their source.
-const DESIGN = [
-  [/^\/assets\/design\/(tokens\.css|sky\.css|sky\.js)$/, "design/web/"],
-  [/^\/assets\/design\/stills\/(.+)$/, "design/art/scenes/"],
-  [/^\/assets\/design\/icons\/(.+)$/, "design/art/pictograms/"],
-  [/^\/assets\/design\/mascot\/(.+)$/, "design/art/mascot/"],
-  [/^\/assets\/covers\/(.+)$/, "covers/dist/"],
-];
 
 async function resolves(out, url) {
   const path = decodeURI(url);
   if (path.startsWith(FONTS))
     return exists(join("node_modules/@fontsource/fira-code/files", path.slice(FONTS.length)));
-  for (const [served, source] of DESIGN) {
-    const name = served.exec(path)?.[1];
-    if (name) return exists(join(source, name));
+  // What design/ and covers/dist/ give is served for the real site only
+  // (eleventy.config.js): a link to it resolves when the real build serves it.
+  if (path.startsWith("/assets/design/") || path.startsWith("/assets/covers/")) {
+    const source = servedSource(path);
+    return source !== null && exists(source);
   }
   const candidates = path.endsWith("/") ? [path + "index.html"] : [path, path + "/index.html"];
   for (const candidate of candidates) {

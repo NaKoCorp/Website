@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 import { buildSite } from "./helpers/build.js";
 import { withSite } from "./helpers/site.js";
 import { iconSvg, pictoSvg, verifyCovers, verifyDesign } from "../lib/design.js";
-import { SERVED_ICONS, SERVED_MASCOT } from "../eleventy.config.js";
+import { SERVED_ICONS, SERVED_MASCOT, servedSource } from "../eleventy.config.js";
 
 // A throwaway page that runs `body` through Nunjucks, at /_design/.
 const page = (body) => `---\npermalink: /_design/index.html\n---\n<!doctype html>\n<html lang="en"><body>\n${body}\n</body></html>\n`;
@@ -98,6 +98,17 @@ test("covers drawn with another design copy, a cover not drawn and a cover whose
   });
 });
 
+test("a damaged cover entry is a message, not a crash", async () => {
+  await withCopy(async (root) => {
+    const file = join(root, "covers/dist/manifest.json");
+    const manifest = JSON.parse(await readFile(file, "utf8"));
+    manifest.covers.default = null;
+    await writeFile(file, JSON.stringify(manifest));
+    const covers = verifyCovers(root);
+    assert.ok(covers.some((m) => m.includes("covers/dist/manifest.json") && m.includes('"default"')), covers.join("\n"));
+  });
+});
+
 test("the message says which command repairs it", async () => {
   await withCopy(async (root) => {
     await appendFile(join(root, "design/web/tokens.css"), "\n");
@@ -121,32 +132,36 @@ test("sky: the fragment is inlined once; asked twice on a page, the build fails 
     const figures = [...html.matchAll(/<figure class="sky-figure" data-sky="([^"]+)"/g)].map((m) => m[1]);
     assert.deepEqual(figures, ["quiet-en", "route-hero-en", "cover-default-fr"]);
   });
-  // The default cover asked twice, the second time through an article that
-  // has no description of its own, is still the same fragment.
+  // The rule is about the scene, not the fragment: its hero and its plain
+  // fragment are the same scene. The default cover asked twice, the second
+  // time through an article that has no description of its own, is the same
+  // cover.
   for (const [twice, scene] of [
-    [`{% sky "quiet", "en" %}{% sky "quiet", "en" %}`, '"quiet-en"'],
-    [`{% cover "default", "en" %}{% cover "no-such-article", "en" %}`, '"cover-default-en"'],
+    [`{% sky "quiet", "en" %}{% sky "quiet", "en" %}`, 'scene "quiet"'],
+    [`{% sky "route", "en", "hero" %}{% sky "route", "en" %}`, 'scene "route"'],
+    [`{% cover "default", "en" %}{% cover "no-such-article", "en" %}`, 'cover "default"'],
   ]) {
-    await assert.rejects(withSite({ [TEST_PAGE]: page(twice) }, async () => {}), (error) => {
-      const all = collect(error);
-      assert.ok(all.includes(TEST_PAGE) && all.includes(scene), all);
-      return true;
-    });
+    const all = await failingBuild(twice);
+    assert.ok(all.includes(TEST_PAGE) && all.includes(scene), `${twice}: ${all}`);
   }
+  // The same scene in the other language, and a cover beside a shared scene,
+  // are different scenes.
+  const both = page(`{% sky "route", "en", "hero" %}{% sky "route", "fr" %}{% sky "quiet", "en" %}{% cover "default", "en" %}`);
+  await withSite({ [TEST_PAGE]: both }, async () => {});
 });
 
-test("sky, cover, icon, picto: an unknown name fails the build naming the file looked for", async () => {
+test("sky, cover, icon, picto: an unknown name fails the build naming the page and the file looked for", async () => {
   for (const [tag, file] of [
     [`{% sky "no-such-scene", "en" %}`, "design/art/scenes/no-such-scene.en.html"],
     [`{% cover "default", "de" %}`, "covers/dist/default.de.html"],
     [`{% icon "no-such-icon", 24 %}`, "design/art/pictograms/no-such-icon-icon.svg"],
     [`{% picto "no-such-picto" %}`, "design/art/pictograms/no-such-picto.svg"],
+    // Not unknown, but refused the same way: the sky's own shape on a control.
+    [`{% icon "relay", 24, "control" %}`, 'icon "relay"'],
   ]) {
-    await assert.rejects(withSite({ [TEST_PAGE]: page(tag) }, async () => {}), (error) => {
-      const all = collect(error);
-      assert.ok(all.includes(file), `${tag}: ${all}`);
-      return true;
-    });
+    const all = await failingBuild(tag);
+    // The shortcode's own message names the page, whatever Eleventy wraps it in.
+    assert.ok(all.includes(`${TEST_PAGE}: `) && all.includes(file), `${tag}: ${all}`);
   }
 });
 
@@ -192,6 +207,26 @@ test("the built site serves the three design files, the stills and the listed ic
   for (const dir of ["design", "covers", "assets/blog/tokens.css"]) assert.ok(!existsSync(join(out, dir)), dir);
 });
 
+test("servedSource: only what the real build serves has a source", () => {
+  assert.equal(servedSource("/assets/design/tokens.css"), "design/web/tokens.css");
+  assert.equal(servedSource("/assets/design/sky.js"), "design/web/sky.js");
+  assert.equal(servedSource("/assets/design/stills/quiet.still-ink.svg"), "design/art/scenes/quiet.still-ink.svg");
+  assert.equal(servedSource("/assets/covers/default.still-paper.svg"), "covers/dist/default.still-paper.svg");
+  for (const url of [
+    "/assets/design/icons/key-icon.svg", // not in SERVED_ICONS
+    "/assets/design/mascot/sitting-paper.svg", // not in SERVED_MASCOT
+    "/assets/design/stills/quiet.en.html",
+    "/assets/design/stills/no-such-scene.still-paper.svg",
+    "/assets/design/manifest.json",
+    "/assets/covers/manifest.json",
+    "/assets/covers/default.en.html",
+    "/assets/covers/ART-LICENSE.md",
+  ])
+    assert.equal(servedSource(url), null, url);
+  for (const name of SERVED_ICONS)
+    assert.equal(servedSource(`/assets/design/icons/${name}-icon.svg`), `design/art/pictograms/${name}-icon.svg`);
+});
+
 test("still and coverStill give the served URL of a still, and fail for one that does not exist", async () => {
   const body = `{{ "quiet" | still("paper") }}|{{ "default" | coverStill("ink") }}|{{ "no-cover-yet" | coverKey(undefined) | coverStill("paper") }}|{{ "anything" | coverKey("default") }}`;
   await withSite({ [TEST_PAGE]: page(body) }, async (out) => {
@@ -201,10 +236,8 @@ test("still and coverStill give the served URL of a still, and fail for one that
       html,
     );
   });
-  await assert.rejects(withSite({ [TEST_PAGE]: page(`{{ "quiet" | still("sepia") }}`) }, async () => {}), (error) => {
-    assert.ok(collect(error).includes("design/art/scenes/quiet.still-sepia.svg"), collect(error));
-    return true;
-  });
+  const all = await failingBuild(`{{ "quiet" | still("sepia") }}`);
+  assert.ok(all.includes("design/art/scenes/quiet.still-sepia.svg"), all);
 });
 
 test("no page links /assets/blog/tokens.css; every page that links a stylesheet links /assets/design/tokens.css first", async () => {
@@ -227,6 +260,25 @@ test("design/ART-LICENSE.md and covers/dist/ART-LICENSE.md exist", () => {
     assert.ok(existsSync(file), file);
   }
 });
+
+// Builds a page that must fail and returns every message of its error.
+// Eleventy prints a failed build to the console: that output is held back
+// while the build runs, and shown in the assertion's message if it passes.
+async function failingBuild(body) {
+  const held = [];
+  const { error: printError, warn: printWarn } = console;
+  console.error = console.warn = (...args) => held.push(args.join(" "));
+  let error;
+  try {
+    await withSite({ [TEST_PAGE]: page(body) }, async () => {});
+  } catch (caught) {
+    error = caught;
+  } finally {
+    Object.assign(console, { error: printError, warn: printWarn });
+  }
+  assert.ok(error, `the build of ${body} passed\n${held.join("\n")}`);
+  return collect(error);
+}
 
 // Every message of an error and of its causes, for the assertions on a failed build.
 function collect(error) {
