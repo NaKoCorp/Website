@@ -245,11 +245,11 @@ for (const p of SPONSOR) {
 }
 
 // Not found: GitHub Pages serves 404.html for a missing URL at any depth, so
-// the page is read from wherever the visitor stands. One page for both
-// languages, readable with scripts off.
+// the page is read from wherever the visitor stands. It carries English and
+// French side by side, and says all it has to say with scripts off.
 const NOT_FOUND_STILL = /<picture class="still"><source srcset="\/assets\/design\/stills\/quiet\.still-ink\.svg" media="\(prefers-color-scheme: dark\)" data-theme-dark(="")?><img src="\/assets\/design\/stills\/quiet\.still-paper\.svg" alt="" width="288" height="164"><\/picture>/;
 
-test("404.html: the quiet still for Paper and for Ink, one sentence in English and one in French (lang set on each), a link to / and to /fr/; no script is needed to read it", async () => {
+test("404.html: the quiet picture in Paper and in Ink, then an English section (its message, a link to /) and a French one (its message, a link to /fr/), each with its lang; all readable with scripts off", async () => {
   const html = await readFile(join(await site(), "404.html"), "utf8");
   assert.match(html, NOT_FOUND_STILL);
   assert.equal((html.match(/<img\b/g) ?? []).length, 1, "one picture");
@@ -258,7 +258,7 @@ test("404.html: the quiet still for Paper and for Ink, one sentence in English a
   for (const lang of ["en", "fr"]) {
     const section = new RegExp(`<section lang="${lang}">([\\s\\S]*?)</section>`).exec(read);
     assert.ok(section, `no ${lang} section`);
-    assert.ok(section[1].includes(labels[lang].notFound), `${lang}: its sentence`);
+    assert.ok(section[1].includes(labels[lang].notFound), `${lang}: its message`);
     assert.ok(new RegExp(`<a [^>]*href="${labels[lang].homeUrl}">${labels[lang].notFoundHome}<svg [^>]*>[\\s\\S]*?</svg></a>`).test(section[1]), `${lang}: its link home`);
   }
   assert.equal(labels.en.homeUrl, "/");

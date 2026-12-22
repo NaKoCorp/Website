@@ -42,8 +42,8 @@
 </head>
 <body>
 <main>
-  {#- Blanche (grade 2, still): one picture for both languages, decoration
-      beside the sentence and the action. #}
+  {#- Blanche: a single picture above both language sections, hidden from
+      assistive technology (alt=""), the text beside it says everything. #}
   <picture class="mascot"><source srcset="/assets/design/mascot/attentive-ink.svg" media="(prefers-color-scheme: dark)" data-theme-dark><img src="/assets/design/mascot/attentive-paper.svg" alt="" width="64" height="58"></picture>
   {% include "partials/theme-stills.njk" %}
   {%- for lang in ["en", "fr"] %}

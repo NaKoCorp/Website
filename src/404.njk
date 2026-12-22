@@ -2,12 +2,12 @@
 permalink: 404.html
 eleventyExcludeFromCollections: true
 ---
-{#- Not found (grade 2): one page for both languages, the quiet sky with
-    Blanche as a still, one sentence and one link home in each language. A
-    still, so the page needs no script and its picture has no language.
-    GitHub Pages serves it for a missing URL at any depth: every URL here is
-    absolute from the root. Out of the sitemap and the feeds (no collection),
-    and noindex. -#}
+{#- The page GitHub Pages returns for any missing URL, at any depth, which
+    is why every URL in it starts at the root. It speaks both languages at
+    once, since the address says nothing reliable about the reader's: the
+    picture is an image file with no words in it, and the page reads whole
+    without running any script. Kept out of every collection (so out of the
+    sitemap and the feeds) and noindex. -#}
 {%- set en = site.labels.en -%}
 {%- set fr = site.labels.fr -%}
 <!doctype html>
