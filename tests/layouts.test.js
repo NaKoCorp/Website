@@ -448,10 +448,10 @@ test("a figure's frame is the hairline and its caption the meta role", async () 
 
 // The tests build from temporary copies of src/ at the repository root
 // (helpers/site.js); a crashed run leaves them where `git add -A` would see
-// them, so git ignores them.
+// them, so each copy ignores itself. The repository's .gitignore cannot list
+// them: Eleventy reads it too, and would ignore the whole input.
 test("the temporary copies of src/ the tests make are ignored by git", async () => {
   const helper = await readFile("tests/helpers/site.js", "utf8");
-  assert.match(helper, /mkdtemp\(join\(process\.cwd\(\), "\.tmp-src-"\)\)/);
-  const ignored = (await readFile(".gitignore", "utf8")).split("\n").map((l) => l.trim());
-  assert.ok(ignored.includes("/.tmp-src-*/"), ".tmp-src-* is not in .gitignore");
+  assert.match(helper, /const input = await mkdtemp\(join\(process\.cwd\(\), "\.tmp-src-"\)\);\s*let out;\s*try \{\s*await writeFile\(join\(input, "\.gitignore"\), "\*\\n"\);/);
+  assert.doesNotMatch(await readFile(".gitignore", "utf8"), /tmp-src/, "Eleventy would ignore the tests' input");
 });
