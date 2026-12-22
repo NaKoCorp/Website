@@ -30,7 +30,6 @@
   var topicButtons = Array.prototype.slice.call(tools.querySelectorAll("[data-topic]"));
   var orderButtons = Array.prototype.slice.call(tools.querySelectorAll("[data-order]"));
   var list = root.querySelector("[data-index-list]");
-  var items = Array.prototype.slice.call(list.querySelectorAll(".post-item"));
   var feature = root.querySelector("[data-index-feature]");
   var title = root.querySelector("[data-index-title]");
   // While the list is filtered, the card and "More articles" hide: this
@@ -39,11 +38,17 @@
   var count = root.querySelector("[data-index-count]");
   // The tag that filters, said in sight with the control that clears it.
   var filterNote = tools.querySelector("[data-index-filter]");
-  var filterText = filterNote.querySelector("[data-index-filter-text]");
-  var filterClear = filterNote.querySelector("[data-index-filter-clear]");
+  var filterText = filterNote && filterNote.querySelector("[data-index-filter-text]");
+  var filterClear = filterNote && filterNote.querySelector("[data-index-filter-clear]");
   // No result: one tile (the quiet sky, a sentence, the clear button) in
   // place of the card and the list.
   var empty = root.querySelector("[data-index-empty]");
+  var clearAll = root.querySelector("[data-index-clear]");
+  // A page of an earlier release (held in a cache) may lack a part this
+  // script needs: it stops here, before it changes anything, and the page
+  // stays the plain list it is without a script.
+  if (!input || !list || !count || !filterText || !filterClear || !empty || !empty.querySelector("p") || !clearAll) return;
+  var items = Array.prototype.slice.call(list.querySelectorAll(".post-item"));
 
   // Accents and case do not count: "securite" finds "sécurité".
   function fold(s) {
@@ -178,7 +183,7 @@
     apply();
     (topicButtons[0] || input).focus();
   });
-  root.querySelector("[data-index-clear]").addEventListener("click", function () {
+  clearAll.addEventListener("click", function () {
     state = { q: "", topic: "", order: "newest" };
     input.value = "";
     apply();
