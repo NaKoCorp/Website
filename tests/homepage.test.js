@@ -130,7 +130,7 @@ test("headings never skip a level", async () => {
 
 test("homepage colours come from the shared design system tokens", async () => {
   const css = await readFile("src/assets/css/site.css", "utf8");
-  const tokensCss = await readFile("src/assets/blog/tokens.css", "utf8");
+  const tokensCss = await readFile("design/web/tokens.css", "utf8");
   const defined = (src, t) => new RegExp(`--${t}:`).test(src);
   // Semantic tokens: defined once, in tokens.css; site.css never copies them
   // as hex (it may only re-point them at palette tokens for the Paper phone).

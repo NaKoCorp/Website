@@ -43,7 +43,7 @@ No phone number, no central server: identities are keys, messages travel as pack
 ## Brand Commitments
 
 - NakoCorp design system: Fira Code for headings, `// …` eyebrows, buttons and code; system sans for reading; purple as the only brand colour; borders over shadows; transport colours (BLE, Wi-Fi, LoRa, internet) reserved for message paths; no em dash in interface text.
-- Logo `src/assets/nakocorp-logo.svg`; tokens in `src/assets/blog/tokens.css`.
+- Logo `src/assets/nakocorp-logo.svg`; tokens in `design/web/tokens.css`, the foundation's copy (README, Design).
 
 ## Evidence on Hand
 

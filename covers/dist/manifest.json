@@ -1,0 +1,21 @@
+{
+  "design": "bfa55ef0806685e987c077e1032ad57176bb75ee0051a0ebc7852e9f3a9432c7",
+  "files": {
+    "ART-LICENSE.md": "dbcf7e4d8dbb42ab2caf0105bc7167f1ce6306bbb438fbeb91b30dd343402fd1",
+    "default.en.html": "5dcb12904b241994c3ce517aae86f59e1e4fa90726c2a5ee10c725c10b12cf5b",
+    "default.fr.html": "cf79cac5615008dda110979b82bee38f62348147b2307070aad9e7ce565818ba",
+    "default.still-ink.svg": "e7b91e4148974e6ccfdf8f9a2a30dae521447c1afac46c95303e9161148a8ba0",
+    "default.still-paper.svg": "41a5b944f51a582e9349a50455dcae025378261d7e73c6e53716152c3ceb4cbf"
+  },
+  "covers": {
+    "default": {
+      "source": "d1e6a6e885bed52448880ce380fae72b112b97f7b614a7b769fae71a86d1cdd5",
+      "files": [
+        "default.en.html",
+        "default.fr.html",
+        "default.still-ink.svg",
+        "default.still-paper.svg"
+      ]
+    }
+  }
+}

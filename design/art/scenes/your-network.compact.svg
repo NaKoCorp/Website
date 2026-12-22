@@ -1,0 +1,602 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="164" role="img" aria-labelledby="your-network-compact-t" aria-describedby="your-network-compact-d" lang="en" class="sky-svg" data-scene="your-network" data-layout="compact" data-cols="72" data-rows="41" data-pitch="4" data-ox="204">
+<title id="your-network-compact-t">Your network</title>
+<desc id="your-network-compact-d">Your network runs on three machines at two providers: two relays at the first, one at the second. Members’ phones sit around them. Your message leaves your phone (you), passes a relay at each provider and reaches Léa, whose phone lights up.</desc>
+<style>@media (prefers-reduced-motion: no-preference) {
+.sky-figure:is([data-autoplay], .is-playing) #your-network-compact-msg { animation: your-network-compact-m 1566ms step-end both; }
+@keyframes your-network-compact-m { 0% { transform: translate(844px, 84px); visibility: visible; } 1.6603% { transform: translate(848px, 80px); visibility: visible; } 3.3206% { transform: translate(852px, 80px); visibility: visible; } 4.9808% { transform: translate(856px, 76px); visibility: visible; } 6.6411% { transform: translate(860px, 76px); visibility: hidden; } 8.3014% { transform: translate(864px, 72px); visibility: hidden; } 9.9617% { transform: translate(868px, 72px); visibility: visible; } 11.622% { transform: translate(872px, 68px); visibility: visible; } 13.2822% { transform: translate(876px, 68px); visibility: visible; } 14.9425% { transform: translate(880px, 64px); visibility: visible; } 16.6028% { transform: translate(884px, 64px); visibility: visible; } 25.9259% { transform: translate(900px, 60px); visibility: visible; } 27.5862% { transform: translate(904px, 60px); visibility: visible; } 29.2465% { transform: translate(908px, 64px); visibility: visible; } 30.9068% { transform: translate(912px, 64px); visibility: visible; } 32.567% { transform: translate(916px, 64px); visibility: hidden; } 34.2273% { transform: translate(920px, 64px); visibility: hidden; } 35.8876% { transform: translate(924px, 64px); visibility: visible; } 37.5479% { transform: translate(928px, 64px); visibility: visible; } 39.2082% { transform: translate(932px, 64px); visibility: visible; } 40.8685% { transform: translate(936px, 64px); visibility: visible; } 42.5287% { transform: translate(940px, 68px); visibility: visible; } 44.189% { transform: translate(944px, 68px); visibility: visible; } 45.8493% { transform: translate(948px, 68px); visibility: visible; } 47.5096% { transform: translate(952px, 68px); visibility: visible; } 49.1699% { transform: translate(956px, 68px); visibility: visible; } 50.8301% { transform: translate(960px, 68px); visibility: visible; } 52.4904% { transform: translate(964px, 68px); visibility: visible; } 54.1507% { transform: translate(968px, 68px); visibility: visible; } 55.811% { transform: translate(972px, 72px); visibility: visible; } 57.4713% { transform: translate(976px, 72px); visibility: visible; } 59.1315% { transform: translate(980px, 72px); visibility: visible; } 60.7918% { transform: translate(984px, 72px); visibility: visible; } 62.4521% { transform: translate(988px, 72px); visibility: hidden; } 64.1124% { transform: translate(992px, 72px); visibility: hidden; } 65.7727% { transform: translate(996px, 72px); visibility: visible; } 67.433% { transform: translate(1000px, 72px); visibility: visible; } 69.0932% { transform: translate(1004px, 76px); visibility: visible; } 70.7535% { transform: translate(1008px, 76px); visibility: visible; } 72.4138% { transform: translate(1012px, 76px); visibility: hidden; } 81.7369% { transform: translate(1028px, 80px); visibility: visible; } 83.3972% { transform: translate(1032px, 80px); visibility: visible; } 85.0575% { transform: translate(1036px, 80px); visibility: visible; } 86.7178% { transform: translate(1040px, 84px); visibility: visible; } 88.378% { transform: translate(1044px, 84px); visibility: hidden; } 90.0383% { transform: translate(1048px, 84px); visibility: hidden; } 91.6986% { transform: translate(1052px, 88px); visibility: visible; } 93.3589% { transform: translate(1056px, 88px); visibility: visible; } 95.0192% { transform: translate(1060px, 88px); visibility: visible; } 96.6794% { transform: translate(1064px, 92px); visibility: visible; } 98.3397% { transform: translate(1068px, 92px); visibility: visible; } 100% { transform: translate(1072px, 92px); visibility: hidden; } }
+}</style>
+<defs><pattern id="your-network-compact-off" width="4" height="4" patternUnits="userSpaceOnUse"><circle class="d-off" cx="2" cy="2" r="1.2"/></pattern></defs>
+<rect class="sky-field" width="1920" height="164" fill="url(#your-network-compact-off)"/>
+<circle class="d-star" cx="38" cy="2" r="1.2"/>
+<circle class="d-bright" cx="110" cy="2" r="1.2"/>
+<circle class="d-star" cx="170" cy="2" r="1.2"/>
+<circle class="d-star" cx="770" cy="2" r="1.2"/>
+<circle class="d-star" cx="1390" cy="2" r="1.2"/>
+<circle class="d-star" cx="1758" cy="2" r="1.2"/>
+<circle class="d-star" cx="274" cy="6" r="1.2"/>
+<circle class="d-star" cx="594" cy="6" r="1.2"/>
+<circle class="d-star" cx="742" cy="6" r="1.2"/>
+<circle class="d-star" cx="794" cy="6" r="1.2"/>
+<circle class="d-star" cx="1094" cy="6" r="1.2"/>
+<circle class="d-star" cx="1362" cy="6" r="1.2"/>
+<circle class="d-star" cx="1538" cy="6" r="1.2"/>
+<circle class="d-star" cx="1546" cy="6" r="1.2"/>
+<circle class="d-star" cx="1822" cy="6" r="1.2"/>
+<circle class="d-star" cx="1850" cy="6" r="1.2"/>
+<circle class="d-star" cx="158" cy="10" r="1.2"/>
+<circle class="d-star" cx="630" cy="10" r="1.2"/>
+<circle class="d-star" cx="710" cy="10" r="1.2"/>
+<circle class="d-star tw" cx="882" cy="10" r="1.2" style="--on:800ms;--off:1200ms"/>
+<circle class="d-star" cx="974" cy="10" r="1.2"/>
+<circle class="d-star" cx="1094" cy="10" r="1.2"/>
+<circle class="d-star" cx="1142" cy="10" r="1.2"/>
+<circle class="d-star" cx="1194" cy="10" r="1.2"/>
+<circle class="d-star" cx="1458" cy="10" r="1.2"/>
+<circle class="d-star" cx="1606" cy="10" r="1.2"/>
+<circle class="d-star" cx="1610" cy="10" r="1.2"/>
+<circle class="d-star" cx="1710" cy="10" r="1.2"/>
+<circle class="d-star" cx="1778" cy="10" r="1.2"/>
+<circle class="d-star" cx="162" cy="14" r="1.2"/>
+<circle class="d-star" cx="278" cy="14" r="1.2"/>
+<circle class="d-star" cx="366" cy="14" r="1.2"/>
+<circle class="d-star" cx="554" cy="14" r="1.2"/>
+<circle class="d-star" cx="586" cy="14" r="1.2"/>
+<circle class="d-star" cx="1090" cy="14" r="1.2"/>
+<circle class="d-bright" cx="1430" cy="14" r="1.2"/>
+<circle class="d-star" cx="1538" cy="14" r="1.2"/>
+<circle class="d-star" cx="1610" cy="14" r="1.2"/>
+<circle class="d-star" cx="1722" cy="14" r="1.2"/>
+<circle class="d-star" cx="1770" cy="14" r="1.2"/>
+<circle class="d-star" cx="230" cy="18" r="1.2"/>
+<circle class="d-star" cx="434" cy="18" r="1.2"/>
+<circle class="d-star" cx="682" cy="18" r="1.2"/>
+<circle class="d-star" cx="1010" cy="18" r="1.2"/>
+<circle class="d-bright" cx="1090" cy="18" r="1.2"/>
+<circle class="d-star" cx="1402" cy="18" r="1.2"/>
+<circle class="d-star" cx="1622" cy="18" r="1.2"/>
+<circle class="d-star" cx="1738" cy="18" r="1.2"/>
+<circle class="d-bright" cx="1878" cy="18" r="1.2"/>
+<circle class="d-bright" cx="38" cy="22" r="1.2"/>
+<circle class="d-star" cx="98" cy="22" r="1.2"/>
+<circle class="d-star" cx="262" cy="22" r="1.2"/>
+<circle class="d-star" cx="330" cy="22" r="1.2"/>
+<circle class="d-star" cx="366" cy="22" r="1.2"/>
+<circle class="d-star" cx="414" cy="22" r="1.2"/>
+<circle class="d-star" cx="1186" cy="22" r="1.2"/>
+<circle class="d-star" cx="1326" cy="22" r="1.2"/>
+<circle class="d-star" cx="1334" cy="22" r="1.2"/>
+<circle class="d-star" cx="1658" cy="22" r="1.2"/>
+<circle class="d-star" cx="1818" cy="22" r="1.2"/>
+<circle class="d-star" cx="334" cy="26" r="1.2"/>
+<circle class="d-star" cx="462" cy="26" r="1.2"/>
+<circle class="d-star tw" cx="890" cy="26" r="1.2" style="--on:1600ms;--off:2000ms"/>
+<circle class="d-star" cx="1078" cy="26" r="1.2"/>
+<circle class="d-star" cx="1530" cy="26" r="1.2"/>
+<circle class="d-star" cx="1718" cy="26" r="1.2"/>
+<circle class="d-star" cx="1918" cy="26" r="1.2"/>
+<circle class="d-star" cx="1066" cy="30" r="1.2"/>
+<circle class="d-bright" cx="1334" cy="30" r="1.2"/>
+<circle class="d-star" cx="1470" cy="30" r="1.2"/>
+<circle class="d-star" cx="1602" cy="30" r="1.2"/>
+<circle class="d-star" cx="170" cy="34" r="1.2"/>
+<circle class="d-star" cx="238" cy="34" r="1.2"/>
+<circle class="d-star" cx="262" cy="34" r="1.2"/>
+<circle class="d-star" cx="390" cy="34" r="1.2"/>
+<circle class="d-star" cx="486" cy="34" r="1.2"/>
+<circle class="d-star" cx="770" cy="34" r="1.2"/>
+<circle class="d-star" cx="954" cy="34" r="1.2"/>
+<circle class="d-star tw" cx="974" cy="34" r="1.2" style="--on:5600ms;--off:6000ms"/>
+<circle class="d-bright" cx="1190" cy="34" r="1.2"/>
+<circle class="d-star" cx="1330" cy="34" r="1.2"/>
+<circle class="d-star" cx="1378" cy="34" r="1.2"/>
+<circle class="d-star" cx="1594" cy="34" r="1.2"/>
+<circle class="d-bright" cx="1750" cy="34" r="1.2"/>
+<circle class="d-star" cx="1854" cy="34" r="1.2"/>
+<circle class="d-star" cx="74" cy="38" r="1.2"/>
+<circle class="d-bright" cx="322" cy="38" r="1.2"/>
+<circle class="d-star" cx="550" cy="38" r="1.2"/>
+<circle class="d-bright" cx="630" cy="38" r="1.2"/>
+<circle class="d-bright" cx="858" cy="38" r="1.2"/>
+<circle class="d-star" cx="1474" cy="38" r="1.2"/>
+<circle class="d-star" cx="6" cy="42" r="1.2"/>
+<circle class="d-star" cx="30" cy="42" r="1.2"/>
+<circle class="d-star" cx="526" cy="42" r="1.2"/>
+<circle class="d-star" cx="730" cy="42" r="1.2"/>
+<circle class="d-bright" cx="854" cy="42" r="1.2"/>
+<circle class="d-bright" cx="1114" cy="42" r="1.2"/>
+<circle class="d-star" cx="1138" cy="42" r="1.2"/>
+<circle class="d-star" cx="1230" cy="42" r="1.2"/>
+<circle class="d-star" cx="1318" cy="42" r="1.2"/>
+<circle class="d-bright" cx="1414" cy="42" r="1.2"/>
+<circle class="d-star" cx="1422" cy="42" r="1.2"/>
+<circle class="d-star" cx="1474" cy="42" r="1.2"/>
+<circle class="d-star" cx="1478" cy="42" r="1.2"/>
+<circle class="d-bright" cx="1710" cy="42" r="1.2"/>
+<circle class="d-star" cx="338" cy="46" r="1.2"/>
+<circle class="d-star" cx="622" cy="46" r="1.2"/>
+<circle class="d-star" cx="670" cy="46" r="1.2"/>
+<circle class="d-star" cx="814" cy="46" r="1.2"/>
+<circle class="d-star tw" cx="1002" cy="46" r="1.2" style="--on:2400ms;--off:2800ms"/>
+<circle class="d-star" cx="1354" cy="46" r="1.2"/>
+<circle class="d-star" cx="1402" cy="46" r="1.2"/>
+<circle class="d-star" cx="1502" cy="46" r="1.2"/>
+<circle class="d-star" cx="1698" cy="46" r="1.2"/>
+<circle class="d-bright" cx="234" cy="50" r="1.2"/>
+<circle class="d-star" cx="246" cy="50" r="1.2"/>
+<circle class="d-star" cx="606" cy="50" r="1.2"/>
+<circle class="d-star" cx="1258" cy="50" r="1.2"/>
+<circle class="d-star" cx="1462" cy="50" r="1.2"/>
+<circle class="d-star" cx="1706" cy="50" r="1.2"/>
+<circle class="d-star" cx="690" cy="54" r="1.2"/>
+<circle class="d-star" cx="134" cy="58" r="1.2"/>
+<circle class="d-star" cx="226" cy="58" r="1.2"/>
+<circle class="d-star" cx="366" cy="58" r="1.2"/>
+<circle class="d-star" cx="706" cy="58" r="1.2"/>
+<circle class="d-bright" cx="970" cy="58" r="1.2"/>
+<circle class="d-star" cx="1206" cy="58" r="1.2"/>
+<circle class="d-star" cx="1458" cy="58" r="1.2"/>
+<circle class="d-star" cx="1470" cy="58" r="1.2"/>
+<circle class="d-star" cx="1478" cy="58" r="1.2"/>
+<circle class="d-star" cx="1490" cy="58" r="1.2"/>
+<circle class="d-star" cx="1686" cy="58" r="1.2"/>
+<circle class="d-star" cx="1918" cy="58" r="1.2"/>
+<circle class="d-star" cx="50" cy="62" r="1.2"/>
+<circle class="d-star" cx="598" cy="62" r="1.2"/>
+<circle class="d-star" cx="854" cy="62" r="1.2"/>
+<circle class="d-star" cx="1178" cy="62" r="1.2"/>
+<circle class="d-star" cx="1430" cy="62" r="1.2"/>
+<circle class="d-star" cx="1446" cy="62" r="1.2"/>
+<circle class="d-star" cx="1534" cy="62" r="1.2"/>
+<circle class="d-star" cx="1582" cy="62" r="1.2"/>
+<circle class="d-star" cx="1610" cy="62" r="1.2"/>
+<circle class="d-star" cx="1694" cy="62" r="1.2"/>
+<circle class="d-star" cx="1846" cy="62" r="1.2"/>
+<circle class="d-star" cx="86" cy="66" r="1.2"/>
+<circle class="d-bright" cx="182" cy="66" r="1.2"/>
+<circle class="d-star" cx="394" cy="66" r="1.2"/>
+<circle class="d-star" cx="1198" cy="66" r="1.2"/>
+<circle class="d-star" cx="1222" cy="66" r="1.2"/>
+<circle class="d-star" cx="1426" cy="66" r="1.2"/>
+<circle class="d-bright" cx="1566" cy="66" r="1.2"/>
+<circle class="d-star" cx="1794" cy="66" r="1.2"/>
+<circle class="d-star" cx="190" cy="70" r="1.2"/>
+<circle class="d-star" cx="290" cy="70" r="1.2"/>
+<circle class="d-star" cx="426" cy="70" r="1.2"/>
+<circle class="d-star" cx="658" cy="70" r="1.2"/>
+<circle class="d-star" cx="858" cy="70" r="1.2"/>
+<circle class="d-star" cx="1326" cy="70" r="1.2"/>
+<circle class="d-star" cx="1574" cy="70" r="1.2"/>
+<circle class="d-bright" cx="1578" cy="70" r="1.2"/>
+<circle class="d-star" cx="1726" cy="70" r="1.2"/>
+<circle class="d-star" cx="1818" cy="70" r="1.2"/>
+<circle class="d-bright" cx="290" cy="74" r="1.2"/>
+<circle class="d-star" cx="558" cy="74" r="1.2"/>
+<circle class="d-star" cx="762" cy="74" r="1.2"/>
+<circle class="d-star" cx="830" cy="74" r="1.2"/>
+<circle class="d-star" cx="1338" cy="74" r="1.2"/>
+<circle class="d-star" cx="1442" cy="74" r="1.2"/>
+<circle class="d-star" cx="1742" cy="74" r="1.2"/>
+<circle class="d-star" cx="58" cy="78" r="1.2"/>
+<circle class="d-star" cx="126" cy="78" r="1.2"/>
+<circle class="d-star" cx="290" cy="78" r="1.2"/>
+<circle class="d-bright" cx="558" cy="78" r="1.2"/>
+<circle class="d-star" cx="642" cy="78" r="1.2"/>
+<circle class="d-bright" cx="1442" cy="78" r="1.2"/>
+<circle class="d-star" cx="1590" cy="78" r="1.2"/>
+<circle class="d-star" cx="1610" cy="78" r="1.2"/>
+<circle class="d-star" cx="1702" cy="78" r="1.2"/>
+<circle class="d-bright" cx="90" cy="82" r="1.2"/>
+<circle class="d-star" cx="226" cy="82" r="1.2"/>
+<circle class="d-star" cx="430" cy="82" r="1.2"/>
+<circle class="d-star" cx="514" cy="82" r="1.2"/>
+<circle class="d-star" cx="602" cy="82" r="1.2"/>
+<circle class="d-star" cx="634" cy="82" r="1.2"/>
+<circle class="d-star" cx="1434" cy="82" r="1.2"/>
+<circle class="d-star" cx="1662" cy="82" r="1.2"/>
+<circle class="d-bright" cx="666" cy="86" r="1.2"/>
+<circle class="d-star" cx="1110" cy="86" r="1.2"/>
+<circle class="d-star" cx="1246" cy="86" r="1.2"/>
+<circle class="d-star" cx="1282" cy="86" r="1.2"/>
+<circle class="d-star" cx="1322" cy="86" r="1.2"/>
+<circle class="d-star" cx="1498" cy="86" r="1.2"/>
+<circle class="d-star" cx="1890" cy="86" r="1.2"/>
+<circle class="d-star" cx="58" cy="90" r="1.2"/>
+<circle class="d-star" cx="618" cy="90" r="1.2"/>
+<circle class="d-star" cx="1170" cy="90" r="1.2"/>
+<circle class="d-star" cx="1270" cy="90" r="1.2"/>
+<circle class="d-star" cx="1570" cy="90" r="1.2"/>
+<circle class="d-star" cx="1618" cy="90" r="1.2"/>
+<circle class="d-star" cx="1702" cy="90" r="1.2"/>
+<circle class="d-star" cx="198" cy="94" r="1.2"/>
+<circle class="d-star" cx="262" cy="94" r="1.2"/>
+<circle class="d-star" cx="354" cy="94" r="1.2"/>
+<circle class="d-star" cx="798" cy="94" r="1.2"/>
+<circle class="d-star tw" cx="822" cy="94" r="1.2" style="--on:4800ms;--off:5200ms"/>
+<circle class="d-star tw" cx="1094" cy="94" r="1.2" style="--on:8000ms;--off:8400ms"/>
+<circle class="d-star" cx="1486" cy="94" r="1.2"/>
+<circle class="d-bright" cx="1746" cy="94" r="1.2"/>
+<circle class="d-bright" cx="50" cy="98" r="1.2"/>
+<circle class="d-star" cx="370" cy="98" r="1.2"/>
+<circle class="d-bright" cx="566" cy="98" r="1.2"/>
+<circle class="d-bright" cx="586" cy="98" r="1.2"/>
+<circle class="d-bright" cx="814" cy="98" r="1.2"/>
+<circle class="d-star" cx="1254" cy="98" r="1.2"/>
+<circle class="d-star" cx="1306" cy="98" r="1.2"/>
+<circle class="d-star" cx="1350" cy="98" r="1.2"/>
+<circle class="d-star" cx="1502" cy="98" r="1.2"/>
+<circle class="d-star" cx="1594" cy="98" r="1.2"/>
+<circle class="d-bright" cx="1690" cy="98" r="1.2"/>
+<circle class="d-star" cx="586" cy="102" r="1.2"/>
+<circle class="d-bright" cx="954" cy="102" r="1.2"/>
+<circle class="d-bright" cx="1198" cy="102" r="1.2"/>
+<circle class="d-star" cx="1366" cy="102" r="1.2"/>
+<circle class="d-star" cx="1870" cy="102" r="1.2"/>
+<circle class="d-star" cx="78" cy="106" r="1.2"/>
+<circle class="d-bright" cx="138" cy="106" r="1.2"/>
+<circle class="d-star" cx="146" cy="106" r="1.2"/>
+<circle class="d-bright" cx="334" cy="106" r="1.2"/>
+<circle class="d-star" cx="394" cy="106" r="1.2"/>
+<circle class="d-star" cx="570" cy="106" r="1.2"/>
+<circle class="d-star" cx="938" cy="106" r="1.2"/>
+<circle class="d-bright" cx="1194" cy="106" r="1.2"/>
+<circle class="d-star" cx="1270" cy="106" r="1.2"/>
+<circle class="d-star" cx="1342" cy="106" r="1.2"/>
+<circle class="d-star" cx="1670" cy="106" r="1.2"/>
+<circle class="d-star" cx="234" cy="110" r="1.2"/>
+<circle class="d-star" cx="498" cy="110" r="1.2"/>
+<circle class="d-star" cx="510" cy="110" r="1.2"/>
+<circle class="d-star" cx="526" cy="110" r="1.2"/>
+<circle class="d-bright" cx="682" cy="110" r="1.2"/>
+<circle class="d-star" cx="1402" cy="110" r="1.2"/>
+<circle class="d-star" cx="1466" cy="110" r="1.2"/>
+<circle class="d-star" cx="478" cy="114" r="1.2"/>
+<circle class="d-star" cx="618" cy="114" r="1.2"/>
+<circle class="d-star" cx="658" cy="114" r="1.2"/>
+<circle class="d-star" cx="1454" cy="114" r="1.2"/>
+<circle class="d-star" cx="1562" cy="114" r="1.2"/>
+<circle class="d-star" cx="1678" cy="114" r="1.2"/>
+<circle class="d-star" cx="1850" cy="114" r="1.2"/>
+<circle class="d-bright" cx="30" cy="118" r="1.2"/>
+<circle class="d-bright" cx="290" cy="118" r="1.2"/>
+<circle class="d-star" cx="382" cy="118" r="1.2"/>
+<circle class="d-bright" cx="682" cy="118" r="1.2"/>
+<circle class="d-star tw" cx="966" cy="118" r="1.2" style="--on:3200ms;--off:3600ms"/>
+<circle class="d-star" cx="1154" cy="118" r="1.2"/>
+<circle class="d-star" cx="1282" cy="118" r="1.2"/>
+<circle class="d-star" cx="1354" cy="118" r="1.2"/>
+<circle class="d-star" cx="1402" cy="118" r="1.2"/>
+<circle class="d-star" cx="1674" cy="118" r="1.2"/>
+<circle class="d-star" cx="1710" cy="118" r="1.2"/>
+<circle class="d-star" cx="38" cy="122" r="1.2"/>
+<circle class="d-star" cx="50" cy="122" r="1.2"/>
+<circle class="d-star" cx="246" cy="122" r="1.2"/>
+<circle class="d-star" cx="266" cy="122" r="1.2"/>
+<circle class="d-star" cx="470" cy="122" r="1.2"/>
+<circle class="d-star" cx="830" cy="122" r="1.2"/>
+<circle class="d-star tw" cx="846" cy="122" r="1.2" style="--on:0ms;--off:400ms"/>
+<circle class="d-star tw" cx="1006" cy="122" r="1.2" style="--on:4000ms;--off:4400ms"/>
+<circle class="d-bright" cx="1126" cy="122" r="1.2"/>
+<circle class="d-star" cx="1666" cy="122" r="1.2"/>
+<circle class="d-star" cx="106" cy="126" r="1.2"/>
+<circle class="d-star" cx="258" cy="126" r="1.2"/>
+<circle class="d-star" cx="482" cy="126" r="1.2"/>
+<circle class="d-star" cx="530" cy="126" r="1.2"/>
+<circle class="d-star" cx="1110" cy="126" r="1.2"/>
+<circle class="d-star" cx="1358" cy="126" r="1.2"/>
+<circle class="d-star" cx="1538" cy="126" r="1.2"/>
+<circle class="d-star" cx="1682" cy="126" r="1.2"/>
+<circle class="d-star" cx="1822" cy="126" r="1.2"/>
+<circle class="d-star" cx="78" cy="130" r="1.2"/>
+<circle class="d-star" cx="138" cy="130" r="1.2"/>
+<circle class="d-star" cx="186" cy="130" r="1.2"/>
+<circle class="d-star" cx="1050" cy="130" r="1.2"/>
+<circle class="d-star" cx="334" cy="134" r="1.2"/>
+<circle class="d-bright" cx="1150" cy="134" r="1.2"/>
+<circle class="d-star" cx="1638" cy="134" r="1.2"/>
+<circle class="d-star" cx="1814" cy="134" r="1.2"/>
+<circle class="d-bright" cx="62" cy="138" r="1.2"/>
+<circle class="d-star" cx="102" cy="138" r="1.2"/>
+<circle class="d-star" cx="146" cy="138" r="1.2"/>
+<circle class="d-star" cx="178" cy="138" r="1.2"/>
+<circle class="d-star" cx="234" cy="138" r="1.2"/>
+<circle class="d-star" cx="242" cy="138" r="1.2"/>
+<circle class="d-star" cx="1142" cy="138" r="1.2"/>
+<circle class="d-star" cx="1674" cy="138" r="1.2"/>
+<circle class="d-star" cx="26" cy="142" r="1.2"/>
+<circle class="d-star" cx="106" cy="142" r="1.2"/>
+<circle class="d-star" cx="606" cy="142" r="1.2"/>
+<circle class="d-star" cx="1226" cy="142" r="1.2"/>
+<circle class="d-bright" cx="1562" cy="142" r="1.2"/>
+<circle class="d-star" cx="1686" cy="142" r="1.2"/>
+<circle class="d-star" cx="1858" cy="142" r="1.2"/>
+<circle class="d-star" cx="1898" cy="142" r="1.2"/>
+<circle class="d-star" cx="70" cy="146" r="1.2"/>
+<circle class="d-star" cx="366" cy="146" r="1.2"/>
+<circle class="d-bright" cx="702" cy="146" r="1.2"/>
+<circle class="d-star" cx="822" cy="146" r="1.2"/>
+<circle class="d-star" cx="830" cy="146" r="1.2"/>
+<circle class="d-star tw" cx="942" cy="146" r="1.2" style="--on:8800ms;--off:9200ms"/>
+<circle class="d-star" cx="1198" cy="146" r="1.2"/>
+<circle class="d-bright" cx="1462" cy="146" r="1.2"/>
+<circle class="d-star" cx="1726" cy="146" r="1.2"/>
+<circle class="d-star" cx="1898" cy="146" r="1.2"/>
+<circle class="d-star" cx="18" cy="150" r="1.2"/>
+<circle class="d-star" cx="42" cy="150" r="1.2"/>
+<circle class="d-star" cx="206" cy="150" r="1.2"/>
+<circle class="d-star" cx="534" cy="150" r="1.2"/>
+<circle class="d-star" cx="738" cy="150" r="1.2"/>
+<circle class="d-star" cx="742" cy="150" r="1.2"/>
+<circle class="d-star" cx="778" cy="150" r="1.2"/>
+<circle class="d-star" cx="886" cy="150" r="1.2"/>
+<circle class="d-bright" cx="1090" cy="150" r="1.2"/>
+<circle class="d-star" cx="1166" cy="150" r="1.2"/>
+<circle class="d-star" cx="1186" cy="150" r="1.2"/>
+<circle class="d-star" cx="1578" cy="150" r="1.2"/>
+<circle class="d-star" cx="310" cy="154" r="1.2"/>
+<circle class="d-star" cx="646" cy="154" r="1.2"/>
+<circle class="d-star tw" cx="1082" cy="154" r="1.2" style="--on:6400ms;--off:6800ms"/>
+<circle class="d-bright" cx="1278" cy="154" r="1.2"/>
+<circle class="d-star" cx="1422" cy="154" r="1.2"/>
+<circle class="d-star" cx="1562" cy="154" r="1.2"/>
+<circle class="d-star" cx="1570" cy="154" r="1.2"/>
+<circle class="d-star" cx="166" cy="158" r="1.2"/>
+<circle class="d-star" cx="186" cy="158" r="1.2"/>
+<circle class="d-bright" cx="346" cy="158" r="1.2"/>
+<circle class="d-star" cx="882" cy="158" r="1.2"/>
+<circle class="d-bright" cx="910" cy="158" r="1.2"/>
+<circle class="d-bright" cx="1694" cy="158" r="1.2"/>
+<circle class="d-star" cx="1826" cy="158" r="1.2"/>
+<circle class="d-star" cx="1850" cy="158" r="1.2"/>
+<circle class="d-star" cx="398" cy="162" r="1.2"/>
+<circle class="d-star" cx="418" cy="162" r="1.2"/>
+<circle class="d-star" cx="694" cy="162" r="1.2"/>
+<circle class="d-star" cx="730" cy="162" r="1.2"/>
+<circle class="d-star" cx="814" cy="162" r="1.2"/>
+<circle class="d-star tw" cx="926" cy="162" r="1.2" style="--on:7200ms;--off:7600ms"/>
+<circle class="d-star" cx="1234" cy="162" r="1.2"/>
+<circle class="d-star" cx="1346" cy="162" r="1.2"/>
+<circle class="d-bright" cx="1454" cy="162" r="1.2"/>
+<circle class="d-star" cx="1762" cy="162" r="1.2"/>
+<circle class="d-star" cx="1770" cy="162" r="1.2"/>
+<circle class="d-star" cx="1834" cy="162" r="1.2"/>
+<circle class="d-star" cx="1870" cy="162" r="1.2"/>
+<circle class="d-phone" cx="954" cy="18" r="1.52"/>
+<circle class="d-phone" cx="958" cy="18" r="1.52"/>
+<circle class="d-phone" cx="962" cy="18" r="1.52"/>
+<circle class="d-phone" cx="954" cy="22" r="1.52"/>
+<circle class="d-phone" cx="958" cy="22" r="1.52"/>
+<circle class="d-phone" cx="962" cy="22" r="1.52"/>
+<circle class="d-phone" cx="954" cy="26" r="1.52"/>
+<circle class="d-phone" cx="958" cy="26" r="1.52"/>
+<circle class="d-phone" cx="962" cy="26" r="1.52"/>
+<circle class="d-provider" cx="866" cy="34" r="1.2"/>
+<circle class="d-provider" cx="870" cy="34" r="1.2"/>
+<circle class="d-provider" cx="874" cy="34" r="1.2"/>
+<circle class="d-provider" cx="878" cy="34" r="1.2"/>
+<circle class="d-provider" cx="882" cy="34" r="1.2"/>
+<circle class="d-provider" cx="886" cy="34" r="1.2"/>
+<circle class="d-provider" cx="890" cy="34" r="1.2"/>
+<circle class="d-provider" cx="894" cy="34" r="1.2"/>
+<circle class="d-provider" cx="898" cy="34" r="1.2"/>
+<circle class="d-provider" cx="902" cy="34" r="1.2"/>
+<circle class="d-provider" cx="906" cy="34" r="1.2"/>
+<circle class="d-provider" cx="910" cy="34" r="1.2"/>
+<circle class="d-provider" cx="914" cy="34" r="1.2"/>
+<circle class="d-provider" cx="918" cy="34" r="1.2"/>
+<circle class="d-provider" cx="922" cy="34" r="1.2"/>
+<circle class="d-provider" cx="866" cy="38" r="1.2"/>
+<circle class="d-provider" cx="922" cy="38" r="1.2"/>
+<circle class="d-provider" cx="866" cy="42" r="1.2"/>
+<circle class="d-provider" cx="922" cy="42" r="1.2"/>
+<circle class="d-provider" cx="866" cy="46" r="1.2"/>
+<circle class="d-provider" cx="922" cy="46" r="1.2"/>
+<circle class="d-provider" cx="866" cy="50" r="1.2"/>
+<circle class="d-provider" cx="922" cy="50" r="1.2"/>
+<circle class="d-provider" cx="866" cy="54" r="1.2"/>
+<circle class="d-provider" cx="922" cy="54" r="1.2"/>
+<circle class="d-provider" cx="994" cy="54" r="1.2"/>
+<circle class="d-provider" cx="998" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1002" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1006" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1010" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1014" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1018" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1022" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1026" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1030" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1034" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1038" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1042" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1046" cy="54" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="54" r="1.2"/>
+<circle class="d-provider" cx="866" cy="58" r="1.2"/>
+<circle class="d-relay" cx="894" cy="58" r="1.52"/>
+<circle class="d-provider" cx="922" cy="58" r="1.2"/>
+<circle class="d-provider" cx="994" cy="58" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="58" r="1.2"/>
+<circle class="d-provider" cx="866" cy="62" r="1.2"/>
+<circle class="d-relay" cx="890" cy="62" r="1.52"/>
+<circle class="d-relay" cx="894" cy="62" r="1.52"/>
+<circle class="d-relay" cx="898" cy="62" r="1.52"/>
+<circle class="d-route a" cx="902" cy="62" r="1.52" style="--t:406ms"/>
+<circle class="d-route a" cx="906" cy="62" r="1.52" style="--t:432ms"/>
+<circle class="d-provider" cx="922" cy="62" r="1.2"/>
+<circle class="d-provider" cx="994" cy="62" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="62" r="1.2"/>
+<circle class="d-provider" cx="866" cy="66" r="1.2"/>
+<circle class="d-route a" cx="882" cy="66" r="1.52" style="--t:234ms"/>
+<circle class="d-route a" cx="886" cy="66" r="1.52" style="--t:260ms"/>
+<circle class="d-relay" cx="894" cy="66" r="1.52"/>
+<circle class="d-route a" cx="910" cy="66" r="1.52" style="--t:458ms"/>
+<circle class="d-route a" cx="914" cy="66" r="1.52" style="--t:484ms"/>
+<circle class="d-route a" cx="918" cy="66" r="1.52" style="--t:510ms"/>
+<circle class="d-route a" cx="922" cy="66" r="1.52" style="--t:536ms"/>
+<circle class="d-route a" cx="926" cy="66" r="1.52" style="--t:562ms"/>
+<circle class="d-route a" cx="930" cy="66" r="1.52" style="--t:588ms"/>
+<circle class="d-route a" cx="934" cy="66" r="1.52" style="--t:614ms"/>
+<circle class="d-route a" cx="938" cy="66" r="1.52" style="--t:640ms"/>
+<circle class="d-provider" cx="994" cy="66" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="66" r="1.2"/>
+<circle class="d-provider" cx="866" cy="70" r="1.2"/>
+<circle class="d-route a" cx="874" cy="70" r="1.52" style="--t:182ms"/>
+<circle class="d-route a" cx="878" cy="70" r="1.52" style="--t:208ms"/>
+<circle class="d-provider" cx="922" cy="70" r="1.2"/>
+<circle class="d-route a" cx="942" cy="70" r="1.52" style="--t:666ms"/>
+<circle class="d-route a" cx="946" cy="70" r="1.52" style="--t:692ms"/>
+<circle class="d-route a" cx="950" cy="70" r="1.52" style="--t:718ms"/>
+<circle class="d-route a" cx="954" cy="70" r="1.52" style="--t:744ms"/>
+<circle class="d-route a" cx="958" cy="70" r="1.52" style="--t:770ms"/>
+<circle class="d-route a" cx="962" cy="70" r="1.52" style="--t:796ms"/>
+<circle class="d-route a" cx="966" cy="70" r="1.52" style="--t:822ms"/>
+<circle class="d-route a" cx="970" cy="70" r="1.52" style="--t:848ms"/>
+<circle class="d-provider" cx="994" cy="70" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="70" r="1.2"/>
+<circle class="d-route a" cx="866" cy="74" r="1.52" style="--t:130ms"/>
+<circle class="d-route a" cx="870" cy="74" r="1.52" style="--t:156ms"/>
+<circle class="d-provider" cx="922" cy="74" r="1.2"/>
+<circle class="d-route a" cx="974" cy="74" r="1.52" style="--t:874ms"/>
+<circle class="d-route a" cx="978" cy="74" r="1.52" style="--t:900ms"/>
+<circle class="d-route a" cx="982" cy="74" r="1.52" style="--t:926ms"/>
+<circle class="d-route a" cx="986" cy="74" r="1.52" style="--t:952ms"/>
+<circle class="d-route a" cx="990" cy="74" r="1.52" style="--t:978ms"/>
+<circle class="d-route a" cx="994" cy="74" r="1.52" style="--t:1004ms"/>
+<circle class="d-route a" cx="998" cy="74" r="1.52" style="--t:1030ms"/>
+<circle class="d-route a" cx="1002" cy="74" r="1.52" style="--t:1056ms"/>
+<circle class="d-relay" cx="1022" cy="74" r="1.52"/>
+<circle class="d-provider" cx="1050" cy="74" r="1.2"/>
+<circle class="d-route a" cx="858" cy="78" r="1.52" style="--t:78ms"/>
+<circle class="d-route a" cx="862" cy="78" r="1.52" style="--t:104ms"/>
+<circle class="d-provider" cx="866" cy="78" r="1.2"/>
+<circle class="d-provider" cx="922" cy="78" r="1.2"/>
+<circle class="d-provider" cx="994" cy="78" r="1.2"/>
+<circle class="d-route a" cx="1006" cy="78" r="1.52" style="--t:1082ms"/>
+<circle class="d-route a" cx="1010" cy="78" r="1.52" style="--t:1108ms"/>
+<circle class="d-route a" cx="1014" cy="78" r="1.52" style="--t:1134ms"/>
+<circle class="d-relay" cx="1018" cy="78" r="1.52"/>
+<circle class="d-relay" cx="1022" cy="78" r="1.52"/>
+<circle class="d-relay" cx="1026" cy="78" r="1.52"/>
+<circle class="d-provider" cx="1050" cy="78" r="1.2"/>
+<circle class="d-route a" cx="850" cy="82" r="1.52" style="--t:26ms"/>
+<circle class="d-route a" cx="854" cy="82" r="1.52" style="--t:52ms"/>
+<circle class="d-provider" cx="866" cy="82" r="1.2"/>
+<circle class="d-provider" cx="922" cy="82" r="1.2"/>
+<circle class="d-provider" cx="994" cy="82" r="1.2"/>
+<circle class="d-relay" cx="1022" cy="82" r="1.52"/>
+<circle class="d-route a" cx="1030" cy="82" r="1.52" style="--t:1280ms"/>
+<circle class="d-route a" cx="1034" cy="82" r="1.52" style="--t:1306ms"/>
+<circle class="d-route a" cx="1038" cy="82" r="1.52" style="--t:1332ms"/>
+<circle class="d-provider" cx="1050" cy="82" r="1.2"/>
+<circle class="d-phone" cx="834" cy="86" r="1.52"/>
+<circle class="d-phone" cx="838" cy="86" r="1.52"/>
+<circle class="d-phone" cx="842" cy="86" r="1.52"/>
+<circle class="d-route a" cx="846" cy="86" r="1.52" style="--t:0ms"/>
+<circle class="d-provider" cx="866" cy="86" r="1.2"/>
+<circle class="d-provider" cx="922" cy="86" r="1.2"/>
+<circle class="d-provider" cx="994" cy="86" r="1.2"/>
+<circle class="d-route a" cx="1042" cy="86" r="1.52" style="--t:1358ms"/>
+<circle class="d-route a" cx="1046" cy="86" r="1.52" style="--t:1384ms"/>
+<circle class="d-route a" cx="1050" cy="86" r="1.52" style="--t:1410ms"/>
+<circle class="d-phone" cx="834" cy="90" r="1.52"/>
+<circle class="d-phone" cx="838" cy="90" r="1.52"/>
+<circle class="d-phone" cx="842" cy="90" r="1.52"/>
+<circle class="d-provider" cx="866" cy="90" r="1.2"/>
+<circle class="d-provider" cx="922" cy="90" r="1.2"/>
+<circle class="d-provider" cx="994" cy="90" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="90" r="1.2"/>
+<circle class="d-route a" cx="1054" cy="90" r="1.52" style="--t:1436ms"/>
+<circle class="d-route a" cx="1058" cy="90" r="1.52" style="--t:1462ms"/>
+<circle class="d-route a" cx="1062" cy="90" r="1.52" style="--t:1488ms"/>
+<circle class="d-phone" cx="834" cy="94" r="1.52"/>
+<circle class="d-phone" cx="838" cy="94" r="1.52"/>
+<circle class="d-phone" cx="842" cy="94" r="1.52"/>
+<circle class="d-provider" cx="866" cy="94" r="1.2"/>
+<circle class="d-provider" cx="922" cy="94" r="1.2"/>
+<circle class="d-provider" cx="994" cy="94" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="94" r="1.2"/>
+<circle class="d-route a" cx="1066" cy="94" r="1.52" style="--t:1514ms"/>
+<circle class="d-route a" cx="1070" cy="94" r="1.52" style="--t:1540ms"/>
+<circle class="d-route a" cx="1074" cy="94" r="1.52" style="--t:1566ms"/>
+<circle class="d-received b" cx="1078" cy="94" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1082" cy="94" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1086" cy="94" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-provider" cx="866" cy="98" r="1.2"/>
+<circle class="d-provider" cx="922" cy="98" r="1.2"/>
+<circle class="d-provider" cx="994" cy="98" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="98" r="1.2"/>
+<circle class="d-received b" cx="1078" cy="98" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1082" cy="98" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1086" cy="98" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-provider" cx="866" cy="102" r="1.2"/>
+<circle class="d-provider" cx="922" cy="102" r="1.2"/>
+<circle class="d-provider" cx="994" cy="102" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="102" r="1.2"/>
+<circle class="d-received b" cx="1078" cy="102" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1082" cy="102" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-received b" cx="1086" cy="102" r="1.52" style="--u:1566ms" data-before="phone"/>
+<circle class="d-provider" cx="866" cy="106" r="1.2"/>
+<circle class="d-relay" cx="894" cy="106" r="1.52"/>
+<circle class="d-provider" cx="922" cy="106" r="1.2"/>
+<circle class="d-provider" cx="994" cy="106" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="106" r="1.2"/>
+<circle class="d-provider" cx="866" cy="110" r="1.2"/>
+<circle class="d-relay" cx="890" cy="110" r="1.52"/>
+<circle class="d-relay" cx="894" cy="110" r="1.52"/>
+<circle class="d-relay" cx="898" cy="110" r="1.52"/>
+<circle class="d-provider" cx="922" cy="110" r="1.2"/>
+<circle class="d-provider" cx="994" cy="110" r="1.2"/>
+<circle class="d-provider" cx="998" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1002" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1006" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1010" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1014" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1018" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1022" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1026" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1030" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1034" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1038" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1042" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1046" cy="110" r="1.2"/>
+<circle class="d-provider" cx="1050" cy="110" r="1.2"/>
+<circle class="d-provider" cx="866" cy="114" r="1.2"/>
+<circle class="d-relay" cx="894" cy="114" r="1.52"/>
+<circle class="d-provider" cx="922" cy="114" r="1.2"/>
+<circle class="d-provider" cx="866" cy="118" r="1.2"/>
+<circle class="d-provider" cx="922" cy="118" r="1.2"/>
+<circle class="d-provider" cx="866" cy="122" r="1.2"/>
+<circle class="d-provider" cx="922" cy="122" r="1.2"/>
+<circle class="d-provider" cx="866" cy="126" r="1.2"/>
+<circle class="d-provider" cx="922" cy="126" r="1.2"/>
+<circle class="d-provider" cx="866" cy="130" r="1.2"/>
+<circle class="d-provider" cx="922" cy="130" r="1.2"/>
+<circle class="d-provider" cx="866" cy="134" r="1.2"/>
+<circle class="d-provider" cx="870" cy="134" r="1.2"/>
+<circle class="d-provider" cx="874" cy="134" r="1.2"/>
+<circle class="d-provider" cx="878" cy="134" r="1.2"/>
+<circle class="d-provider" cx="882" cy="134" r="1.2"/>
+<circle class="d-provider" cx="886" cy="134" r="1.2"/>
+<circle class="d-provider" cx="890" cy="134" r="1.2"/>
+<circle class="d-provider" cx="894" cy="134" r="1.2"/>
+<circle class="d-provider" cx="898" cy="134" r="1.2"/>
+<circle class="d-provider" cx="902" cy="134" r="1.2"/>
+<circle class="d-provider" cx="906" cy="134" r="1.2"/>
+<circle class="d-provider" cx="910" cy="134" r="1.2"/>
+<circle class="d-provider" cx="914" cy="134" r="1.2"/>
+<circle class="d-provider" cx="918" cy="134" r="1.2"/>
+<circle class="d-provider" cx="922" cy="134" r="1.2"/>
+<circle class="d-phone" cx="958" cy="142" r="1.52"/>
+<circle class="d-phone" cx="962" cy="142" r="1.52"/>
+<circle class="d-phone" cx="966" cy="142" r="1.52"/>
+<circle class="d-phone" cx="958" cy="146" r="1.52"/>
+<circle class="d-phone" cx="962" cy="146" r="1.52"/>
+<circle class="d-phone" cx="966" cy="146" r="1.52"/>
+<circle class="d-phone" cx="958" cy="150" r="1.52"/>
+<circle class="d-phone" cx="962" cy="150" r="1.52"/>
+<circle class="d-phone" cx="966" cy="150" r="1.52"/>
+<g class="sky-msg" id="your-network-compact-msg" transform="translate(1072,92)" visibility="hidden">
+<circle class="d-message" cx="2" cy="2" r="1.52"/>
+<circle class="d-message" cx="6" cy="2" r="1.52"/>
+<circle class="d-message" cx="2" cy="6" r="1.52"/>
+<circle class="d-message" cx="6" cy="6" r="1.52"/>
+</g>
+</svg>

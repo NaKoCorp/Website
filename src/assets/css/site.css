@@ -4,7 +4,7 @@
 
    COLOURS
    The palette and the semantic tokens (surface, fg, border, accent, status,
-   danger, warn…) come from /assets/blog/tokens.css. Themes: Paper on :root,
+   danger, warn…) come from /assets/design/tokens.css. Themes: Paper on :root,
    Ink on <html data-theme="dark">, and on a dark system before any choice
    (or without JS). This file only adds the homepage's own aliases, built
    from those tokens. */
