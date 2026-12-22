@@ -75,6 +75,7 @@
 .d-ahead { fill: var(--dot-ahead); }
 .d-message { fill: var(--dot-lit); }
 .d-received { fill: var(--dot-lit); }
+.d-kept { fill: var(--dot-lit); }
 .d-sealed { fill: var(--dot-lit); }
 .d-provider { fill: var(--dot-ahead); }
 .d-ble { fill: var(--dot-ble); }
@@ -114,7 +115,7 @@
   transform-box: fill-box;
   transform-origin: center;
 }
-.sky-figure :is(.d-relay, .d-phone, .d-route, .d-message, .d-received, .d-sealed, .d-ble, .d-wifi, .d-lora, .d-net) {
+.sky-figure :is(.d-relay, .d-phone, .d-route, .d-message, .d-received, .d-kept, .d-sealed, .d-ble, .d-wifi, .d-lora, .d-net) {
   --ahead-scale: calc(var(--dot-size-small) / var(--dot-size-lit));
 }
 .sky-figure .b {
@@ -126,10 +127,15 @@
 .sky-figure [data-before="wifi"] { --before-fill: var(--dot-wifi); }
 .sky-figure [data-before="lora"] { --before-fill: var(--dot-lora); }
 .sky-figure [data-before="net"] { --before-fill: var(--dot-net); }
-/* A phone that receives the message: a phone, at the lit size, until the arrival. */
-.sky-figure [data-before="phone"] {
-  --before-fill: var(--dot-route);
-  --before-scale: 1;
+.sky-figure [data-before="phone"] { --before-fill: var(--dot-route); }
+/*
+ * A phone that receives the message and a relay that keeps it: themselves, at
+ * the lit size, until then. The four dots of their shine are off before.
+ */
+.sky-figure :is(.d-received, .d-kept).b { --before-scale: 1; }
+.sky-figure :is(.d-received, .d-kept).b[data-before="off"] {
+  --before-fill: var(--dot-off);
+  --before-scale: calc(var(--dot-size-small) / var(--dot-size-lit));
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -254,6 +260,10 @@
 
 /* More contrast: only what carries meaning stays on the ground. */
 @media (prefers-contrast: more) {
+  /* Off is nothing here: the shine too, until the message arrives. */
+  .sky-figure {
+    --dot-off: none;
+  }
   .sky-field,
   .d-star,
   .d-bright {
@@ -268,6 +278,7 @@
    the pictograms keep theirs. The tokens the timeline uses follow too. */
 @media (forced-colors: active) {
   .sky-figure {
+    --dot-off: none;
     --dot-node: CanvasText;
     --dot-route: CanvasText;
     --dot-ahead: GrayText;
@@ -307,6 +318,7 @@
   }
   .d-message,
   .d-received,
+  .d-kept,
   .d-sealed {
     fill: Highlight;
   }

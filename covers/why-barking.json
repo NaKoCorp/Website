@@ -21,6 +21,11 @@
       "fr": "relais que chacun peut lancer"
     },
     {
+      "kind": "kept",
+      "en": "relay keeping the message",
+      "fr": "relais qui garde le message"
+    },
+    {
       "kind": "phone",
       "en": "phone",
       "fr": "téléphone"
@@ -45,16 +50,45 @@
     {
       "id": "a",
       "from": "you",
-      "via": [
-        "r1",
-        "r2",
-        "r3"
-      ],
+      "via": [],
+      "to": "r1",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "b",
+      "from": "you",
+      "via": [],
+      "to": "r2",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "c",
+      "from": "you",
+      "via": [],
+      "to": "r3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "d",
+      "from": "r2",
+      "via": [],
       "to": "lea",
       "transport": null,
       "travelled": 1,
       "abandoned": false,
-      "start": 0
+      "start": 1700
     }
   ],
   "events": [],
@@ -67,22 +101,22 @@
         {
           "id": "r1",
           "at": [
-            17,
-            14
+            34,
+            5
           ]
         },
         {
           "id": "r2",
           "at": [
-            33,
-            28
+            36,
+            16
           ]
         },
         {
           "id": "r3",
           "at": [
-            48,
-            12
+            22,
+            33
           ]
         }
       ],
@@ -90,22 +124,22 @@
         {
           "id": "you",
           "at": [
-            5,
-            32
+            6,
+            9
           ]
         },
         {
           "id": "lea",
           "at": [
-            66,
-            26
+            64,
+            16
           ]
         }
       ],
       "plates": [
         {
           "for": "you",
-          "side": "below"
+          "side": "above"
         },
         {
           "for": "lea",
@@ -115,7 +149,7 @@
       "mascot": {
         "pose": "sitting",
         "at": [
-          40,
+          42,
           26
         ]
       }
@@ -128,22 +162,22 @@
         {
           "id": "r1",
           "at": [
-            30,
-            12
+            58,
+            5
           ]
         },
         {
           "id": "r2",
           "at": [
-            54,
-            28
+            60,
+            16
           ]
         },
         {
           "id": "r3",
           "at": [
-            78,
-            10
+            46,
+            33
           ]
         }
       ],
@@ -151,22 +185,22 @@
         {
           "id": "you",
           "at": [
-            8,
-            32
+            30,
+            9
           ]
         },
         {
           "id": "lea",
           "at": [
-            106,
-            24
+            88,
+            16
           ]
         }
       ],
       "plates": [
         {
           "for": "you",
-          "side": "below"
+          "side": "above"
         },
         {
           "for": "lea",
@@ -176,8 +210,8 @@
       "mascot": {
         "pose": "sitting",
         "at": [
-          84,
-          25
+          66,
+          26
         ]
       }
     }
@@ -187,7 +221,7 @@
     "fr": "Des relais que chacun peut lancer"
   },
   "desc": {
-    "en": "Your message leaves your phone, crosses three relays that anyone can run and reaches Léa’s phone, which lights up.",
-    "fr": "Le message que vous envoyez quitte votre téléphone, traverse trois relais que chacun peut lancer et arrive sur le téléphone de Léa, qui s’allume."
+    "en": "Your message goes to three relays that anyone can run, each keeps a copy, and Léa’s phone fetches one and lights up.",
+    "fr": "Le message que vous envoyez part vers trois relais que chacun peut lancer, tous en gardent une copie, et le téléphone de Léa en récupère une et s’allume."
   }
 }

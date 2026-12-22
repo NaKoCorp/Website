@@ -88,6 +88,7 @@
 <circle cx="238" cy="58" r="1.52" fill="#9b6be0"/>
 <circle cx="242" cy="58" r="1.52" fill="#9b6be0"/>
 <circle cx="246" cy="58" r="1.52" fill="#9b6be0"/>
+<circle cx="266" cy="58" r="1.52" fill="#ffffff"/>
 <circle cx="26" cy="62" r="1.52" fill="#f2eff7"/>
 <circle cx="30" cy="62" r="1.52" fill="#f2eff7"/>
 <circle cx="34" cy="62" r="1.52" fill="#f2eff7"/>
@@ -115,9 +116,11 @@
 <circle cx="54" cy="66" r="1.52" fill="#f2eff7"/>
 <circle cx="58" cy="66" r="1.52" fill="#f2eff7"/>
 <circle cx="62" cy="66" r="1.52" fill="#f2eff7"/>
+<circle cx="258" cy="66" r="1.52" fill="#ffffff"/>
 <circle cx="262" cy="66" r="1.52" fill="#ffffff"/>
 <circle cx="266" cy="66" r="1.52" fill="#ffffff"/>
 <circle cx="270" cy="66" r="1.52" fill="#ffffff"/>
+<circle cx="274" cy="66" r="1.52" fill="#ffffff"/>
 <circle cx="26" cy="70" r="1.52" fill="#f2eff7"/>
 <circle cx="62" cy="70" r="1.52" fill="#f2eff7"/>
 <circle cx="258" cy="70" r="1.52" fill="#9b6be0"/>
@@ -129,6 +132,7 @@
 <circle cx="38" cy="74" r="1.52" fill="#f2eff7"/>
 <circle cx="62" cy="74" r="1.52" fill="#f2eff7"/>
 <circle cx="254" cy="74" r="1.52" fill="#9b6be0"/>
+<circle cx="266" cy="74" r="1.52" fill="#ffffff"/>
 <circle cx="26" cy="78" r="1.52" fill="#f2eff7"/>
 <circle cx="38" cy="78" r="1.52" fill="#f2eff7"/>
 <circle cx="42" cy="78" r="1.52" fill="#f2eff7"/>

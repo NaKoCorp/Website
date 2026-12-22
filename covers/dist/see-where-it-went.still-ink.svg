@@ -124,14 +124,17 @@
 <circle cx="146" cy="134" r="1.52" fill="#9b6be0"/>
 <circle cx="146" cy="138" r="1.52" fill="#9b6be0"/>
 <circle cx="146" cy="142" r="1.52" fill="#9b6be0"/>
-<circle cx="146" cy="146" r="1.52" fill="#9b6be0"/>
+<circle cx="146" cy="146" r="1.52" fill="#ffffff"/>
 <circle cx="142" cy="150" r="1.52" fill="#ffffff"/>
 <circle cx="146" cy="150" r="1.52" fill="#ffffff"/>
 <circle cx="150" cy="150" r="1.52" fill="#ffffff"/>
+<circle cx="138" cy="154" r="1.52" fill="#ffffff"/>
 <circle cx="142" cy="154" r="1.52" fill="#ffffff"/>
 <circle cx="146" cy="154" r="1.52" fill="#ffffff"/>
 <circle cx="150" cy="154" r="1.52" fill="#ffffff"/>
+<circle cx="154" cy="154" r="1.52" fill="#ffffff"/>
 <circle cx="142" cy="158" r="1.52" fill="#ffffff"/>
 <circle cx="146" cy="158" r="1.52" fill="#ffffff"/>
 <circle cx="150" cy="158" r="1.52" fill="#ffffff"/>
+<circle cx="146" cy="162" r="1.52" fill="#ffffff"/>
 </svg>

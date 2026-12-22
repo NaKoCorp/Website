@@ -31,6 +31,11 @@
       "fr": "relais"
     },
     {
+      "kind": "kept",
+      "en": "relay keeping the message",
+      "fr": "relais qui garde le message"
+    },
+    {
       "kind": "sealed",
       "en": "sealed message",
       "fr": "message scellé"
@@ -61,16 +66,50 @@
       "id": "a",
       "from": "you",
       "via": [
-        "r1",
-        "r2",
-        "sealed",
-        "r3"
+        "sealed"
       ],
+      "to": "r1",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "b",
+      "from": "you",
+      "via": [
+        "sealed"
+      ],
+      "to": "r2",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "c",
+      "from": "you",
+      "via": [
+        "sealed"
+      ],
+      "to": "r3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "deposit": true,
+      "start": 0
+    },
+    {
+      "id": "d",
+      "from": "r2",
+      "via": [],
       "to": "lea",
       "transport": null,
       "travelled": 1,
       "abandoned": false,
-      "start": 0
+      "start": 1900
     }
   ],
   "events": [],
@@ -84,8 +123,8 @@
           "id": "eye",
           "name": "eye",
           "at": [
-            28,
-            8
+            36,
+            1
           ]
         }
       ],
@@ -93,22 +132,22 @@
         {
           "id": "r1",
           "at": [
-            16,
-            20
+            42,
+            17
           ]
         },
         {
           "id": "r2",
           "at": [
-            30,
+            44,
             27
           ]
         },
         {
           "id": "r3",
           "at": [
-            54,
-            18
+            42,
+            37
           ]
         }
       ],
@@ -116,21 +155,21 @@
         {
           "id": "you",
           "at": [
-            5,
-            32
+            6,
+            27
           ]
         },
         {
           "id": "lea",
           "at": [
-            66,
-            30
+            65,
+            27
           ]
         }
       ],
       "sealed": {
         "at": [
-          35,
+          16,
           25
         ],
         "size": [
@@ -158,8 +197,8 @@
           "id": "eye",
           "name": "eye",
           "at": [
-            48,
-            8
+            60,
+            1
           ]
         }
       ],
@@ -167,22 +206,22 @@
         {
           "id": "r1",
           "at": [
-            28,
-            18
+            66,
+            17
           ]
         },
         {
           "id": "r2",
           "at": [
-            50,
+            68,
             27
           ]
         },
         {
           "id": "r3",
           "at": [
-            84,
-            16
+            66,
+            37
           ]
         }
       ],
@@ -190,21 +229,21 @@
         {
           "id": "you",
           "at": [
-            8,
-            32
+            30,
+            27
           ]
         },
         {
           "id": "lea",
           "at": [
-            108,
-            30
+            89,
+            27
           ]
         }
       ],
       "sealed": {
         "at": [
-          55,
+          40,
           25
         ],
         "size": [
@@ -229,7 +268,7 @@
     "fr": "Un relais ne voit que l’extérieur"
   },
   "desc": {
-    "en": "Your sealed message crosses three relays on its way to Léa: the relay’s eye sees its outside, never its inside, and only Léa’s phone opens it.",
-    "fr": "Le message scellé que vous envoyez traverse trois relais jusqu’à Léa : l’œil du relais n’en voit que l’extérieur, jamais l’intérieur, et seul le téléphone de Léa l’ouvre."
+    "en": "Three relays each keep a copy of your sealed message for Léa: the relay’s eye sees its outside, never its inside, and only Léa’s phone opens it.",
+    "fr": "Trois relais gardent chacun une copie du message scellé que vous envoyez à Léa : l’œil du relais n’en voit que l’extérieur, jamais l’intérieur, et seul le téléphone de Léa l’ouvre."
   }
 }

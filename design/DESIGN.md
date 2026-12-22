@@ -17,7 +17,8 @@ Everything that shines is a dot on a fixed grid, like a lit departure board. A d
 | a run of lit dots between two shapes | the part of a route the message has travelled |
 | a run of smaller, dimmer dots | the part of a route not travelled yet |
 | a 2 × 2 block of the brightest dots on a route | the message itself, where it is now |
-| a 3 × 3 block of the brightest dots | a phone that has received the message |
+| the plus in the brightest dots, one more dot on each side | a relay that keeps a copy of the message |
+| the 3 × 3 block in the brightest dots, one more dot on each side | a phone that has received the message |
 | a closed rectangle of the brightest dots, at least 4 × 3 | a sealed message shown large; one per layout, in any scene |
 | a rectangle outline of dimmer dots around relays | a provider and the machines it hosts; a hosted machine is a relay (the `your-network` scene only) |
 | a 12 × 12 pictogram drawn in dots | the thing its word names; always labelled; at most three in a scene; never `relay` or `phone` |
@@ -26,6 +27,7 @@ Everything that shines is a dot on a fixed grid, like a lit departure board. A d
 - The table is closed. A new meaning gets a line here before anyone draws it.
 - Shapes differ by form, never by colour alone. Every shape in a scene is named in its key and in its description.
 - A state of a shape is not a shape of its own. A relay that is down loses its centre dot. The part of a route not travelled, a relay that is down and a dim pictogram are drawn in smaller, dimmer dots: `dot-ahead`, 60 % of the pitch wide where a lit dot is 76 %. A dim pictogram has no key entry of its own: the description says what it means.
+- What holds the message shines: the relay or the phone takes the message's colour and grows by one dot on each side, in one step. The added dots carry the state, so it is never told by colour alone. Keep such a shape two cells from the edge of the layout and clear of its neighbours.
 - There is no centre. A sky never shows a hub that every route passes through.
 - Paper is the same board printed on paper: off dots in pale lavender, lit dots in ink purple. Nothing is inverted by hand: the two themes are two sets of values for the same tokens.
 
@@ -45,9 +47,9 @@ Where each grade goes, to be confirmed screen by screen:
 |---|---|---|---|
 | Site and blog | home, blog index, article covers, docs home, network map, sponsor | not found, no search result, redirect | article body, docs pages, legal, transparency ledger |
 | Barking app | Welcome, the head of each onboarding step, the relay explainer | lock screen, empty Chats, Contacts and Requests, open and wipe failures, identity being prepared | conversation, lists, settings, sheets |
-| Console | sign-up, sign-in, verify, recover, invitation; choosing a plan | sections not released yet, payment return, not found, subscription ended | members, account, billing forms and documents |
+| Console | sign-up, sign-in, verify, recover, invitation; choosing a plan | sections not released yet, payment return, not found | members, account, billing forms and documents |
 
-**Grade 0, on purpose:** cancellation, withdrawal, dunning, the legal pages, invoices and credit notes, emails, and every security warning. No sky and no mascot, whatever the product. The mascot never stands next to a threat, an amount of money or a legal step.
+**Grade 0, on purpose:** an ended subscription, cancellation, withdrawal, dunning, the legal pages, invoices and credit notes, emails, and every security warning. No sky and no mascot, whatever the product. The mascot never stands next to a threat, an amount of money or a legal step.
 
 A sky is never wallpaper: text or a form never sits directly on dots.
 
@@ -80,7 +82,7 @@ A sky sits on `surface` and on nothing else. Every dot colour that carries meani
 | `dot-ahead` | `#8F79C2` | `#74649A` | the untravelled part of a route; a relay that is down; a provider's outline |
 | `dot-route` | `#6640AF` | `#9B6BE0` | a travelled route; a person's phone |
 | `dot-node` | `#4E3189` | `#F2EFF7` | a relay; a dot pictogram |
-| `dot-lit` | `#1B1720` | `#FFFFFF` | the message; a phone that has received it; a sealed message; a star while it twinkles |
+| `dot-lit` | `#1B1720` | `#FFFFFF` | the message; a relay that keeps it; a phone that has received it; a sealed message; a star while it twinkles |
 
 **Transports as dots.** A scene is either plain (every route in `dot-route`) or about transports (every route in its transport's colour, and every route carrying the transport's name as a word). Never a mix. Dots have their own transport colours, which reach 3:1 on Paper:
 
@@ -142,6 +144,7 @@ These belong to the mascot and appear nowhere else. Pink is never an interface c
 A scene is one sky that shows something. It is data (a small JSON file), not a drawing; the web and the app render the same file.
 
 - **Coordinates are dot cells.** A route is drawn cell by cell between its stops; it may pass through relays and through the sealed block, which any scene may hold, one per layout.
+- **A scene tells what the network does.** Over the internet, a phone leaves a copy of each message at three relays at once; each keeps it; the recipient's phone fetches it from any of them. No relay hands a message on to another towards its recipient. In a scene file, each copy is a route marked `deposit` that ends at a relay; the last part is a plain route from one of those relays to the phone. A scene whose subject is something else (one relay, a receipt, the four transports) may show a single relay, but never a chain of relays that ends at a recipient. Relays that pass a message along belong to the mesh (Bluetooth, Wi-Fi, LoRa) alone. Check a new story against the network page of the Barking documentation before drawing it.
 - **A pictogram is a shape.** A layout may place up to three of the set's pictograms (never `relay` or `phone`, which the sky draws as its own shapes), each drawn dot for dot in its 12 × 12 box in the relay's colour. It has a label, and its word is in the key. A route may start at it, end at it or pass through it: the route stops one cell short of its box, with no hold. Stars, routes, plates, the message and the mascot keep clear of the whole box.
 - **A pictogram is lit or dim,** as a relay is up or down. Lit, it is the thing its word names; dim (the smaller dots in the dimmer colour of a relay that is down), it is that thing absent, refused or broken. The layout gives its state at the start (`dim`, the same in both layouts); an event of the timeline changes it (`dim` or `light`, beside a relay's `down`), one change at an instant, never one that leaves it as it was, never at 0 ms (the layout says how it starts), always within the story. The still shows its final state. Its key entry names it in both states.
 - **Stars come from the scene's seed and the cell,** not from a list, so the field extends as far as the region does and renders the same everywhere. A star never falls on a shape, a route, a plate or the mascot.
@@ -158,12 +161,12 @@ The scenes:
 
 | Scene | Shows |
 |---|---|
-| `route` | a message going from you to a contact through relays |
-| `no-centre` | many relays and people, routes crossing, no hub |
-| `relay-down` | one relay goes off, the route lights up another way |
-| `sealed` | the message as a sealed block; relays pass it on without opening it |
+| `route` | a message left at three relays at once, then fetched from one by a contact |
+| `no-centre` | many relays and people, two messages kept by relays of their own, no hub |
+| `relay-down` | one of three relays goes off, the message arrives from another |
+| `sealed` | the message as a sealed block; relays keep it without opening it |
 | `transports` | four routes in the four transport colours, each with its name |
-| `your-network` | three machines at two providers, members around them |
+| `your-network` | three machines at two providers, each keeping the message, members around them |
 | `quiet` | a calm sky and the mascot, for empty states |
 
 ## Covers
@@ -201,7 +204,7 @@ The mascot is a samoyed called Blanche. Copy, descriptions and alternative texts
 ## Pictograms and icons
 
 - **Icons are pixel icons, on every screen.** Navigation, toolbars and buttons of the site, the console and the app take their icons from the pictogram set, drawn solid: one grid cell is one square pixel. Whole multiples only: 12, 24 or 36 px on the web (24 px in navigation and toolbars, 12 px only inline with small text, 36 px for a large action), 24 pt in the app. Nothing in between and never smoothed: crisp edges in SVG, no interpolation where a PNG is drawn. An icon is in the colour of the text beside it, which already reaches 4.5:1; in forced colours it takes the system's text colour with its word. At 200 % text it keeps its size, like the mascot, and the layout around it does not break.
-- **One bar never mixes** pixel icons with native ones, or with a glyph standing in for an icon. Native icons stay only where the platform draws the control itself: the app's back chevron and system sheets, a browser's own form controls.
+- **One bar never mixes** pixel icons with native ones, or with a glyph standing in for an icon. Native icons stay only where the platform draws the control itself: the app's back chevron and system sheets, a browser's own form controls. A select's arrow is no such control: it is our `chevron`, on the browser's own select.
 - **An icon is never the only sign.** In navigation it sits beside its word, and beside its word it is decoration, hidden from assistive technology. A control that shows an icon alone is allowed where the platform's habit is an icon alone (a toolbar): it carries an accessible name and keeps the target sizes (at least 24 px on the web, 44 px under a coarse pointer; 44 pt in the app). `check` and `warning` are never the only sign of a status. Grade 0 takes no icon beyond the product's own navigation.
 - **One set, two drawings.** Every pictogram is a 12 × 12 grid, stored as a text grid like the mascot. The dot drawing (one dot per cell, in `dot-node`) is for grade 3 and grade 2: feature lists, plan cards, empty states. The pixel drawing is the icon. The set has thirty-six: relay, phone, key, padlock, sealed message, shield, Bluetooth, Wi-Fi, LoRa, internet, people, machine, invoice, clock, check, warning; for navigation, search, inbox, directory, groups, log, network and device; for the site's header, footer and home page, `eye`, `heart`, `code`, `menu`, `chevron` (pointing down), `arrow` (pointing right), `copy`, `theme` (a disc half lit, for the theme switch) and `cross` (a diagonal cross, for close); and, mostly for the blog's covers, `terminal`, `bell`, `signal` (four bars rising) and `mailbox` (a letterbox on a post). `relay` and `phone` are the sky's own shapes and keep them: beside a word in a menu the plus reads "add" and the block reads "stop", so a navigation entry about the network takes `network`, one about devices takes `device`, and neither `relay` nor `phone` is ever the icon of a control. A product that needs an icon the set lacks draws it on the same grid and adds it to the set first: no icon is drawn in a consumer.
 - **Emoji are never icons.** They appear only as content people write (a message, a reaction) and on README headings. A control that invites an emoji shows an icon, never an emoji.
@@ -217,8 +220,9 @@ Motion explains. Every animation stops by itself, and its still says the same th
 | Name | What happens | Explains |
 |---|---|---|
 | `light-up` | a route's dots light one after another from sender to receiver, the message leading | a message travels, step by step |
-| `hop` | the message holds at each relay before going on | relays store and forward |
-| `fail-over` | a relay goes down (its plus loses its centre and dims); the route lights up another way | no single point of failure |
+| `deposit` | copies of the message leave together; each goes into its relay, which lights and shines | several relays keep the message |
+| `hop` | the message holds at a relay on its way before going on | a relay stores and forwards |
+| `fail-over` | a relay goes down (its plus loses its centre and dims) and the path to it dims; the message arrives by another | no single point of failure |
 | `twinkle` | a few stars switch between dim and lit | the network is alive around you |
 | `blink`, `wag` | two-frame changes of the mascot | it is a character, not a logo |
 
@@ -272,7 +276,7 @@ Grade 1 components are the same family in every product: flat, a 1 px border, Fi
 |---|---|
 | Primary button | `purple` fill (`accentFill` in the app), white Fira Code 600 label, `radius-btn`; hover or press `purple-d`. Disabled: `fill-disabled` fill, 1 px `border-disabled`, `fg-disabled` label, never an opacity on purple; it can say why in a line under it |
 | Secondary button | 1 px outline, `fg` label; on the web a ghost button's outline turns `purple-l` on hover; in the app a press adds a `wash` tint |
-| Danger button | 1 px `danger` outline and label; always in a danger zone at the bottom of the screen, 32 pt below the rest, on no card; opens a confirmation. A press thickens the outline, never a red tint under the label |
+| Danger button | 1 px `danger` outline and label; always in a danger zone at the bottom of the screen, 32 pt below the rest, on no card; opens a confirmation. A press thickens the outline, never a red tint under the label. The final button of a cancellation or a withdrawal in the console is solid: a legal control is never made less visible |
 | Hold to confirm | the danger button's shape, held 2 s, a solid `danger` sweep; under reduced motion a "2… 1…" counter; assistive technology gets a named action |
 | Field | a visible Fira Code label, `radius-field`, an outline in `border-control`; focus draws `focus-ring`; an error draws `danger` with a ✗ line; one hint read to assistive technology (the error, else the footer) |
 | Card, form card | `surface-card`, `radius-card`, 1 px `border` and dividers; rows wrap their text |
