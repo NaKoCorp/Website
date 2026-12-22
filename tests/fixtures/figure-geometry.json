@@ -32,8 +32,8 @@
     "lines": 38
   },
   "src/_includes/diagrams/funding/spending.njk": {
-    "sha256": "08bf6858a4ba6610a266926e7e5c28bba2514077182ae079195e3932761ebfb4",
-    "lines": 32
+    "sha256": "a757df86ad9f5468aadadc72be8aabbefe47eef72513a018cdc52f3ee9b22cbe",
+    "lines": 33
   },
   "src/_includes/diagrams/funding/zones.njk": {
     "sha256": "366e1789465155a57167731dce87c35598f35b8f5d9aa3828bb6b3c144bfe528",

@@ -74,7 +74,11 @@ function page(path) {
 }
 
 test("the spending chart says each month's split in words beside its bar, not only in the colours of the bar", async () => {
-  for (const [path, names] of [["en/transparency", ["App stores", "Relay servers"]], ["fr/transparence", ["Boutiques d’applications", "Serveurs relais"]]]) {
+  const names = {
+    "en/transparency": { "app-stores": "App stores", infrastructure: "Relay servers", sep: ";" },
+    "fr/transparence": { "app-stores": "Boutiques d’applications", infrastructure: "Serveurs relais", sep: "\u00a0;" },
+  };
+  for (const path of Object.keys(names)) {
     const html = await page(path);
     const months = [...html.matchAll(/<ol class="spend-months[^"]*">([\s\S]*?)<\/ol>/g)].flatMap(([, ol]) => ol.split("<li>").slice(1));
     assert.ok(months.length > 0, `${path}: the chart has months`);
@@ -87,7 +91,17 @@ test("the spending chart says each month's split in words beside its bar, not on
       const words = [...split.matchAll(/data-category="([^"]+)"/g)].map((m) => m[1]);
       assert.deepEqual(words, segments, `${path}: the words name the segments in the bar's order`);
       assert.doesNotMatch(split, /visually-hidden/, `${path}: the split is visible`);
-      for (const category of words) assert.ok(names.some((n) => split.includes(n)), `${path}: ${category} by its name`);
+      // Each part names its own category, and each but the last ends with a
+      // separator a reader sees and a screen reader reads.
+      const parts = [...split.matchAll(/<span class="spend-part" data-category="([^"]+)">([\s\S]*?)<\/span>(?=\s*(?:<span class="spend-part"|$))/g)];
+      assert.equal(parts.length, words.length, `${path}: one part per category`);
+      parts.forEach(([, category, text], i) => {
+        const words_ = text.replace(/<[^>]+>/g, "");
+        assert.ok(names[path][category], `${path}: ${category} has a name`);
+        assert.ok(words_.startsWith(names[path][category] + " "), `${path}: ${category} said by its own name, got "${words_}"`);
+        if (i < parts.length - 1) assert.ok(words_.endsWith(names[path].sep), `${path}: ${category} ends with its separator`);
+        else assert.ok(!words_.endsWith(names[path].sep.trim()), `${path}: the last part ends the line`);
+      });
       assert.match(split, /€/, path);
     }
   }
