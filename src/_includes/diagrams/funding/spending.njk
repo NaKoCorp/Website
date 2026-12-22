@@ -18,12 +18,17 @@
     {%- set row = loop.index0 %}
     <li>
       <a class="spend-month" href="#{{ m.month }}">{{ m.month | monthName(lang) | capitalize }}</a>
-      <span class="spend-bar" style="--w:{{ (m.spent / finances.largest * 100) if finances.largest else 0 }}%">
+      <span class="spend-bar" aria-hidden="true" style="--w:{{ (m.spent / finances.largest * 100) if finances.largest else 0 }}%">
         {%- for c in m.byCategory %}
-        <span class="spend-seg grow" data-category="{{ c.category }}" style="--share:{{ c.spent / m.spent * 100 }}%;--i:{{ row * 2 + loop.index0 }}"><span class="visually-hidden">{{ t[c.category] or c.category }}: {{ c.spent | euros(lang) }}</span></span>
+        <span class="spend-seg grow" data-category="{{ c.category }}" style="--share:{{ c.spent / m.spent * 100 }}%;--i:{{ row * 2 + loop.index0 }}"></span>
         {%- endfor %}
       </span>
       <span class="spend-total"><strong>{{ m.spent | euros(lang) }}</strong><span>{{ t.received }} {{ m.received | euros(lang) }}</span></span>
+      {#- The bar's split in words, in the bar's order: the two colours are
+          close, so the words carry it. -#}
+      <p class="spend-split">
+        {%- for c in m.byCategory %}<span class="spend-part" data-category="{{ c.category }}"><span class="spend-swatch" aria-hidden="true"></span>{{ t[c.category] or c.category }} {{ c.spent | euros(lang) }}</span>{{ " " if not loop.last }}{% endfor -%}
+      </p>
     </li>
     {%- endfor %}
   </ol>
