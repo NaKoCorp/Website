@@ -255,7 +255,6 @@
     font-family: var(--font-mono);
     font-size: 0.8125rem;
     cursor: pointer;
-    transition: color .15s ease;
   }
   .site-nav .nav-group-trigger:hover, .site-nav .nav-group:has(> .nav-sub:popover-open) .nav-group-trigger { color: var(--fg); }
   .site-nav .nav-group-trigger.is-current { color: var(--fg); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
@@ -300,10 +299,12 @@
     .site-nav .nav-sub { top: 64px; left: 50%; translate: -50% 0; margin: 0; }
   }
 }
-/* The open list fades and drops 4px from its button; it closes at once.
-   The chevron turns in one step: a pixel icon is never smoothed. */
+/* The trigger's colour eases on hover; the open list fades and drops 4px
+   from its button; it closes at once. The chevron turns in one step: a pixel
+   icon is never smoothed. */
 @media (prefers-reduced-motion: no-preference) {
   @container site-nav (width >= 67.5625em) {
+    .site-nav .nav-group-trigger { transition: color .15s ease; }
     .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
       transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
     }

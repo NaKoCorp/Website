@@ -511,14 +511,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
    - .a-tok: a packet or file that travels from (--x, --y) to where it is
      drawn, through (--mx, --my) when set, in --t; it exists only while it
      moves (opacity="0" in the SVG).
-   Only transform and opacity move. */
-.docs-figure.is-revealed .docs-anim .a-in {
-  animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+   Only transform and opacity move, and only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .docs-figure.is-revealed .docs-anim .a-in {
+    animation: docs-in .5s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok {
+    animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
+  }
+  .docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 }
-.docs-figure.is-revealed .docs-anim .a-tok {
-  animation: docs-tok var(--t, .8s) cubic-bezier(.45, 0, .25, 1) var(--d, 0s) both;
-}
-.docs-figure.is-revealed .docs-anim .a-tok[style*="--mx"] { animation-name: docs-tok-via; }
 @keyframes docs-in {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
@@ -630,8 +632,6 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 @media (prefers-reduced-motion: reduce) {
   :is(.docs-bar, .docs-sidebar, .docs-main, .docs-onpage, .docs-home) :is(*, *::before, *::after) { transition: none !important; }
   .docs-figure.is-pending:not(.is-revealed) { opacity: 1; transform: none; }
-  /* The figure as drawn: every step in place, no token. */
-  .docs-anim :is(.a-in, .a-tok) { animation: none !important; }
 }
 
 /* PRINT: every figure whole, as drawn, and not cut at the column edge. */

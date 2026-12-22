@@ -118,7 +118,7 @@ for (const name of STILL) {
   });
 }
 
-test("the figure animations play under .is-revealed and stop under reduced motion", () => {
+test("the figure animations play under .is-revealed, only where motion is welcome", () => {
   for (const part of ["a-in", "a-tok"]) {
     const rule = new RegExp(`\\.is-revealed \\.docs-anim[^{]*\\.${part}[^{]*\\{[^}]*animation:`);
     assert.match(css, rule, `${part} is not keyed off .is-revealed`);
@@ -135,8 +135,10 @@ test("the figure animations play under .is-revealed and stop under reduced motio
     assert.match(rule, /\.is-revealed/, rule);
     assert.doesNotMatch(rule, /infinite/, rule);
   }
-  const reduced = [...css.matchAll(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
-  assert.match(reduced, /\.docs-anim[^{]*\{[^}]*animation: none/);
+  // The animations are declared inside the no-preference query, so under
+  // reduced motion there is nothing to undo: the figure is drawn as it ends.
+  const welcome = [...css.matchAll(/@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}/g)].map((m) => m[1]).join("\n");
+  for (const part of ["a-in", "a-tok"]) assert.match(welcome, new RegExp(`\\.is-revealed \\.docs-anim \\.${part} \\{\\s*animation:`), part);
   // Steps held for the reveal (with scripts) only outside reduced motion.
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.docs-wait \.docs-figure:not\(\.is-revealed\) \.docs-anim \.a-in \{ opacity: 0; \}/);
 });
