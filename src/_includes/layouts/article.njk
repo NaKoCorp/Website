@@ -7,6 +7,10 @@ layout: layouts/base.njk
 {%- set older = posts | getNextCollectionItem(page) -%}
 {%- set newer = posts | getPreviousCollectionItem(page) -%}
 <div class="reading-progress" aria-hidden="true"><span data-progress></span></div>
+{#- The copy button's icons, for blog.js to put beside its word: copy, then
+    done once copied. -#}
+<template data-copy-icon="copy">{% icon "copy", 12, "control" %}</template>
+<template data-copy-icon="done">{% icon "check", 12, "control" %}</template>
 <article data-article data-key="{{ translationKey }}" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}">
   <header class="article-hero">
     <div class="blog-wrap article-hero-grid">

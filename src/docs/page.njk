@@ -28,10 +28,14 @@ permalink: "{{ doc.url }}"
       before the article (exactly one of the two shows, docs.css). -#}
   <nav class="docs-sections-top" aria-label="{{ l.docsNav }}">
     <details class="docs-fold">
-      <summary>{{ l.sections }}</summary>
+      <summary>{{ l.sections }}{% icon "chevron", 12, "control" %}</summary>
       {% include "partials/docs-sidebar.njk" %}
     </details>
   </nav>
+  {#- The copy button's icons, for docs.js to put beside its word: copy, then
+      done once copied. -#}
+  <template data-copy-icon="copy">{% icon "copy", 12, "control" %}</template>
+  <template data-copy-icon="done">{% icon "check", 12, "control" %}</template>
   <article class="docs-main" id="docs-content" tabindex="-1" data-copy-label="{{ l.copy }}" data-copied-label="{{ l.copied }}" data-copy-name="{{ l.copyCommand }}" data-copy-failed-label="{{ l.copyFailed }}" data-code-label="{{ l.codeLabel }}" data-table-label="{{ l.tableLabel }}">
     <header class="docs-head">
       <p class="eyebrow">// {{ sectionTitle }}</p>
@@ -39,12 +43,12 @@ permalink: "{{ doc.url }}"
       <p class="article-lead">{{ doc.description }}</p>
       <p class="docs-meta">
         <span>Barking {{ doc.release }}</span><span aria-hidden="true">·</span>
-        <a href="https://github.com/{{ docsRepo }}/blob/{{ 'main' if doc.latest else 'v' + doc.release }}/{{ doc.sourcePath }}">{{ l.editOnGitHub }} <span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/{{ docsRepo }}/blob/{{ 'main' if doc.latest else 'v' + doc.release }}/{{ doc.sourcePath }}">{{ l.editOnGitHub }} {% icon "arrow", 12, "control" %}</a>
       </p>
     </header>
     {%- if headings.length %}
     <details class="docs-onpage-top docs-fold">
-      <summary>{{ l.onThisPage }}</summary>
+      <summary>{{ l.onThisPage }}{% icon "chevron", 12, "control" %}</summary>
       {{ onPage | safe }}
     </details>
     {%- endif %}

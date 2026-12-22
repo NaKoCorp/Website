@@ -31,7 +31,7 @@
 }
 .funding-tabs a:hover { color: var(--fg); background: var(--surface-card); }
 .funding-tabs a[aria-current] { color: var(--fg); font-weight: 600; background: var(--surface-card); box-shadow: 0 0 0 1px var(--border-strong); }
-.funding-tabs a[aria-current] svg { color: var(--accent); }
+/* Each tab: its 24px pixel icon, then its word, both in the word's colour. */
 .funding-tabs a:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ACTIONS: the one button, and the way to the invoices beside it. */
@@ -55,12 +55,13 @@
 }
 .prose .ledger-link:hover { border-color: var(--accent); color: var(--fg); }
 .prose .ledger-link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.prose .ledger-link > svg:first-child { flex: none; color: var(--fg-muted); }
+/* The invoice icon, then the words, then the arrow, in the link's colour. */
+.prose .ledger-link > .icon { flex: none; }
 .ledger-link-text { display: grid; gap: 2px; }
 .ledger-link-title { font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); }
 .ledger-link-meta { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-muted); font-variant-numeric: tabular-nums; }
-.prose .ledger-link .ledger-link-arrow { flex: none; margin-left: auto; color: var(--accent); transition: translate .2s cubic-bezier(.2, .7, .2, 1); }
-.prose .ledger-link:hover .ledger-link-arrow { translate: 3px 0; }
+.prose .ledger-link > .icon:last-child { margin-left: auto; transition: translate .2s cubic-bezier(.2, .7, .2, 1); }
+.prose .ledger-link:hover > .icon:last-child { translate: 4px 0; }
 
 /* ZONES: three states of the relay core, in a row, stacked when narrow. */
 .prose .zones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -133,8 +134,10 @@
 .prose .tier-name { font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body); color: var(--fg); }
 .prose .tier-perk { margin-top: 4px; font-size: var(--size-body); color: var(--fg-muted); }
 .tier-relays { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--accent); }
-.tier-glyphs { display: inline-flex; flex-wrap: wrap; gap: 4px; }
-.tier-glyphs svg { display: block; }
+/* One `machine` icon per relay the tier pays for, 12px beside the caption:
+   4px apart, 8px before the words. */
+.tier-relays .icon { display: block; flex: none; }
+.tier-relays .icon + .icon { margin-inline-start: -4px; }
 .prose .tiers + p { margin-top: 1em; }
 
 /* WHAT IT PAYS FOR / DOES NOT BUY */
@@ -142,10 +145,10 @@
 .buys > div { padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius-card); }
 .prose .buys-title { margin: 0 0 8px; font-family: var(--font-mono); font-weight: 600; font-size: var(--size-body-sm); }
 .prose .buys ul { margin: 0; padding: 0; list-style: none; }
-.prose .buys li { display: flex; gap: 10px; margin: 0; padding: 4px 0; font-size: var(--size-body); }
-.prose .buys li svg { flex: none; margin-top: 4px; }
-.buys-yes svg { color: var(--status-ok); }
-.buys-no svg { color: var(--danger); }
+.prose .buys li { display: flex; gap: 8px; margin: 0; padding: 4px 0; font-size: var(--size-body); }
+/* `check` and `cross`, 24px, in the colour of the line; the column's title
+   says which is which, so neither is the only sign. */
+.prose .buys li .icon { align-self: flex-start; margin-top: max(0px, (1lh - 24px) / 2); }
 .prose .buys-no li { color: var(--fg-muted); }
 
 /* LEDGER SUMMARY (transparency): four figures, one row. */
@@ -204,7 +207,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .funding-tabs a, .prose .ledger-link, .prose .ledger-link .ledger-link-arrow { transition: none; }
+  .funding-tabs a, .prose .ledger-link, .prose .ledger-link > .icon:last-child { transition: none; }
 }
 @media (forced-colors: active) {
   .goal-part, .goal-fill, .spend-seg, .spend-swatch, .goal-swatch, .spend-share::after { forced-color-adjust: none; }

@@ -99,12 +99,16 @@
     status.className = "visually-hidden";
     status.setAttribute("role", "status");
     document.body.appendChild(status);
-    var ICON_COPY = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/></svg>';
-    var ICON_DONE = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+    // The icons are pixel icons the layout renders in <template>s
+    // (layouts/article.njk); the label goes in as text.
+    var icon = function (name) {
+      var template = document.querySelector('template[data-copy-icon="' + name + '"]');
+      return template && template.content.firstElementChild ? template.content.firstElementChild.cloneNode(true) : document.createTextNode("");
+    };
     var setLabel = function (button, done) {
-      // The icons are constants; the label goes in as text.
-      button.innerHTML = (done ? ICON_DONE : ICON_COPY) + "<span></span>";
-      button.lastChild.textContent = done ? copiedLabel : copyLabel;
+      var word = document.createElement("span");
+      word.textContent = done ? copiedLabel : copyLabel;
+      button.replaceChildren(icon(done ? "done" : "copy"), word);
       button.classList.toggle("is-copied", done);
     };
     Array.prototype.forEach.call(codes, function (pre) {

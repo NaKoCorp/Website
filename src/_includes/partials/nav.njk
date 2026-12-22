@@ -1,7 +1,7 @@
 {#- The site header, on every page: Barking lockup, section links, EN / FR,
     GitHub, theme toggle. One list of links: inline when the row has room
-    (chrome.css, from 1081px), else a native popover opened by the Menu
-    button, which works without JS. Two groups hold related pages: Barking
+    (chrome.css, from 67.5625em: 1081px at the default text size), else a
+    native popover opened by the Menu button, which works without JS. Two groups hold related pages: Barking
     (the homepage sections and the network map) and Sponsor (sponsor page,
     transparency, running a relay). Inline, each group is a button that opens
     its own popover under it, with one line per page saying what is there; in
@@ -19,7 +19,10 @@
 {%- if docs.versions.length -%}
   {%- for s in docs.toc[docs.versions[0].id] or [] %}{% if s.id == "server" %}{% set relayUrl = "/" + lang + "/docs/server/" %}{% endif %}{% endfor -%}
 {%- endif -%}
-{%- set chevron -%}<svg class="nav-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>{%- endset -%}
+{#- Pixel icons of the set (design/DESIGN.md, Pictograms and icons): each
+    beside its word, so hidden from assistive technology. -#}
+{%- set chevron -%}{% icon "chevron", 12, "control" %}{%- endset -%}
+{%- set arrow -%}{% icon "arrow", 12, "control" %}{%- endset -%}
 <header class="site-nav">
   <div class="blog-wrap nav-inner">
     <a class="brand" href="{{ l.homeUrl }}" aria-label="Barking"{% if page.url == l.homeUrl %} aria-current="page"{% endif %}>
@@ -28,7 +31,7 @@
       <span class="brand-by">by NakoCorp</span>
     </a>
     <nav class="nav-links" aria-label="{{ l.navSections }}">
-      <button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>{{ l.navMenu }}</span></button>
+      <button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu">{% icon "menu", 24, "control" %}<span>{{ l.navMenu }}</span></button>
       <ul id="site-menu" class="nav-list" popover>
         <li class="nav-group">
           <button type="button" class="nav-group-trigger{% if onNetwork %} is-current{% endif %}" popovertarget="nav-product" aria-controls="nav-product">{{ l.navProduct }}{{ chevron | safe }}</button>
@@ -52,12 +55,12 @@
             <li><a href="{{ relayUrl }}"><span class="nav-item-title">{{ l.navRelay }}</span><span class="nav-item-hint">{{ l.navRelayHint }}</span></a></li>
           </ul>
         </li>
-        <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li class="nav-list-gh"><a href="{{ gh }}" target="_blank" rel="noopener">GitHub{{ arrow | safe }}</a></li>
       </ul>
     </nav>
     <div class="nav-right">
       {% include "partials/lang-switch.njk" %}
-      <a class="nav-gh" href="{{ gh }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-gh" href="{{ gh }}" target="_blank" rel="noopener">GitHub{{ arrow | safe }}</a>
       {% include "partials/theme-toggle.njk" %}
     </div>
   </div>

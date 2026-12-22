@@ -102,7 +102,8 @@ test("a page has its sidebar, body, on-this-page list, meta line and prev link",
   const f = await site();
   const html = f["en/docs/cli/sync"];
   assert.match(html, /class="docs-sidebar"[\s\S]*?href="\/en\/docs\/cli\/sync\/" aria-current="page"/);
-  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<\/summary>/);
+  // Its word, then the chevron pixel icon.
+  assert.match(html, /<details class="docs-section">\s*<summary>Getting started<svg class="icon"[^>]* width="12" height="12"[^>]*>[\s\S]*?<\/svg><\/summary>/);
   assert.match(html, /The sync command pulls new messages\./);
   assert.match(html, /class="docs-onpage"[\s\S]*?href="#syncing"/);
   assert.match(html, /Barking 0\.11\.2/);

@@ -177,7 +177,7 @@ test("blog header is the site header: lockup, sections, EN / FR, GitHub, in the 
     for (const id of ["how", "security"]) assert.match(n, new RegExp(`href="${home}#${id}"`), id);
     assert.match(n, /class="nav-gh" href="https:\/\/github.com\/nakocorp\/barking"/);
     // One list of links: a native popover under the Menu button (inline from
-    // 1081px in chrome.css), which needs no script.
+    // 67.5625em in chrome.css), which needs no script.
     assert.match(n, new RegExp(`<button type="button" class="menu-button" popovertarget="site-menu" aria-controls="site-menu">[\\s\\S]*?<span>${labels[lang].navMenu}</span></button>`));
     assert.match(n, /<ul id="site-menu" class="nav-list" popover(="")?>/);
     // Two groups (Barking, Sponsor), each a popover list under its button,
@@ -199,6 +199,9 @@ test("articles carry the reading aids and a cover; the list features the latest 
   assert.match(en, /<nav class="toc" aria-label="On this page" data-toc[^>]* hidden/);
   assert.match(en, /<script src="\/assets\/blog\/blog.js" defer[^>]*><\/script>/);
   assert.match(en, /<div class="article-cover">\s*<svg class="cover-art"/);
+  // blog.js puts the copy button's icons beside its word, from the layout.
+  for (const name of ["copy", "done"])
+    assert.match(en, new RegExp(`<template data-copy-icon="${name}"><svg class="icon"[^>]* width="12" height="12"[^>]*>[\\s\\S]*?</svg></template>`), name);
   // The feature card's one link is its title's (stretched over the card).
   assert.match(enIndex, /<div class="feature-card"[^>]*>[\s\S]*?<h2[^>]*><a class="feature-link" href="\/en\/blog\/[^"]+\/">/);
 });
@@ -207,6 +210,8 @@ test("the list carries its tools hidden until index.js shows them, and every art
   const { enIndex, frIndex } = await pages();
   assert.match(enIndex, /<div class="index-tools" role="search" aria-label="Filter articles" data-index-tools[^>]* hidden/);
   assert.match(enIndex, /<script src="\/assets\/blog\/index.js" defer[^>]*><\/script>/);
+  // The search field shows the search pixel icon, 24px, beside its label.
+  assert.match(enIndex, /<div class="index-search">\s*<label[^>]*>[^<]+<\/label>\s*<svg class="icon"[^>]* width="24" height="24"/);
   assert.match(frIndex, /placeholder="Rechercher"/);
   // Topics: shared tags only, never the tag every article carries.
   assert.match(enIndex, /data-topic="security"/);
