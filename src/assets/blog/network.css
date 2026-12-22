@@ -166,6 +166,8 @@
 .net-check.is-warn { color: var(--warn-fg); }
 .net-check.is-warn::before { border-color: currentColor; border-radius: 1px; transform: rotate(45deg); }
 .net-note { margin: 16px 0 0; font-size: var(--size-body-sm); color: var(--fg-soft); }
+/* A link inside a note is told from its sentence by more than colour. */
+.net-note a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 
 @container (width < 600px) {
   .net-table, .net-table tbody, .net-table tr, .net-table th, .net-table td { display: block; }

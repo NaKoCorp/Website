@@ -7,8 +7,9 @@
 :root {
   /* Three columns need more room than the blog's 1180px wrap. */
   --docs-wrap: 1320px;
-  /* The site nav (68px + its 1px border) and the docs bar under it. */
-  --docs-nav-h: 69px;
+  /* The site nav (68px + its 1px border, or its real height when the nav's
+     script measures one) and the docs bar under it. */
+  --docs-nav-h: var(--site-nav-h, 69px);
   --docs-bar-h: 49px;
   --docs-top: calc(var(--docs-nav-h) + var(--docs-bar-h));
 }
@@ -225,12 +226,16 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 /* PAGE HEADER */
 .docs-head { margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
 .docs-head .eyebrow { margin-bottom: 12px; }
+/* A long word at large text breaks (with a hyphen where the language
+   allows) rather than push the column past the screen's edge. */
 .docs-head h1 {
   margin: 0 0 12px;
   font-size: var(--size-display-cta);
   line-height: 1.12;
   letter-spacing: -1px;
   text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .docs-head .article-lead { margin-bottom: 16px; }
 .docs-meta {
@@ -243,7 +248,15 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-size: var(--size-caption);
   color: var(--fg-soft);
 }
-.docs-meta a { color: var(--fg-muted); transition: color .15s ease; }
+/* "Edit on GitHub" sits among the meta line's words, same face and size:
+   underlined at rest, not told by its colour alone. The link stays inline
+   so its words wrap like text; the last word and the arrow share a box that
+   does not break, so the arrow always ends the last line, 4px after its
+   word across a margin rather than a space: the underline runs under the
+   words only. */
+.docs-meta .link-end { white-space: nowrap; }
+.docs-meta .link-end .icon { margin-inline-start: 4px; }
+.docs-meta a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color .15s ease; }
 .docs-meta a:hover { color: var(--accent-hover); }
 
 /* THE TWO <details> ON TOP (narrow widths): the section tree, in its own
@@ -620,15 +633,21 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   .docs-anim .a-in { opacity: 1 !important; }
 }
 
-/* RESPONSIVE: under 1100px "On this page" leaves its column for a <details>
-   on top; under 760px the section tree does the same. */
+/* RESPONSIVE: under 68.75em (1100px at the default text size) "On this
+   page" leaves its column for a <details> on top; under 47.5em (760px) the
+   section tree does the same. In em, like the columns in rem, so that larger
+   text gives up a column sooner instead of pushing the prose past the
+   screen's edge. */
 /* Just above the breakpoint the three columns tighten, so the prose keeps
    its width. */
-@media (max-width: 1320px) {
+@media (max-width: 82.5em) {
   .docs-grid { grid-template-columns: 13rem minmax(0, 70ch) 12rem; column-gap: 32px; }
 }
-@media (max-width: 1100px) {
-  .docs-grid { grid-template-columns: 13rem minmax(0, 70ch); column-gap: 32px; justify-content: start; }
+/* The section tree may give up some of its 13rem: only with a root text
+   size larger than these queries see (a page zoom of the root alone), where
+   the two columns then share the room rather than run past the edge. */
+@media (max-width: 68.75em) {
+  .docs-grid { grid-template-columns: minmax(0, 13rem) minmax(0, 70ch); column-gap: 32px; justify-content: start; }
   .docs-onpage { display: none; }
   .docs-onpage-top { display: block; }
 }
@@ -649,7 +668,7 @@ body:has(.docs-bar) .site-footer .blog-wrap,
 @media (max-width: 720px) {
   body:has(.docs-bar) .blog-wrap { padding-inline: var(--gutter-mobile); }
 }
-@media (max-width: 760px) {
+@media (max-width: 47.5em) {
   .docs-grid { grid-template-columns: minmax(0, 1fr); padding-top: 24px; }
   .docs-main { grid-column: 1; }
   .docs-sidebar { display: none; }

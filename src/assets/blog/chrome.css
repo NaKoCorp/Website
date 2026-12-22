@@ -61,8 +61,12 @@
 /* NAV: translucent Paper in light, Ink in dark. One list of links
    (partials/nav.njk): a native popover under the Menu button by default, which
    works without JS, inline from 67.5625em (1081px at the default text
-   size), where the whole row fits: in em, so that larger text, which widens
-   the row, keeps the Menu button longer. */
+   size), where the whole row fits. The header is a query container and every
+   width below is asked of it in em, which a container query reads from the
+   header's own text size: larger text, whether the browser's text-size
+   setting or a page zoom of the root's size alone, keeps the Menu button
+   longer and draws the row in sooner, so it stays one line at every width.
+   A media query in em would follow the setting only. */
 .site-nav {
   position: sticky;
   top: 0;
@@ -75,8 +79,12 @@
   /* The header's own text metrics, not the article body's (17px, 1.6). */
   font-size: 1rem;
   line-height: normal;
+  container: site-nav / inline-size;
 }
-.site-nav .nav-inner { display: flex; align-items: center; gap: 16px; min-block-size: 68px; }
+/* Should the row still not fit (a text size beyond what the queries below
+   plan for), it wraps rather than run past the screen's edge; the scroll
+   padding follows the header's height (partials/nav.njk). */
+.site-nav .nav-inner { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px 16px; min-block-size: 68px; }
 .site-nav .brand { display: flex; align-items: center; gap: 12px; flex: none; margin-inline-end: auto; color: var(--fg); }
 .site-nav .brand:hover { color: var(--fg); }
 .site-nav .brand-name { font-family: var(--font-mono); font-weight: 600; font-size: 1.1875rem; }
@@ -172,7 +180,7 @@
 /* GitHub sits in the list while the header has no room for its button. */
 .site-nav .nav-gh { display: none; }
 
-@media (width >= 67.5625em) {
+@container site-nav (width >= 67.5625em) {
   .site-nav .menu-button { display: none; }
   /* The same list, inline: a popover that is never opened, shown in place. */
   .site-nav .nav-list {
@@ -228,11 +236,11 @@
 .site-nav .nav-sub .nav-item-hint { display: none; }
 /* Only in the Menu panel: inline, a margin would lift the first group
    above the other links. */
-@media (width < 67.5625em) {
+@container site-nav (width < 67.5625em) {
   .site-nav .nav-group + li:not(.nav-group), .site-nav li:not(.nav-group) + .nav-group { margin-top: 4px; }
 }
 
-@media (width >= 67.5625em) {
+@container site-nav (width >= 67.5625em) {
   .site-nav .nav-group-label { display: none; }
   .site-nav .nav-group-trigger {
     display: inline-flex;
@@ -294,12 +302,14 @@
 }
 /* The open list fades and drops 4px from its button; it closes at once.
    The chevron turns in one step: a pixel icon is never smoothed. */
-@media (width >= 67.5625em) and (prefers-reduced-motion: no-preference) {
-  .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
-    transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
-  }
-  @starting-style {
-    .site-nav .nav-sub:is(:popover-open, .\:popover-open) { opacity: 0; transform: translateY(-4px); }
+@media (prefers-reduced-motion: no-preference) {
+  @container site-nav (width >= 67.5625em) {
+    .site-nav .nav-sub:is(:popover-open, .\:popover-open) {
+      transition: opacity .18s cubic-bezier(.2, .7, .2, 1), transform .18s cubic-bezier(.2, .7, .2, 1);
+    }
+    @starting-style {
+      .site-nav .nav-sub:is(:popover-open, .\:popover-open) { opacity: 0; transform: translateY(-4px); }
+    }
   }
 }
 @media (forced-colors: active) {
@@ -365,17 +375,28 @@
 [data-theme="dark"] .french-mark .coq-light { display: none; }
 [data-theme="dark"] .french-mark .coq-dark { display: block; }
 
-@media (max-width: 720px) {
+/* Under 45em (720px at the default text size), the lockup drops its byline. */
+@container site-nav (width < 45em) {
   .site-nav .brand-by { display: none; }
   .site-nav .nav-inner { gap: 8px; }
   .site-nav .nav-right { gap: 8px; }
 }
-/* At 320px the lockup keeps its tile; the name is in the link's label. The
-   Menu button draws closer around its icon and word, so that the row still
-   fits with the text at 200 %. */
-@media (max-width: 400px) {
+/* Under 25em (400px at the default text size, 800px with the text at
+   200 %) the lockup keeps its tile; the name is in the link's label. The
+   Menu button draws closer around its icon and word. */
+@container site-nav (width < 25em) {
   .site-nav .brand-name { display: none; }
   .site-nav .menu-button { padding: 0 8px; }
+}
+/* Less than 15em of room, a narrow screen with large text (under 480px with
+   the text at 200 %), where the 44px theme switch of a touch screen would
+   push the row past the edge: the row's gaps and the Menu button's padding
+   draw in, so the brand, Menu, the language switch and the theme switch stay
+   on one line inside the gutters at 320px. */
+@container site-nav (width < 15em) {
+  .site-nav .nav-inner, .site-nav .nav-right { column-gap: 4px; }
+  .site-nav .lang-switch { gap: 2px; }
+  .site-nav .menu-button { padding: 0 4px; }
 }
 
 /* SKY: a live scene's figure in the page's column. design/web/sky.css draws

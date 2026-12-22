@@ -27,8 +27,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
-  /* Anchors and focused elements stop below the sticky nav (68px + border). */
-  scroll-padding-top: 85px;
+  /* Anchors and focused elements stop 16px below the sticky nav: 68px and
+     its border, or its real height when the nav's script measures one. */
+  scroll-padding-top: calc(var(--site-nav-h, 69px) + 16px);
 }
 body {
   margin: 0;
@@ -182,7 +183,9 @@ main:focus { outline: none; }
 .prose .ledger-original { display: block; font-size: var(--size-body-sm); color: var(--fg-soft); }
 @container (width < 560px) {
   .prose .ledger, .prose .ledger :is(thead, tbody, tr, td) { display: block; }
-  .prose .ledger thead { display: none; }
+  /* The headers leave the eye, not the accessibility tree: each cell is
+     still read with its column's name. */
+  .prose .ledger thead { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .prose .ledger tr {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -315,6 +318,8 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 .release-note li { position: relative; padding: 10px 0 10px 20px; border-top: 1px solid var(--border); }
 .release-note li::before { content: ""; position: absolute; left: 2px; top: 19px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .release-note li strong { color: var(--fg); }
+/* A link inside a change is told from its sentence by more than colour. */
+.release-note li a { text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .release-note code { font-size: .9em; }
 .release-note-foot { margin: 8px 0 0; padding-top: 12px; border-top: 1px solid var(--border); font-family: var(--font-mono); font-size: var(--size-body-sm); }
 
@@ -559,7 +564,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .index-search input {
   width: 100%;
   min-block-size: 42px;
-  padding: 10px 44px 10px 44px;
+  padding: 10px 16px 10px 44px;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -570,29 +575,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .index-search input::placeholder { color: var(--fg-soft); }
 .index-search input:focus { outline: none; }
 .index-search input::-webkit-search-cancel-button { display: none; }
-.index-key {
-  position: absolute;
-  right: 12px;
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 20px;
-  min-block-size: 20px;
-  padding: 1px 4px;
-  border: 1px solid var(--border-strong);
-  border-bottom-width: 2px;
-  /* Clicks reach the field under it. */
-  pointer-events: none;
-  border-radius: var(--radius-tag);
-  font-family: var(--font-mono);
-  font-size: var(--size-tag);
-  color: var(--fg-soft);
-}
-.index-search:focus-within .index-key { opacity: 0; }
-/* No keyboard shortcut to show on a touch screen. */
-@media (hover: none) {
-  .index-key { display: none; }
-  .index-search input { padding-right: 16px; }
-}
 /* Finger-sized targets. */
 @media (hover: none), (pointer: coarse) {
   .topic, .index-clear, .index-order button { min-height: 44px; }
@@ -639,6 +621,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .topic[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
 .topic-count { color: var(--fg-soft); font-variant-numeric: tabular-nums; }
 .topic[aria-pressed="true"] .topic-count { color: inherit; opacity: .75; }
+/* The tag that filters, by its name, and its clear control (an
+   .index-clear, the `cross` icon before its word). */
+.index-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg); }
+.index-filter[hidden] { display: none; }
+.index-filter .index-clear { display: inline-flex; align-items: center; gap: 8px; }
 .index-count { margin: 0 0 16px; font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); font-variant-numeric: tabular-nums; }
 .index-count:empty { display: none; }
 /* The latest article is the feature card; its row in the list shows only
@@ -679,6 +666,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   text-align: start;
 }
 .index-clear:hover { border-color: var(--accent); color: var(--accent); }
+/* After the rule above, whose min-block-size would otherwise win over the
+   finger-sized target set with the topics. */
+@media (hover: none), (pointer: coarse) {
+  .index-clear { min-block-size: 44px; }
+}
 
 /* ARTICLE HEADER */
 .article-hero { padding: 64px 0 56px; }
@@ -702,6 +694,10 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 .article-hero .tag { color: var(--accent); }
+/* A link in a meta line (an article's tags; RSS and Atom on the blog
+   index) sits among words of the same mono face and size: it is told by an
+   underline at rest, not by its colour alone. */
+.article-meta a.tag, .index-meta a { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 /* A standalone page whose head holds a scene (layouts/page.njk, `scene`):
    the scene goes beside the title block where the head is wide enough for
    both, so the page's first words and its first action stay on the first
@@ -748,7 +744,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .toc a[aria-current] { color: var(--accent); border-left-color: var(--accent); }
 
 /* READING PROGRESS: a thin accent line under the sticky nav. */
-.reading-progress { position: fixed; top: 68px; left: 0; right: 0; z-index: 49; height: 3px; pointer-events: none; }
+.reading-progress { position: fixed; top: calc(var(--site-nav-h, 69px) - 1px); left: 0; right: 0; z-index: 49; height: 3px; pointer-events: none; }
 .reading-progress span { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
 
 /* ARTICLE COMPONENTS */
@@ -808,8 +804,8 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
    prefers-reduced-motion: no-preference, and plays a few times at most, then
    rests on a frame that means something. */
 .diagram-packet { offset-rotate: 0deg; offset-distance: 50%; offset-path: path("M130 150C210 150 226 72 360 72C494 72 510 150 590 150"); }
-/* The packet's still frame is halfway, on a relay: after its last trip it
-   fades back in there. */
+/* The packet's still frame is halfway, on a relay: after its trip it fades
+   back in there. */
 @keyframes packet-rest { from { opacity: 0; } to { opacity: 1; } }
 @keyframes travel {
   0% { offset-distance: 0%; opacity: 0; }
@@ -839,12 +835,16 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   .prose figure.shot { float: none; width: auto; max-width: 280px; margin: 0; }
 }
 
-/* MOTION: opt-in. The packet makes three trips and rests on its relay; a
+/* MOTION: opt-in. The packet makes one trip and rests on its relay; a
    diagram told in steps plays them once as it scrolls into view (blog.js),
    and a figure below the fold settles in once. The covers are scenes: their
    motion is sky.css's. */
 @media (prefers-reduced-motion: no-preference) {
-  .diagram-packet { animation: travel 6s cubic-bezier(.45, 0, .25, 1) 3, packet-rest .8s ease-out 18s; }
+  /* One trip and its rest, 5 s in all: no longer, since nothing pauses it.
+     It waits for its path to come into view (blog.js adds .trip once half
+     the figure shows, the path's lowest point in view at every width). */
+  .diagram-packet { animation: travel 4.2s cubic-bezier(.45, 0, .25, 1) 1, packet-rest .8s ease-out 4.2s; }
+  .prose figure.will-reveal:not(.trip) .diagram-packet { animation-play-state: paused; }
   .prose figure.will-reveal.in .diagram-steps .step { animation: step-in .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
   .prose figure.will-reveal.in .diagram-steps .grow { animation: step-grow .9s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(.35s + var(--i, 0) * .55s); }
   .prose figure.will-reveal .diagram-steps .step { opacity: 0; }

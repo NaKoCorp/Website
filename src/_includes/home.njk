@@ -143,37 +143,37 @@
         <div class="step-top">{% picto "padlock" %}<span class="step-num">01</span></div>
         <h3>{{ t.j1_t | safe }}</h3>
         <p>{{ t.j1_p | safe }}</p>
-        <div class="tech">double ratchet · X25519 + ML-KEM-768</div>
+        <div class="tech">{{ t.j1_tech | safe }}</div>
       </div>
       <div class="step reveal">
         <div class="step-top">{% picto "clock" %}<span class="step-num">02</span></div>
         <h3>{{ t.j2_t | safe }}</h3>
         <p>{{ t.j2_p | safe }}</p>
-        <div class="tech">SQLCipher · persistent outbox</div>
+        <div class="tech">{{ t.j2_tech | safe }}</div>
       </div>
       <div class="step reveal">
         <div class="step-top">{% picto "network" %}<span class="step-num">03</span></div>
         <h3>{{ t.j3_t | safe }}</h3>
         <p>{{ t.j3_p | safe }}</p>
-        <div class="tech">planned · hop limit + expiry</div>
+        <div class="tech">{{ t.j3_tech | safe }}</div>
       </div>
       <div class="step reveal">
         <div class="step-top">{% picto "mailbox" %}<span class="step-num">04</span></div>
         <h3>{{ t.j4_t | safe }}</h3>
         <p>{{ t.j4_p | safe }}</p>
-        <div class="tech">QUIC · S/Kademlia · proof of work</div>
+        <div class="tech">{{ t.j4_tech | safe }}</div>
       </div>
       <div class="step reveal">
         <div class="step-top">{% picto "device" %}<span class="step-num">05</span></div>
         <h3>{{ t.j5_t | safe }}</h3>
         <p>{{ t.j5_p | safe }}</p>
-        <div class="tech">resumable fetch · wake-up push</div>
+        <div class="tech">{{ t.j5_tech | safe }}</div>
       </div>
       <div class="step reveal">
         <div class="step-top">{% picto "check" %}<span class="step-num">06</span></div>
         <h3>{{ t.j6_t | safe }}</h3>
         <p>{{ t.j6_p | safe }}</p>
-        <div class="tech">id = hash(secret)</div>
+        <div class="tech">{{ t.j6_tech | safe }}</div>
       </div>
     </div>
       <div class="device-frame journey-phone reveal" role="img" aria-label="{{ t.journey_phone }}">
@@ -470,14 +470,14 @@
     </div>
     <div class="term reveal">
       <div class="term-bar"><i></i><i></i><i></i><span>~/barking</span></div>
-<pre><span class="c"># build the relay</span>
+<pre><span class="c">{{ t.term_build }}</span>
 <span class="p">$</span> cargo build --release -p barking-node
 
-<span class="c"># create its key and database, then start it</span>
+<span class="c">{{ t.term_start }}</span>
 <span class="p">$</span> barking-node init --config barking-node.toml
 <span class="p">$</span> barking-node run --config barking-node.toml
 
-<span class="c"># meanwhile, on a laptop: the CLI client</span>
+<span class="c">{{ t.term_client }}</span>
 <span class="p">$</span> barking init --name laptop
 <span class="p">$</span> barking card --display-name Alice
 <span class="p">$</span> barking add '&lt;contact-card&gt;' --alias bob

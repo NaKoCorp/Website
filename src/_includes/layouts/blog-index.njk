@@ -22,13 +22,10 @@ layout: layouts/base.njk
   <div class="index-tools" role="search" aria-label="{{ l.filterTools }}" data-index-tools hidden
     data-result-one="{{ l.resultOne }}" data-result-many="{{ l.resultMany }}">
     <div class="index-tools-row">
-      {#- The label names the field and nothing else; the "/" shortcut is its
-          description, outside the label. -#}
       <div class="index-search">
         <label class="visually-hidden" for="index-search-input">{{ l.searchLabel }}</label>
         {% icon "search", 24 %}
-        <input type="search" id="index-search-input" name="q" placeholder="{{ l.searchPlaceholder }}" autocomplete="off" spellcheck="false" aria-describedby="index-search-key" data-index-search>
-        <kbd class="index-key" id="index-search-key" title="{{ l.searchKey }}"><span aria-hidden="true">/</span><span class="visually-hidden">{{ l.searchKey }}</span></kbd>
+        <input type="search" id="index-search-input" name="q" placeholder="{{ l.searchPlaceholder }}" autocomplete="off" spellcheck="false" data-index-search>
       </div>
       <div class="index-order" role="group" aria-label="{{ l.order }}">
         <button type="button" aria-pressed="true" data-order="newest">{{ l.newest }}</button>
@@ -43,6 +40,10 @@ layout: layouts/base.njk
       {%- endfor %}
     </div>
     {%- endif %}
+    {#- Whatever tag filters the list, a topic above or the tag of an article
+        that has none there, it is said here by its name, with the control
+        that clears it. index.js fills it and shows it. -#}
+    <p class="index-filter" data-index-filter data-label="{{ l.filteredBy }}" hidden><span data-index-filter-text></span><button type="button" class="index-clear" data-index-filter-clear>{% icon "cross", 12, "control" %}<span>{{ l.clearTopic }}</span></button></p>
   </div>
   <p class="index-count" aria-live="polite" data-index-count></p>
   {%- set lead = posts[0] %}

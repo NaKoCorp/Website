@@ -45,7 +45,11 @@ permalink: "{{ doc.url }}"
         {#- The separator travels with the part it introduces (.meta-part,
             blog.css), as in the blog's meta lines, so a wrapped line never
             starts or ends with it alone. -#}
-        <span>Barking {{ doc.release }}</span><span class="meta-part"><span aria-hidden="true">·</span><a href="https://github.com/{{ docsRepo }}/blob/{{ 'main' if doc.latest else 'v' + doc.release }}/{{ doc.sourcePath }}">{{ l.editOnGitHub }} {% icon "arrow", 12, "control" %}</a></span>
+        {#- The arrow stays on the line of the last word, whatever the wrap:
+            both in one box that does not break (docs.css). -#}
+        {%- set editWords = l.editOnGitHub.split(" ") -%}
+        {%- set editLast = editWords.pop() -%}
+        <span>Barking {{ doc.release }}</span><span class="meta-part"><span aria-hidden="true">·</span><a href="https://github.com/{{ docsRepo }}/blob/{{ 'main' if doc.latest else 'v' + doc.release }}/{{ doc.sourcePath }}">{{ editWords | join(" ") }} <span class="link-end">{{ editLast }}{% icon "arrow", 12, "control" %}</span></a></span>
       </p>
     </header>
     {%- if headings.length %}

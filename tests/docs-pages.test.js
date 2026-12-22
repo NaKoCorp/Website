@@ -354,9 +354,20 @@ test("at large text the docs home takes one column, and its title breaks rather 
   const css = await readFile("src/assets/docs/docs.css", "utf8");
   // In em, so that a larger default text size counts as a narrower window:
   // the main column never shrinks beside the route figure's 26rem.
-  const query = /@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/.exec(css)?.[1] ?? "";
+  const query = [...css.matchAll(/@media \(max-width: 68\.75em\) \{([^}]*\}[^}]*\})\s*\}/g)].map((m) => m[1]).find((q) => q.includes(".docs-home")) ?? "";
   assert.match(query, /\.docs-home \{ grid-template-columns: minmax\(0, 1fr\); row-gap: 48px; \}/);
   assert.match(query, /\.docs-home-figure \{ position: static; max-width: 36rem; \}/);
-  assert.doesNotMatch(/@media \(max-width: 1100px\) \{[^@]*/.exec(css)?.[0] ?? "", /\.docs-home/);
+  // The docs columns are in rem, so the queries that drop them are in em too.
+  for (const m of css.matchAll(/@media \(max-width: ([^)]+)\) \{\s*\.docs-grid \{/g)) assert.match(m[1], /em$/, m[0]);
   assert.match(css, /\.docs-home \.docs-head h1 \{[^}]*overflow-wrap: break-word;[^}]*hyphens: auto;/);
+});
+
+test("Edit on GitHub keeps its arrow on the line of its last word: the two share a box that does not break", async () => {
+  const f = await site();
+  const edit = (html) => /<p class="docs-meta">[\s\S]*?<a href="https:\/\/github\.com[^"]*">([\s\S]*?)<\/a>/.exec(html)?.[1] ?? "";
+  for (const [path, words] of [["en/docs/cli/sync", "Edit on"], ["fr/docs/cli/sync", "Modifier sur"]]) {
+    const link = edit(f[path]);
+    assert.ok(link.startsWith(`${words} <span class="link-end">GitHub<svg class="icon"`), `${path}: ${link.slice(0, 60)}`);
+    assert.match(link, /aria-hidden="true"[\s\S]*<\/svg><\/span>$/, `${path}: the arrow, hidden, ends the box`);
+  }
 });

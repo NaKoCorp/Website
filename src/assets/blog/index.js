@@ -37,6 +37,10 @@
   // heading (visually hidden) keeps one above the results.
   var resultsTitle = root.querySelector("[data-index-results-title]");
   var count = root.querySelector("[data-index-count]");
+  // The tag that filters, said in sight with the control that clears it.
+  var filterNote = tools.querySelector("[data-index-filter]");
+  var filterText = filterNote.querySelector("[data-index-filter-text]");
+  var filterClear = filterNote.querySelector("[data-index-filter-clear]");
   // No result: one tile (the quiet sky, a sentence, the clear button) in
   // place of the card and the list.
   var empty = root.querySelector("[data-index-empty]");
@@ -93,6 +97,8 @@
     sorted.forEach(function (li) { list.appendChild(li); });
 
     topicButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-topic") === state.topic)); });
+    filterNote.hidden = !state.topic;
+    filterText.textContent = state.topic ? filterNote.getAttribute("data-label").replace("{tag}", "#" + state.topic) : "";
     orderButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-order") === state.order)); });
 
     // The count is the live region: with no result it says the empty
@@ -137,24 +143,46 @@
     e.preventDefault();
     state.topic = t;
     apply();
-    tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    // Sorting the list moved the row that held the focus, and the browser
+    // dropped it to the page: it goes to the topic just pressed, else to the
+    // control that clears the tag, beside the sentence that names it; the
+    // next Tab goes on from there to the results.
+    var pressed = topicButtons.filter(function (b) { return b.getAttribute("data-topic") === t; })[0];
+    var target = pressed || filterClear;
+    target.focus({ preventScroll: true });
+    reveal(target);
+  });
+  // Brings the focused control and the sentence naming the tag into view,
+  // below the sticky header (the page's scroll padding) and with room for
+  // the focus ring. The tools' top goes to the top of the screen, as
+  // before, when both then fit; with large text on a short screen the tools
+  // are taller than it, so the page scrolls only as far as the sentence and
+  // the control need, and if even they do not fit, the control comes first.
+  function reveal(target) {
+    var ring = 8;
+    var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    var y0 = window.scrollY;
+    function box(el) { var r = el.getBoundingClientRect(); return { top: r.top + y0, bottom: r.bottom + y0 }; }
+    var a = box(target), n = box(filterNote);
+    var top = Math.min(a.top, n.top) - ring, bottom = Math.max(a.bottom, n.bottom) + ring;
+    var room = window.innerHeight;
+    var y = box(tools).top - pad;
+    if (bottom > y + room) y = bottom - room;
+    if (top < y + pad) y = a.top - ring - pad;
+    window.scrollTo({ top: Math.max(0, y), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  // Clearing the tag keeps the search and the order; the focus goes to
+  // "All", now pressed, else to the search field.
+  filterClear.addEventListener("click", function () {
+    state.topic = "";
+    apply();
+    (topicButtons[0] || input).focus();
   });
   root.querySelector("[data-index-clear]").addEventListener("click", function () {
     state = { q: "", topic: "", order: "newest" };
     input.value = "";
     apply();
     input.focus();
-  });
-
-  // "/" focuses the search, as in most developer tools, unless the reader is
-  // already typing somewhere.
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-    var el = document.activeElement;
-    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
-    e.preventDefault();
-    input.focus();
-    input.select();
   });
 
   // Articles read in this browser (blog.js records them on the article page).

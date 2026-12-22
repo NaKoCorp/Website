@@ -1,9 +1,10 @@
 {#- The site header, on every page: Barking lockup, section links, EN / FR,
     GitHub, theme toggle. One list of links: inline when the row has room
-    (chrome.css, from 67.5625em: 1081px at the default text size), else a
-    native popover opened by the Menu button, which works without JS. Two
-    groups hold related pages: Barking (the homepage sections and the
-    network map) and Sponsor (sponsor page, transparency, running a relay).
+    (chrome.css, from 67.5625em of the header's width: 1081px at the
+    default text size), else a native popover opened by the Menu button,
+    which works without JS. Two groups hold related pages: Barking (the
+    homepage sections and the network map) and Sponsor (sponsor page,
+    transparency, running a relay).
     Inline, each group is a button that opens its own popover under it, with
     one line per page saying what is there; in the Menu panel the groups are
     shown open, under their names. Neither needs a script. The lockup and
@@ -68,6 +69,11 @@
       {% include "partials/theme-toggle.njk" %}
     </div>
   </div>
+  {#- The page's scroll padding (blog.css, docs.css) is the header's height
+      plus a margin, so that an anchor or a focused element never ends under
+      it: the header is one row, 69px, unless the text is larger than its
+      queries plan for; then this keeps the padding to its real height. -#}
+  <script>(function (h) { if (!window.ResizeObserver) return; new ResizeObserver(function () { document.documentElement.style.setProperty("--site-nav-h", h.offsetHeight + "px"); }).observe(h); })(document.currentScript.parentNode);</script>
   {#- A link to a section of the current page would leave its menu open over
       the page: close it. Everything else closes itself (light dismiss). -#}
   <script>document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest(".site-nav [popover] a[href*='#']"); if (!a) return; [a.closest(".nav-sub"), document.getElementById("site-menu")].forEach(function (p) { try { if (p && p.matches(":popover-open")) p.hidePopover(); } catch (x) {} }); });</script>
