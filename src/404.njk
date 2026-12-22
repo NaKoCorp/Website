@@ -1,0 +1,43 @@
+---
+permalink: 404.html
+eleventyExcludeFromCollections: true
+---
+{#- The page GitHub Pages returns for any missing URL, at any depth, which
+    is why every URL in it starts at the root. It speaks both languages at
+    once, since the address says nothing reliable about the reader's: the
+    picture is an image file with no words in it, and the page reads whole
+    without running any script. Kept out of every collection (so out of the
+    sitemap and the feeds) and noindex. -#}
+{%- set en = site.labels.en -%}
+{%- set fr = site.labels.fr -%}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+{% include "partials/theme-script.njk" %}
+<title>{{ en.notFoundTitle }} · {{ fr.notFoundTitle }} · NakoCorp</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
+{% include "partials/standalone-style.njk" %}
+<style>
+/* The still at its own size; under 320 px, at half its size, never between. */
+.still img { display: block; }
+@media (width < 20em) { .still img { inline-size: 144px; block-size: 82px; } }
+</style>
+</head>
+<body>
+<main>
+  <picture class="still"><source srcset="{{ "quiet" | still("ink") }}" media="(prefers-color-scheme: dark)" data-theme-dark><img src="{{ "quiet" | still("paper") }}" alt="" width="288" height="164"></picture>
+  {% include "partials/theme-stills.njk" %}
+  {%- for lang in ["en", "fr"] %}
+  {%- set t = site.labels[lang] %}
+  <section lang="{{ lang }}">
+    <h1>{{ t.notFound }}</h1>
+    <a class="action" href="{{ t.homeUrl }}">{{ t.notFoundHome }}{% icon "arrow", 24, "control" %}</a>
+  </section>
+  {%- endfor %}
+</main>
+</body>
+</html>
