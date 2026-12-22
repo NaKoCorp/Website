@@ -64,7 +64,7 @@ layout: layouts/base.njk
   {%- if posts.length > 1 %}
   <h2 class="list-title" data-index-title>{{ l.moreArticles }}</h2>
   {%- endif %}
-  <h2 class="visually-hidden" data-index-results-title hidden>{{ l.resultsTitle }}</h2>
+  <h2 class="visually-hidden" tabindex="-1" data-index-results-title hidden>{{ l.resultsTitle }}</h2>
   {#- Every article is in the list, the latest one too: it only shows when the
       reader filters or reorders, since the feature card hides then. -#}
   <ul class="post-list" data-index-list>

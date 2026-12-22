@@ -138,6 +138,11 @@
     state.topic = t;
     apply();
     tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    // Sorting the list moved the row that held the focus, and the browser
+    // dropped it to the page: it goes to the topic just pressed, else to the
+    // results heading, so the next Tab goes on from the results.
+    var pressed = topicButtons.filter(function (b) { return b.getAttribute("data-topic") === t; })[0];
+    (pressed || resultsTitle).focus({ preventScroll: true });
   });
   root.querySelector("[data-index-clear]").addEventListener("click", function () {
     state = { q: "", topic: "", order: "newest" };
