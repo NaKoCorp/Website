@@ -151,17 +151,6 @@
     input.focus();
   });
 
-  // "/" focuses the search, as in most developer tools, unless the reader is
-  // already typing somewhere.
-  document.addEventListener("keydown", function (e) {
-    if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-    var el = document.activeElement;
-    if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
-    e.preventDefault();
-    input.focus();
-    input.select();
-  });
-
   // Articles read in this browser (blog.js records them on the article page).
   try {
     var read = JSON.parse(localStorage.getItem("nakocorp-read") || "[]");

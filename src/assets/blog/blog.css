@@ -559,7 +559,7 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .index-search input {
   width: 100%;
   min-block-size: 42px;
-  padding: 10px 44px 10px 44px;
+  padding: 10px 16px 10px 44px;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -570,29 +570,6 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 .index-search input::placeholder { color: var(--fg-soft); }
 .index-search input:focus { outline: none; }
 .index-search input::-webkit-search-cancel-button { display: none; }
-.index-key {
-  position: absolute;
-  right: 12px;
-  display: inline-grid;
-  place-items: center;
-  min-inline-size: 20px;
-  min-block-size: 20px;
-  padding: 1px 4px;
-  border: 1px solid var(--border-strong);
-  border-bottom-width: 2px;
-  /* Clicks reach the field under it. */
-  pointer-events: none;
-  border-radius: var(--radius-tag);
-  font-family: var(--font-mono);
-  font-size: var(--size-tag);
-  color: var(--fg-soft);
-}
-.index-search:focus-within .index-key { opacity: 0; }
-/* No keyboard shortcut to show on a touch screen. */
-@media (hover: none) {
-  .index-key { display: none; }
-  .index-search input { padding-right: 16px; }
-}
 /* Finger-sized targets. */
 @media (hover: none), (pointer: coarse) {
   .topic, .index-clear, .index-order button { min-height: 44px; }

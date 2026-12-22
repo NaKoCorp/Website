@@ -124,3 +124,18 @@ test("a tag with no topic button of its own leaves the focus on the results head
   assert.equal(doc.activeElement, p.resultsTitle);
   assert.notEqual(doc.activeElement, p.body);
 });
+
+test("no single character key moves the focus: the page keeps the browser's own keys", async () => {
+  const p = await run();
+  assert.deepEqual(doc.listeners.keydown ?? [], [], "index.js listens to no key on the whole document");
+  assert.equal(doc.activeElement, p.body);
+});
+
+test("no page announces a \"/\" shortcut it does not have", async () => {
+  const template = await readFile("src/_includes/layouts/blog-index.njk", "utf8");
+  assert.doesNotMatch(template, /index-key|searchKey|<kbd/);
+  const i18n = await readFile("lib/i18n.js", "utf8");
+  assert.doesNotMatch(i18n, /searchKey/);
+  const css = await readFile("src/assets/blog/blog.css", "utf8");
+  assert.doesNotMatch(css, /\.index-key/);
+});
