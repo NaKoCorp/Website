@@ -24,8 +24,8 @@
     "lines": 41
   },
   "src/_includes/diagrams/funding/checks.njk": {
-    "sha256": "67792516b1eabbaaf0864e6c1a7ce0cf8ea58fda2a9b6c834d489e445ef26e53",
-    "lines": 55
+    "sha256": "06b5067da0b1b4c0e751503b07c0adb3c6db701fd05113419424d1e8fa6d0976",
+    "lines": 50
   },
   "src/_includes/diagrams/funding/goal.njk": {
     "sha256": "677790bfb003ab05dd2ea56b8ebae2c4ecd0469b4d009b1bc138425763425582",
