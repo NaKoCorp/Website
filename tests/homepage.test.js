@@ -161,12 +161,18 @@ function cssRules(css) {
 // broke inside. Measured at 280px with the default text: an answer column
 // is 74px wide with the first column at 40%, 81px at 34%; the widest answer,
 // "AGPL-3.0", is 60px, so its 8px padding on each side leaves it room only
-// with the mark above it and the first column narrower.
+// with the mark above it and the first column narrower. Beside its mark, an
+// answer fits from 356px: wider phones keep the mark there.
 test("on a phone an answer's mark sits above its word, which is never split at the default text size", async () => {
   const rules = cssRules(await readFile("src/assets/css/site.css", "utf8"));
   const within = (selector, media) => rules.filter((r) => r.selector === selector && r.within.join(" ") === media).map((r) => r.body).join(";");
-  // Under 25em (400px at the default text size) the mark takes a line of its own.
-  assert.match(within(".compare :is(.yes, .no, .part) > .icon", "@media (width < 25em)"), /display:\s*block/, "the mark stays beside its word on a phone");
+  // Under 23em (368px at the default text size) the mark takes a line of its
+  // own; from 23em up (375px and wider phones) it stays beside its word,
+  // where every answer fits from 356px in both languages.
+  assert.match(within(".compare :is(.yes, .no, .part) > .icon", "@media (width < 23em)"), /display:\s*block/, "the mark stays beside its word on a narrow phone");
+  for (const r of rules.filter((r) => /\.compare[^,]*\.(yes|no|part)\b[^,]*> \.icon/.test(r.selector) && /display:\s*block/.test(r.body))) {
+    assert.deepEqual(r.within, ["@media (width < 23em)"], `${r.selector}: the mark leaves its word outside the narrow-phone query`);
+  }
   // From 17.5em to 20em (280px to 320px) the first column gives the answers
   // some of its width.
   assert.match(within(".compare thead td", "@media (17.5em <= width < 20em)"), /width:\s*34%/, "the first column keeps 40% under 320px");
