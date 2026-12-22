@@ -1,5 +1,4 @@
-// Network map page: how old the census is, and the link between a relay
-// marker on the map and its rows in the list. The page reads fine without it.
+// Network map page: how old the census is. The page reads fine without it.
 (function () {
   var STALE_SECS = 3 * 3600;
   var JUST_NOW = { en: "just now", fr: "à l’instant" };
@@ -34,25 +33,4 @@
       if (!document.hidden) { tick(); timer = setInterval(tick, 60000); }
     });
   }
-
-  // A marker and its rows in the list mark each other while one is hovered
-  // or focused: the marker's count and the rows take their focus colour. The
-  // map's dots do not change.
-  var linked = document.querySelectorAll(".net-marker[data-country], .net-table tr[data-country]");
-  if (!linked.length) return;
-
-  var focus = function (code) {
-    linked.forEach(function (el) {
-      el.classList.toggle("is-focus", !!code && el.getAttribute("data-country") === code);
-    });
-  };
-
-  document.querySelectorAll(".net-marker, .net-table tbody tr").forEach(function (el) {
-    var code = el.getAttribute("data-country");
-    if (!code) return;
-    el.addEventListener("mouseenter", function () { focus(code); });
-    el.addEventListener("mouseleave", function () { focus(null); });
-    el.addEventListener("focusin", function () { focus(code); });
-    el.addEventListener("focusout", function () { focus(null); });
-  });
 })();

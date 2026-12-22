@@ -38,7 +38,8 @@
 /* MAP: one dot per 2 degrees, six map units apart (lib/network.js). Dots are
    round and take their share of the pitch: 60 % for the quiet land, 76 % for
    what is lit. The canvas is surface, the only ground of dots, in the solid
-   hairline of a settled figure. */
+   hairline of a settled figure. Nothing is drawn over it: no label, no link,
+   so nothing can spill past its frame. */
 .net-map { margin: 0; container-type: inline-size; }
 .net-canvas {
   position: relative;
@@ -53,52 +54,13 @@
 .net-land { stroke: var(--dot-off); stroke-width: 3.6; }
 /* A country holding relays, in the colour of a travelled route. */
 .net-lit { stroke: var(--dot-route); stroke-width: 4.56; }
-/* A relay: the plus of five dots of a sky, in the relay's colour, on a
-   clear ring of off dots (lib/network.js), so it reads by its form. */
+/* A relay: the plus of five dots of a sky, in the relay's colour, on the
+   country holding it; no lit dot touches it (lib/network.js), so it reads
+   by its form. */
 .net-relay { stroke: var(--dot-node); stroke-width: 4.56; }
 
-/* A marker's link: a 28px target over the plus, then the count beside it on
-   the page's ground, never on bare dots. Near the east edge the count sits
-   west of the plus. lib/network.js keeps two markers 72 map units apart; the
-   links show only on a map wide enough for that to keep them apart (56.25em
-   of text, 900px at the default size; 68em under a coarse pointer, where the
-   target is 44px), and the list below takes their place otherwise. */
-.net-marker {
-  --hit: 28px;
-  position: absolute;
-  display: none;
-  align-items: center;
-  gap: 4px;
-  translate: calc(var(--hit) / -2) -50%;
-  border-radius: var(--radius-tag);
-  color: var(--fg);
-  text-decoration: none;
-}
-.net-marker.is-east { flex-direction: row-reverse; translate: calc(var(--hit) / 2 - 100%) -50%; }
-.net-hit { flex: none; inline-size: var(--hit); block-size: var(--hit); }
-.net-pin {
-  display: grid;
-  place-items: center;
-  box-sizing: border-box;
-  min-inline-size: 24px;
-  min-block-size: 24px;
-  padding: 0 4px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-tag);
-  background: var(--surface);
-  font-family: var(--font-mono);
-  font-size: var(--size-caption);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--fg);
-  transition: color .15s ease, border-color .15s ease;
-}
-.net-marker:hover, .net-marker.is-focus { color: var(--accent); }
-.net-marker:hover .net-pin, .net-marker.is-focus .net-pin { border-color: var(--accent); color: var(--accent); }
-.net-marker:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-
-/* The same links as the markers, for a map too narrow to hold them apart. */
+/* Each country with its count, a link to its rows: the way from the map to
+   the table at every width (the map holds no link and no number). */
 .net-places {
   display: flex;
   flex-wrap: wrap;
@@ -123,17 +85,6 @@
   .net-places a { min-block-size: 44px; border-radius: 22px; }
 }
 
-@container (width >= 56.25em) {
-  .net-marker { display: flex; }
-  .net-places { display: none; }
-}
-@media (pointer: coarse) {
-  .net-marker { --hit: 44px; }
-  @container (width < 68em) {
-    .net-marker { display: none; }
-    .net-places { display: flex; }
-  }
-}
 /* On a narrow map a dot at its share of the pitch is under 2px: the dots
    grow so that what is lit still shows. */
 @container (width < 480px) {
@@ -141,10 +92,8 @@
   .net-lit, .net-relay { stroke-width: 6; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .net-places a { transition: color .15s ease, border-color .15s ease; }
   .net-table tr { transition: background-color .15s ease; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .net-pin { transition: none; }
 }
 /* Forced colours: the land is decoration and goes; what is lit and the
    relays take the system's text colour; meaning rests on form. */
@@ -199,7 +148,7 @@
 }
 .net-table tr > :first-child { padding-left: 12px; }
 .net-table tr { scroll-margin-top: 96px; }
-.net-table tbody tr:hover, .net-table tr.is-focus { background: var(--surface-alt); }
+.net-table tbody tr:hover { background: var(--surface-alt); }
 .net-table tr:target { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .net-id { font-family: var(--font-mono); font-size: var(--size-body-sm); font-weight: 500; color: var(--fg); letter-spacing: .02em; }
 .net-code { font-family: var(--font-mono); font-size: var(--size-caption); color: var(--fg-soft); }

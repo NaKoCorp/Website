@@ -7,10 +7,11 @@ scripts: ["/assets/blog/network.js"]
     A data map, not a scene: the land is a field of off dots, a country
     holding relays is lit in the route colour, and a relay marker is the
     relay's plus of five dots on the same grid (lib/network.js). It tells no
-    story: no mascot, no plates, nothing that moves. The list below carries
-    every figure, so the map stays a picture (role="img") with its summary in
-    <desc>, and each marker's count is a link to its rows. No address is ever
-    rendered: the census holds none. -#}
+    story: no mascot, no plates, no labels, nothing that moves. The list
+    under it names each country with its count and links to its rows, and
+    the table carries every figure, so the map stays a picture (role="img")
+    with its summary in <desc>. No address is ever rendered: the census
+    holds none. -#}
 {%- set t = {
   en: {
     h1: "Where Barking relays run",
@@ -25,7 +26,7 @@ scripts: ["/assets/blog/network.js"]
     operator: ["network operator", "network operators"],
     mapTitle: "Map of the Barking relays",
     mapEmpty: "World map. No relay to place yet.",
-    mapLegend: "A lit country holds at least one relay; the number counts them.",
+    mapLegend: "A lit country holds at least one relay; a plus of five dots marks it. The list below counts them.",
     markerLabel: "{name}: {n} {relay}",
     eyebrow: "network",
     unknown: "unknown",
@@ -62,7 +63,7 @@ scripts: ["/assets/blog/network.js"]
     operator: ["opérateur réseau", "opérateurs réseau"],
     mapTitle: "Carte des relais Barking",
     mapEmpty: "Carte du monde. Aucun relais à placer pour l’instant.",
-    mapLegend: "Un pays allumé héberge au moins un relais ; le nombre les compte.",
+    mapLegend: "Un pays allumé héberge au moins un relais ; une croix de cinq points le marque. La liste ci-dessous les compte.",
     markerLabel: "{name} : {n} {relay}",
     eyebrow: "réseau",
     unknown: "inconnu",
@@ -129,15 +130,10 @@ scripts: ["/assets/blog/network.js"]
           <path class="net-relay" data-country="{{ k.code }}" d="{{ k.relay }}"/>
           {%- endfor %}
         </svg>
-        {#- Each marker's link: a target over the plus, then its count on the
-            page's ground beside it, west of the plus near the east edge. #}
-        {%- for k in network.map.lit %}
-        <a class="net-marker{% if k.anchor[0] > network.map.width * 0.9 %} is-east{% endif %}" href="#country-{{ k.code }}" data-country="{{ k.code }}" style="left: {{ k.anchor[0] / network.map.width * 100 }}%; top: {{ k.anchor[1] / network.map.height * 100 }}%" aria-label="{{ place(k) }}">
-          <span class="net-hit" aria-hidden="true"></span><span class="net-pin" aria-hidden="true">{{ k.count }}</span>
-        </a>
-        {%- endfor %}
       </div>
-      {#- On a narrow map the pins would cover each other: the same links as a list. #}
+      {#- Each country, its count in words and a link to its rows: the one way
+          from the map to the table, at every width. The map itself holds no
+          link and no number. #}
       {%- if network.countries.length %}
       <ul class="net-places" role="list">
         {%- for k in network.countries %}
