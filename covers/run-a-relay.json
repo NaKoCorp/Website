@@ -1,0 +1,228 @@
+{
+  "id": "run-a-relay",
+  "stars": {
+    "seed": 97,
+    "density": 0.017
+  },
+  "labels": {
+    "term": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "box": {
+      "en": "your node",
+      "fr": "votre nœud"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "terminal",
+      "en": "terminal",
+      "fr": "terminal"
+    },
+    {
+      "kind": "picto",
+      "name": "machine",
+      "en": "machine, lit once it runs",
+      "fr": "machine, allumée une fois lancée"
+    },
+    {
+      "kind": "relay",
+      "en": "relay of the network",
+      "fr": "relais du réseau"
+    },
+    {
+      "kind": "route",
+      "en": "link",
+      "fr": "lien"
+    },
+    {
+      "kind": "message",
+      "en": "packet",
+      "fr": "paquet"
+    }
+  ],
+  "routes": [
+    {
+      "id": "net",
+      "from": "r1",
+      "via": [
+        "r2"
+      ],
+      "to": "r3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    },
+    {
+      "id": "cmd",
+      "from": "term",
+      "via": [],
+      "to": "box",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 900
+    },
+    {
+      "id": "a",
+      "from": "box",
+      "via": [],
+      "to": "r1",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 1700
+    },
+    {
+      "id": "b",
+      "from": "box",
+      "via": [],
+      "to": "r2",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    },
+    {
+      "id": "c",
+      "from": "box",
+      "via": [],
+      "to": "r3",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false
+    }
+  ],
+  "events": [
+    {
+      "at": 1500,
+      "light": "box"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "term",
+          "name": "terminal",
+          "at": [
+            0,
+            15
+          ]
+        },
+        {
+          "id": "box",
+          "name": "machine",
+          "at": [
+            28,
+            15
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            64,
+            4
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            64,
+            21
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            64,
+            37
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "term",
+          "side": "above"
+        },
+        {
+          "for": "box",
+          "side": "below"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "term",
+          "name": "terminal",
+          "at": [
+            24,
+            15
+          ]
+        },
+        {
+          "id": "box",
+          "name": "machine",
+          "at": [
+            52,
+            15
+          ],
+          "dim": true
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            88,
+            4
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            88,
+            21
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            88,
+            37
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "term",
+          "side": "above"
+        },
+        {
+          "for": "box",
+          "side": "below"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "One machine joins the network",
+    "fr": "Une machine rejoint le réseau"
+  },
+  "desc": {
+    "en": "From a terminal, you start your node on one machine, which lights up and links itself to the relays of the network.",
+    "fr": "Depuis un terminal, vous lancez votre nœud sur une machine, qui s’allume et se relie aux relais du réseau."
+  }
+}

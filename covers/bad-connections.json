@@ -1,0 +1,199 @@
+{
+  "id": "bad-connections",
+  "stars": {
+    "seed": 127,
+    "density": 0.017
+  },
+  "labels": {
+    "you": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "bob": {
+      "en": "Bob",
+      "fr": "Bob"
+    },
+    "sig": {
+      "en": "signal",
+      "fr": "signal"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "signal",
+      "en": "signal, dim once it drops",
+      "fr": "signal, éteint quand il tombe"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    },
+    {
+      "kind": "received",
+      "en": "message received",
+      "fr": "message reçu"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "you",
+      "via": [
+        "r1",
+        "r2"
+      ],
+      "to": "bob",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [
+    {
+      "at": 600,
+      "dim": "sig"
+    }
+  ],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "sig",
+          "name": "signal",
+          "at": [
+            17,
+            10
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            14,
+            33
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            58,
+            33
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            8,
+            7
+          ]
+        },
+        {
+          "id": "bob",
+          "at": [
+            64,
+            7
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "above"
+        },
+        {
+          "for": "bob",
+          "side": "above"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "sig",
+          "name": "signal",
+          "at": [
+            41,
+            10
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            38,
+            33
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            82,
+            33
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "you",
+          "at": [
+            32,
+            7
+          ]
+        },
+        {
+          "id": "bob",
+          "at": [
+            88,
+            7
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "you",
+          "side": "above"
+        },
+        {
+          "for": "bob",
+          "side": "above"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "The signal drops, the message still arrives",
+    "fr": "Le signal tombe, le message arrive quand même"
+  },
+  "desc": {
+    "en": "Your phone’s signal drops while the message is on its way, and the message still crosses both relays and reaches Bob.",
+    "fr": "Le signal tombe pendant que le message que vous envoyez est en route, et le message traverse quand même les deux relais et arrive à Bob."
+  }
+}

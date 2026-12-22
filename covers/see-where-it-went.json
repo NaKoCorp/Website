@@ -1,0 +1,217 @@
+{
+  "id": "see-where-it-went",
+  "stars": {
+    "seed": 113,
+    "density": 0.017
+  },
+  "labels": {
+    "sam": {
+      "en": "Sam",
+      "fr": "Sam"
+    },
+    "you": {
+      "en": "you",
+      "fr": "vous"
+    },
+    "eye": {
+      "en": "could see",
+      "fr": "a pu voir"
+    }
+  },
+  "key": [
+    {
+      "kind": "picto",
+      "name": "eye",
+      "en": "what each relay could see",
+      "fr": "ce que chaque relais a pu voir"
+    },
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "route recorded by the app",
+      "fr": "chemin noté par l’app"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    },
+    {
+      "kind": "received",
+      "en": "message received",
+      "fr": "message reçu"
+    }
+  ],
+  "routes": [
+    {
+      "id": "a",
+      "from": "sam",
+      "via": [
+        "r1",
+        "r2",
+        "r3"
+      ],
+      "to": "you",
+      "transport": null,
+      "travelled": 1,
+      "abandoned": false,
+      "start": 0
+    }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "eye",
+          "name": "eye",
+          "at": [
+            26,
+            15
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            40,
+            11
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            40,
+            20
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            40,
+            29
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "sam",
+          "at": [
+            40,
+            2
+          ]
+        },
+        {
+          "id": "you",
+          "at": [
+            40,
+            38
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "sam",
+          "side": "right"
+        },
+        {
+          "for": "you",
+          "side": "right"
+        },
+        {
+          "for": "eye",
+          "side": "left"
+        }
+      ]
+    },
+    "wide": {
+      "cols": 120,
+      "rows": 41,
+      "anchor": "centre",
+      "pictos": [
+        {
+          "id": "eye",
+          "name": "eye",
+          "at": [
+            50,
+            15
+          ]
+        }
+      ],
+      "relays": [
+        {
+          "id": "r1",
+          "at": [
+            64,
+            11
+          ]
+        },
+        {
+          "id": "r2",
+          "at": [
+            64,
+            20
+          ]
+        },
+        {
+          "id": "r3",
+          "at": [
+            64,
+            29
+          ]
+        }
+      ],
+      "people": [
+        {
+          "id": "sam",
+          "at": [
+            64,
+            2
+          ]
+        },
+        {
+          "id": "you",
+          "at": [
+            64,
+            38
+          ]
+        }
+      ],
+      "plates": [
+        {
+          "for": "sam",
+          "side": "right"
+        },
+        {
+          "for": "you",
+          "side": "right"
+        },
+        {
+          "for": "eye",
+          "side": "left"
+        }
+      ]
+    }
+  },
+  "title": {
+    "en": "The app shows the route your message took",
+    "fr": "L’app montre le chemin pris par votre message"
+  },
+  "desc": {
+    "en": "Sam’s message reaches you through three relays, and the app shows you that route, stop by stop, with what each relay could see.",
+    "fr": "Le message de Sam vous parvient par trois relais, et l’app vous montre ce chemin, étape par étape, avec ce que chaque relais a pu voir."
+  }
+}
