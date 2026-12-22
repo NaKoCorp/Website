@@ -107,6 +107,34 @@ test("the comparison is a table with a caption and scoped headers", async () => 
   }
 });
 
+// Red means a threat or a destructive action: an ordinary answer in the
+// comparison is not one. Each answer is its word in a text colour, after a
+// pixel icon whose form says it: check for yes, cross for no, warning for
+// partly or "it depends".
+test("the comparison's answers are words in the text colours, each after the icon that says yes, no or partly", async () => {
+  const { en, fr } = await pages();
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const rules = [...css.matchAll(/([^{}]*\.(?:yes|no|part)\b[^{}]*)\{([^}]*)\}/g)];
+  for (const [, selector, body] of rules) {
+    assert.doesNotMatch(body, /var\(--(danger|status-ok|yes|warn-fg)\)/, `${selector.trim()}: a status colour for an answer`);
+  }
+  assert.match(css, /\.compare \.yes \{[^}]*color: var\(--fg\);/);
+  assert.match(css, /\.compare :is\(\.no, \.part\) \{[^}]*color: var\(--fg-muted\);/);
+  // The built page closes each rect of an icon with its own end tag.
+  const iconOf = (cell) => /<svg class="icon"[^>]*width="12"[^>]*>[\s\S]*?<\/svg>/.exec(cell)?.[0].replace(/<rect([^>]*)><\/rect>/g, "<rect$1/>");
+  const marks = { yes: iconSvg("check", 12), no: iconSvg("cross", 12), part: iconSvg("warning", 12) };
+  for (const [html, lang] of [[en, "en"], [fr, "fr"]]) {
+    const t = home[lang];
+    const table = /<table>[\s\S]*?<\/table>/.exec(html)[0];
+    const answers = [...table.matchAll(/<(td|span) class="(?:col-barking )?(yes|no|part)">([\s\S]*?)<\/\1>/g)].map((m) => ({ kind: m[2], cell: m[3] }));
+    const words = (kind) => answers.filter((a) => a.kind === kind).map((a) => a.cell.replace(/<svg[\s\S]*?<\/svg>/, ""));
+    assert.deepEqual(words("yes"), [t.cmp_yes, t.cmp_yes, t.cmp_yes, "AGPL-3.0", t.cmp_yes], `${lang}: yes`);
+    assert.deepEqual(words("no"), [t.cmp_no, t.cmp_rarely, t.cmp_no, t.cmp_rarely], `${lang}: no`);
+    assert.deepEqual(words("part"), [t.cmp_varies, t.cmp_partly, t.cmp_varies], `${lang}: partly`);
+    for (const { kind, cell } of answers) assert.equal(iconOf(cell), marks[kind], `${lang}: ${kind}: ${cell.slice(0, 80)}`);
+  }
+});
+
 test("headings never skip a level", async () => {
   const { en } = await pages();
   const levels = [...main(en).matchAll(/<h([1-6])/g)].map((m) => Number(m[1]));

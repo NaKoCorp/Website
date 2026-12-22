@@ -76,12 +76,12 @@
           <tr><td></td><th scope="col">{{ t.cmp_h1 | safe }}</th><th scope="col" class="col-barking">Barking</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">{{ t.cmp_r1 | safe }}</th><td class="no">{{ t.cmp_no | safe }}</td><td class="col-barking"><span class="yes">{{ t.cmp_yes | safe }}</span> <span class="plan">{{ t.cmp_roadmap | safe }}</span></td></tr>
-          <tr><th scope="row">{{ t.cmp_r2 | safe }}</th><td class="no">{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
-          <tr><th scope="row">{{ t.cmp_r3 | safe }}</th><td class="no">{{ t.cmp_no | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
-          <tr><th scope="row">{{ t.cmp_r4 | safe }}</th><td class="no">{{ t.cmp_varies | safe }}</td><td class="col-barking"><span class="no">{{ t.cmp_partly | safe }}</span> <span class="plan">{{ t.cmp_r4_note | safe }}</span></td></tr>
-          <tr><th scope="row">{{ t.cmp_r5 | safe }}</th><td class="no">{{ t.cmp_varies | safe }}</td><td class="col-barking yes">AGPL-3.0</td></tr>
-          <tr><th scope="row">{{ t.cmp_r6 | safe }}</th><td class="no">{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{{ t.cmp_yes | safe }}</td></tr>
+          <tr><th scope="row">{{ t.cmp_r1 | safe }}</th><td class="no">{% icon "cross", 12 %}{{ t.cmp_no | safe }}</td><td class="col-barking"><span class="yes">{% icon "check", 12 %}{{ t.cmp_yes | safe }}</span> <span class="plan">{{ t.cmp_roadmap | safe }}</span></td></tr>
+          <tr><th scope="row">{{ t.cmp_r2 | safe }}</th><td class="no">{% icon "cross", 12 %}{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{% icon "check", 12 %}{{ t.cmp_yes | safe }}</td></tr>
+          <tr><th scope="row">{{ t.cmp_r3 | safe }}</th><td class="no">{% icon "cross", 12 %}{{ t.cmp_no | safe }}</td><td class="col-barking yes">{% icon "check", 12 %}{{ t.cmp_yes | safe }}</td></tr>
+          <tr><th scope="row">{{ t.cmp_r4 | safe }}</th><td class="part">{% icon "warning", 12 %}{{ t.cmp_varies | safe }}</td><td class="col-barking"><span class="part">{% icon "warning", 12 %}{{ t.cmp_partly | safe }}</span> <span class="plan">{{ t.cmp_r4_note | safe }}</span></td></tr>
+          <tr><th scope="row">{{ t.cmp_r5 | safe }}</th><td class="part">{% icon "warning", 12 %}{{ t.cmp_varies | safe }}</td><td class="col-barking yes">{% icon "check", 12 %}AGPL-3.0</td></tr>
+          <tr><th scope="row">{{ t.cmp_r6 | safe }}</th><td class="no">{% icon "cross", 12 %}{{ t.cmp_rarely | safe }}</td><td class="col-barking yes">{% icon "check", 12 %}{{ t.cmp_yes | safe }}</td></tr>
         </tbody>
       </table>
     </div>
