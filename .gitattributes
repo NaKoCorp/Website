@@ -1,0 +1,4 @@
+# Written by Barking-Cloud's tools and checked byte for byte against their
+# manifests (tests/design.test.js): never convert their line endings.
+design/** -text
+covers/dist/** -text

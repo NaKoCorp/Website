@@ -94,7 +94,7 @@ test("with docs, the support pages redirect to the help page and leave the sitem
       assert.ok(head.includes('root.dataset.theme = stored() || system();'));
       assert.match(head, /@media \(prefers-color-scheme: dark\) \{ html:not\(\[data-theme="light"\]\) \{ background: #120E19;/);
       assert.match(head, /html\[data-theme="dark"\] \{ background: #120E19;/);
-      const tokens = await readFile("src/assets/blog/tokens.css", "utf8");
+      const tokens = await readFile("design/web/tokens.css", "utf8");
       assert.match(tokens, /--ink: #120E19;/);
       assert.match(tokens, /--paper: #FBFAFC;/);
       assert.ok(!sitemap.includes(`/${lang}/support/`));

@@ -26,6 +26,17 @@ scripts/og-image.html  Open Graph image generator (command in its header comment
 eleventy.config.js     Eleventy configuration
 ```
 
+## Design
+
+The site's identity, "Dot sky", comes from the NakoCorp design foundation, kept in NakoCorp's Barking-Cloud repository. Two folders at the root of this repository hold what it gives the site. Both are written by its tools, run by a person from a Barking-Cloud checkout on `main`, and never edited by hand:
+
+- `design/`: the foundation's copy (`node design/scripts/sync.mjs website <site clone> --into design`): the token file, `sky.css` and `sky.js`, the mascot, the pictograms and pixel icons, the shared sky scenes, the public part of its rules ([design/DESIGN.md](design/DESIGN.md)) and a manifest.
+- `covers/`: one description per article, `covers/<translationKey>.json`, and `default.json` for an article without one; `covers/dist/` holds what `node design/scripts/covers.mjs <site clone>` draws from them, with a manifest.
+
+`tests/design.test.js` checks every file of both folders against its manifest, and that the covers were drawn with the copy present; its message names the command that repairs a file. The build serves only what a page loads, under `/assets/design/` and `/assets/covers/`; templates inline the rest with the `sky`, `cover`, `icon` and `picto` shortcodes ([lib/design.js](lib/design.js)).
+
+The art (everything under `design/art/`) and the covers (everything under `covers/`) are © NaKoCorp under AGPL-3.0-only: see [design/ART-LICENSE.md](design/ART-LICENSE.md) and [covers/dist/ART-LICENSE.md](covers/dist/ART-LICENSE.md). The token and sky files are code, under the site's licence.
+
 ## Local preview
 
 ```bash
@@ -119,4 +130,4 @@ A ruleset protects `main`: changes only through a pull request, the `build` chec
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE), except the art under `design/art/` and the covers under `covers/`, which are AGPL-3.0-only (see Design).

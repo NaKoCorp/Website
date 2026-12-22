@@ -84,9 +84,9 @@ test("no blog HTML or CSS loads Google Fonts", async () => {
   for (const { file, text } of contents) {
     assert.doesNotMatch(text, /fonts\.googleapis\.com/, file);
   }
-  for (const name of ["tokens.css", "blog.css"]) {
-    const css = await readFile(join("src/assets/blog", name), "utf8");
-    assert.doesNotMatch(css, /fonts\.googleapis\.com/, name);
+  for (const file of ["design/web/tokens.css", "src/assets/blog/blog.css"]) {
+    const css = await readFile(file, "utf8");
+    assert.doesNotMatch(css, /fonts\.googleapis\.com/, file);
   }
 });
 
@@ -114,7 +114,7 @@ test("blog.css has no hex colour outside pre/code rules", async () => {
 });
 
 test("tokens.css defines Paper on :root, Ink on [data-theme=dark] and on a dark system without a choice", async () => {
-  const css = await readFile("src/assets/blog/tokens.css", "utf8");
+  const css = await readFile("design/web/tokens.css", "utf8");
   assert.match(css, /:root,\s*\[data-theme="light"\]\s*\{[^}]*--surface:/);
   assert.match(css, /\[data-theme="dark"\]\s*\{[^}]*--surface:/);
   assert.match(css, /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme="light"\]\)\s*\{[^}]*--surface:/);
