@@ -357,7 +357,18 @@
 }
 .footer-inner p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 .footer-copy { gap: 12px !important; }
-.site-footer a { color: var(--fg-muted); }
+.site-footer a { position: relative; color: var(--fg-muted); }
+/* A link's target is at least 24px high, 44px under a coarse pointer: a box
+   laid over it, centred, that takes the click or the tap and moves nothing,
+   so the footer looks the same. */
+.site-footer a::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, (100% - 24px) / 2);
+}
+@media (pointer: coarse) {
+  .site-footer a::after { inset: min(0px, (100% - 44px) / 2); }
+}
 .site-footer a:hover { color: var(--accent); }
 
 /* FRENCHMARK: coq-light on Paper, coq-dark on Ink. */

@@ -55,6 +55,17 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   font-size: var(--size-caption);
   line-height: normal;
 }
+/* A screen under 20em wide or high (320px at the default text size, so a
+   phone with its text at 200 %, upright or turned): the path wraps over
+   several lines, and the nav and the bar stuck together would take a third
+   of the screen. The bar stays at the top of the page and scrolls away with
+   it (scroll back up to reach the version switch); the site nav alone
+   sticks, and the scroll padding counts it alone. The bar keeps its stacking
+   level, so the open version list stays over the page. */
+@media (width < 20em) or (height < 20em) {
+  :root { --docs-top: var(--docs-nav-h); }
+  .docs-bar { position: relative; top: auto; }
+}
 /* 8px above and below the tallest control (the 32px version summary), so
    nothing sits on the bar's border: 48px + 1px border (--docs-bar-h) on one
    line. Where the path is wider than the room beside the version switch (a
@@ -119,7 +130,11 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   z-index: 60;
   display: grid;
   gap: 2px;
-  min-width: 11rem;
+  /* Hung from the switch's right edge, on the right gutter: never wider
+     than the screen between its gutters, so a phone with large text keeps
+     it inside the screen. */
+  min-width: min(11rem, 100vw - 2 * var(--gutter-mobile));
+  max-width: calc(100vw - 2 * var(--gutter-mobile));
   margin: 0;
   padding: 4px;
   list-style: none;

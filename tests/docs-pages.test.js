@@ -127,6 +127,40 @@ test("the docs path wraps, never cut or under the version switch, and the bar sa
   assert.match(css, /--docs-bar-h: 49px;/, "without a script, one line");
 });
 
+// With large text on a phone the path wraps over two or three lines, and the
+// site nav and the docs bar stuck together took a third of a 320 x 640
+// screen. Where the screen is under 20em wide or high (320px at the default
+// text size, so a phone with its text at 200 %), the bar stays at the top of
+// the page and scrolls away with it; the site nav alone sticks, and the
+// scroll padding counts it alone. Elsewhere nothing changes.
+test("on a screen small for its text the docs bar scrolls away, and the scroll padding no longer counts it", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const blocks = [...css.matchAll(/@media ([^{]+)\{((?:[^{}]*\{[^}]*\})*)\s*\}/g)].map((m) => ({ query: m[1].trim(), body: m[2] }));
+  const small = blocks.filter((b) => b.query === "(width < 20em) or (height < 20em)").map((b) => b.body).join("\n");
+  assert.match(small, /\.docs-bar \{[^}]*position: relative;[^}]*top: auto;/, "the docs bar still sticks on a screen small for its text");
+  assert.match(small, /:root \{[^}]*--docs-top: var\(--docs-nav-h\);/, "the scroll padding still counts a bar that no longer sticks");
+  // The bar is sticky everywhere else, under the site nav.
+  assert.match(css, /(?:^|\n)\.docs-bar \{[^}]*position: sticky;[^}]*top: var\(--docs-nav-h\);/);
+  for (const b of blocks) {
+    if (b.query === "(width < 20em) or (height < 20em)") continue;
+    assert.doesNotMatch(b.body, /(?:^|\})\s*\.docs-bar \{[^}]*position:/, `${b.query}: the bar's position changes under another query`);
+  }
+  // The scroll padding is the stuck height: the nav and the bar, or the nav alone.
+  assert.match(css, /html:has\(\.docs-bar\) \{ scroll-padding-top: calc\(var\(--docs-top\) \+ 16px\); \}/);
+});
+
+// The open version list hangs from the right of its switch, which sits on
+// the right gutter. At 11rem it ran 88px off the left edge of a 280px screen
+// with large text (48px at 320px): it is never wider than the screen between
+// its gutters, so it stays inside it, anchored where it was.
+test("the open version list is never wider than the screen between its gutters", async () => {
+  const css = (await readFile("src/assets/docs/docs.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  const list = /(?:^|\n)\.docs-version ul \{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(list, /right: 0;/);
+  assert.match(list, /min-width: min\(11rem, 100vw - 2 \* var\(--gutter-mobile\)\);/, "the list is at least 11rem even on a screen narrower than that");
+  assert.match(list, /max-width: calc\(100vw - 2 \* var\(--gutter-mobile\)\);/, "the list can be wider than the screen");
+});
+
 test("a page has its sidebar, body, on-this-page list, meta line and prev link", async () => {
   const f = await site();
   const html = f["en/docs/cli/sync"];

@@ -182,6 +182,29 @@ test("the footer carries the FrenchMark with both coqs, swapped by theme", async
   assert.match(footer(en), /coq-dark\.svg/);
 });
 
+// With large text on a 280 or 300px screen the footer's row of links was as
+// wide as its widest link, "github.com/nakocorp" (285px at 25px Fira Code),
+// and pushed the page 21px sideways. That link may break after its slash,
+// where an address breaks; every other link is one word, so the row wraps
+// between links. Each link's target is at least 24px high (44px under a
+// coarse pointer): a box laid over it that moves nothing.
+test("the footer's links wrap between links on any screen, and each keeps its target", async () => {
+  const { en, fr } = await pages();
+  const footer = (html) => /<footer[\s\S]*<\/footer>/.exec(html)[0];
+  for (const html of [en, fr]) {
+    const links = [...footer(html).matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].trim());
+    assert.ok(links.length > 8, "the footer lists its links");
+    for (const text of links) {
+      assert.doesNotMatch(text.replace(/<wbr>/g, ""), /\s/, `"${text}": a footer link of several words`);
+      if (text.replace(/<wbr>/g, "").includes("/")) assert.match(text, /^[^/]*\/<wbr>[^/]*$/, `"${text}": an address that cannot break after its slash`);
+    }
+  }
+  const css = (await readFile("src/assets/blog/chrome.css", "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /\.site-footer a \{[^}]*position: relative;/);
+  assert.match(css, /\.site-footer a::after \{[^}]*content: "";[^}]*position: absolute;[^}]*inset: min\(0px, \(100% - 24px\) \/ 2\);/);
+  assert.match(css, /@media \(pointer: coarse\) \{\s*\.site-footer a::after \{ inset: min\(0px, \(100% - 44px\) \/ 2\); \}/);
+});
+
 test("blog header is the site header: lockup, sections, EN / FR, GitHub, in the page's language", async () => {
   const { en, fr, frIndex } = await pages();
   const nav = (html) => /<header class="site-nav">[\s\S]*?<\/header>/.exec(html)[0];
@@ -362,6 +385,22 @@ test("the index's lead heading is held to its column, so a long word breaks inst
   assert.match(body, /display:\s*flex/, "the card's text column is no longer a flex container: check this test still means something");
   const heading = rules.filter((r) => r.selector === ".feature-body h2" && r.within.length === 0).map((r) => r.body).join(";");
   assert.match(heading, /max-inline-size:\s*100%/, ".feature-body h2 is not held to its column");
+});
+
+// With large text on a 280px screen two parts of the blog were wider than
+// their column and pushed the page sideways: the prototype warning's text,
+// a flex item beside its icon, held its longest word ("communications.",
+// 213px in a 187px column), and the index's two order buttons ("Plus
+// récents", "Plus anciens", 127px each) stayed on one line. The warning's
+// text may now shrink and break a word too long for it, and the buttons wrap.
+test("the prototype warning's text and the index's order buttons stay inside a narrow column", async () => {
+  const rules = rulesOf(await readFile("src/assets/blog/blog.css", "utf8"));
+  const top = (selector) => rules.filter((r) => r.selector === selector && r.within.length === 0).map((r) => r.body).join(";");
+  assert.match(top(".warning"), /display:\s*flex/, "the warning is no longer a flex row: check this test still means something");
+  assert.match(top(".warning > p"), /min-width:\s*0/, "the warning's text cannot shrink under its longest word");
+  assert.match(top(".warning > p"), /overflow-wrap:\s*break-word/, "the warning's text cannot break a word too long for it");
+  assert.match(top(".index-order"), /display:\s*inline-flex/, "the order group is no longer a flex row: check this test still means something");
+  assert.match(top(".index-order"), /flex-wrap:\s*wrap/, "the order buttons cannot wrap");
 });
 
 test("a heading's word is hyphenated only on a screen under 18em, in every stylesheet of the site and the blog", async () => {

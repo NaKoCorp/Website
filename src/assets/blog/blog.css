@@ -295,6 +295,10 @@ pre .token.comment, pre .token.prolog { color: var(--on-dark-soft); }
 /* The `warning` pixel icon, 24px, on the first line of the words, in the
    colour of its title beside it. */
 .warning > .icon { color: var(--warn-strong); align-self: flex-start; margin-top: max(0px, 1em + (1lh - 24px) / 2); }
+/* The words beside the icon may shrink under their longest word, which then
+   breaks: with large text on a narrow phone one word can be wider than the
+   column left beside the icon. */
+.warning > p { min-width: 0; overflow-wrap: break-word; }
 
 /* RELEASE NOTE: what changed in Barking since the article. A full border
    in the accent wash, so it reads apart from the prototype warning. */
@@ -579,8 +583,11 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
 @media (hover: none), (pointer: coarse) {
   .topic, .index-clear, .index-order button { min-height: 44px; }
 }
+/* The two buttons wrap where the row is narrower than both (large text on a
+   narrow phone); everywhere else they share one line. */
 .index-order {
   display: inline-flex;
+  flex-wrap: wrap;
   padding: 4px;
   gap: 4px;
   border: 1px solid var(--border);
