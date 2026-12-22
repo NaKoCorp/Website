@@ -34,6 +34,11 @@ test("a link inside a sentence outside the prose is underlined, not told by its 
     assert.match(rules, /text-decoration(-line)?: underline/, selector);
     assert.doesNotMatch(rules, /text-decoration-color:\s*transparent/, selector);
   }
+  // "Edit on GitHub": the arrow follows its words across the link's gap, not
+  // a space the underline would run under.
+  const docsPage = await readFile("src/docs/page.njk", "utf8");
+  assert.match(docsPage, /\{\{ l\.editOnGitHub \}\}\{% icon "arrow"/);
+  assert.match(rulesFor(docs, ".docs-meta a"), /display:\s*inline-flex;[^;]*;\s*gap:\s*4px/);
 });
 
 // The block of the first `@container`/`@media` rule that opens with `prelude`.

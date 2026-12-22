@@ -249,8 +249,9 @@ body:has(.docs-bar) .site-footer .blog-wrap,
   color: var(--fg-soft);
 }
 /* "Edit on GitHub" sits among the meta line's words, same face and size:
-   underlined at rest, not told by its colour alone. */
-.docs-meta a { color: var(--fg-muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color .15s ease; }
+   underlined at rest, not told by its colour alone. Its arrow follows it
+   across a gap, not a space, so the underline runs under the words only. */
+.docs-meta a { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-muted); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; transition: color .15s ease; }
 .docs-meta a:hover { color: var(--accent-hover); }
 
 /* THE TWO <details> ON TOP (narrow widths): the section tree, in its own
