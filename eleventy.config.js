@@ -27,8 +27,10 @@ const DEFAULT_INPUT = "src";
 // Files of design/ a stylesheet points at (a mask, a background), served
 // under /assets/design/: the pixel icons by name, the mascot by pose (its
 // Paper and Ink files). Everything else of design/ is inlined by a shortcode.
-// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit).
-export const SERVED_ICONS = ["check", "clock", "warning"];
+// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit),
+// and of the home page (site.css): its checks, its threats and the join of
+// its post-quantum figure.
+export const SERVED_ICONS = ["arrow", "check", "clock", "cross", "warning"];
 export const SERVED_MASCOT = [];
 
 const STILL = /^[a-z0-9]+(-[a-z0-9]+)*\.still-(paper|ink)\.svg$/;
@@ -98,7 +100,13 @@ export default function (eleventyConfig) {
   // Ids on h2/h3 so a section can be linked (design spec §5.6). Existing ids
   // are matched too, so a heading never takes an id already on the page, and
   // two equal ids fail the build.
-  eleventyConfig.addPlugin(IdAttributePlugin, { selector: "[id],h2,h3" });
+  // A soft hyphen (a syllable break written into a heading) is not part of
+  // its id.
+  const slugify = eleventyConfig.getFilter("slugify");
+  eleventyConfig.addPlugin(IdAttributePlugin, {
+    selector: "[id],h2,h3",
+    slugify: (text) => slugify(text.replace(/\u00ad/g, "")),
+  });
 
   // Newest first, to the second: `date` may carry a time, so two articles
   // published the same day keep their order.
