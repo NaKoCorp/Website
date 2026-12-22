@@ -1,194 +1,194 @@
 {
   "src/_includes/diagrams/bad-connections/adaptive-pages.njk": {
-    "sha256": "d4f7b52334afc96c644e00a4cd7acec9eb51c36c705c26231c5301977a474bf5",
-    "lines": 28
-  },
-  "src/_includes/diagrams/bad-connections/deposit-lifecycle.njk": {
-    "sha256": "91e126d8a3af8c7a92c506caa3cb740afc499db9a19079ad1bf0f7d02842b450",
-    "lines": 32
-  },
-  "src/_includes/diagrams/bad-connections/sync-timeline.njk": {
-    "sha256": "17457f3209f80bf7f4f1171baffdcac019c47a97fac11a23fb9375ace3697697",
-    "lines": 37
-  },
-  "src/_includes/diagrams/delivered-once/receipt-erases.njk": {
-    "sha256": "f40e72f857d03602690e1a69ab6854b18bef0609b56bb11db95c9abfc62a9988",
-    "lines": 25
-  },
-  "src/_includes/diagrams/delivered-once/receipt-lifetimes.njk": {
-    "sha256": "2d19a48e5cb2a1a1232175546079d35a5ee55b459dc2c67e61c3d0e8eb7b1c84",
-    "lines": 29
-  },
-  "src/_includes/diagrams/first-message/file-trip.njk": {
-    "sha256": "a1d084ef735c1f792f07b78e2c11720b1de5cf55456921462e3d4a8888eba102",
-    "lines": 31
-  },
-  "src/_includes/diagrams/funding/checks.njk": {
-    "sha256": "2c8003e4e6aee18c2e8c3d046ed3f362b3ac43b5a5fe5df4c64728326dbd55b9",
-    "lines": 30
-  },
-  "src/_includes/diagrams/funding/goal.njk": {
-    "sha256": "e7577b1179573838793540575f256a7bec2e5688fac1eeeffd1ddd204e96966a",
-    "lines": 11
-  },
-  "src/_includes/diagrams/funding/spending.njk": {
-    "sha256": "87991149c067e32c96377e298983389ce32af1a9492027a2368eb6f07091e67f",
-    "lines": 7
-  },
-  "src/_includes/diagrams/funding/zones.njk": {
-    "sha256": "a555e4a415099252a768d49d1d42081d197c0942b3da174148b178bbf8303360",
-    "lines": 17
-  },
-  "src/_includes/diagrams/hiding-metadata/daily-mailbox.njk": {
-    "sha256": "1342fcf1441a166567d993ff08d610d58ab478dfa24d4cb66adc627b2f302657",
-    "lines": 14
-  },
-  "src/_includes/diagrams/hiding-metadata/packet-header.njk": {
-    "sha256": "3a4a5500a8ddef0509feb2a7378d65897b946730089b1fa5cf7ca087b7290689",
-    "lines": 35
-  },
-  "src/_includes/diagrams/hiding-metadata/what-a-relay-sees.njk": {
-    "sha256": "7622a2cc8b6e4ceb71cda4030fa735c6548e3ddff3303499530b45ea0fa41606",
-    "lines": 1
-  },
-  "src/_includes/diagrams/key-not-phone-number/device-linking.njk": {
-    "sha256": "af48e122d12b5649c0ff045aaa82858f73d4079f26fb208254632eb03a27a3f1",
-    "lines": 21
-  },
-  "src/_includes/diagrams/key-not-phone-number/key-tree.njk": {
-    "sha256": "49e391b9190f997306cc6d4e9302426dfcab17990db78d129175d9b7ad8b21e3",
-    "lines": 28
-  },
-  "src/_includes/diagrams/no-central-server/deposit-replication.njk": {
-    "sha256": "e75b9f40a4bd0bd6a38554f044352d0dd33da1f381ec59ce86947e0473b59614",
-    "lines": 35
-  },
-  "src/_includes/diagrams/no-central-server/mailbox-placement.njk": {
-    "sha256": "ff27b0dd8794b068fa57058c226458d22b754a9ad61b4694d6d59ccc240dbd2e",
-    "lines": 45
-  },
-  "src/_includes/diagrams/post-quantum/pq-coverage.njk": {
-    "sha256": "7622a2cc8b6e4ceb71cda4030fa735c6548e3ddff3303499530b45ea0fa41606",
-    "lines": 1
-  },
-  "src/_includes/diagrams/post-quantum/pqxdh-key-material.njk": {
-    "sha256": "c8e8f4dfdbf72b05b96ef788b7c9e6f479c1d31a52dbe149585e1136bda2c0b9",
-    "lines": 56
-  },
-  "src/_includes/diagrams/push-without-apple/extension-budget.njk": {
-    "sha256": "e42caa1abe80020361f65f7d7336d3c87bd93f1d0e6af33d280168e9577393b2",
-    "lines": 26
-  },
-  "src/_includes/diagrams/push-without-apple/sealed-token.njk": {
-    "sha256": "bcc9a50d3ba1ebb66cc3168706c924cac8a76b7014aa59ba5cf856d0d5223ed5",
-    "lines": 26
-  },
-  "src/_includes/diagrams/push-without-apple/wake-path.njk": {
-    "sha256": "4e8494742c46739b85e0f5f43f3feea43455a3bc968c21fa22de8a5e5f50eaa9",
-    "lines": 46
-  },
-  "src/_includes/diagrams/run-a-relay/relay-in-the-network.njk": {
-    "sha256": "f707a7372df4cb064c539062184078b307aaf434576583fa069922eef0b9c3a1",
-    "lines": 31
-  },
-  "src/_includes/diagrams/see-where-it-went/two-views.njk": {
-    "sha256": "82944be53442eddd0eaff0e6449f38ff7fd8608c42d258d00b87456359a9ad65",
-    "lines": 51
-  },
-  "src/_includes/diagrams/style-guide/flow.njk": {
-    "sha256": "641b650b2309e33b6d298b861fd6db1c43e33112c40a0880ee2fe8e10b1b41e5",
-    "lines": 16
-  },
-  "src/_includes/diagrams/trust-no-node/relay-view.njk": {
-    "sha256": "826127e07d975775cffe23f9b54812cc06e9add6d01052f2e04d1e931d42b933",
-    "lines": 22
-  },
-  "src/_includes/diagrams/trust-no-node/sees-can-cannot.njk": {
-    "sha256": "584de7fb685576c48e8a67de5287329698f645ba96182a27c5011ca01b3cd7fa",
-    "lines": 16
-  },
-  "src/_includes/diagrams/verifiable-releases/release-pipeline.njk": {
-    "sha256": "69e4ada52718165450ddf1553f4f857031e6aa7e3516f649c69541276a2a45bf",
-    "lines": 26
-  },
-  "src/_includes/diagrams/verifiable-releases/two-copies.njk": {
-    "sha256": "485ffd5764f7855ab5f147b00b3628fd203b61b7e8548e4ee1cfdd3cf3e7e6b7",
-    "lines": 20
-  },
-  "src/_includes/diagrams/who-owns-a-mailbox/before-after.njk": {
-    "sha256": "06d047ed73d1d70c5f98591c0407c521d69695913ff66abd6ef49e495f51fe3c",
-    "lines": 33
-  },
-  "src/_includes/diagrams/who-owns-a-mailbox/timeline.njk": {
-    "sha256": "a77ea84b665ca359a67b76d2490b8a3cf649690230d75c3d8e316404edb72ee7",
-    "lines": 25
-  },
-  "src/_includes/diagrams/who-owns-a-mailbox/what-the-node-sees.njk": {
-    "sha256": "447c43777899b54f1f42f4eb84182f3b7e0853f11bc4696c17a612920b3cf230",
-    "lines": 40
-  },
-  "src/_includes/diagrams/why-barking/message-path.njk": {
-    "sha256": "21b83397182f4df8878bdcdb86d59a6415f0794d000f74006c6f2427db1dce38",
-    "lines": 30
-  },
-  "src/_includes/diagrams/why-barking/roadmap.njk": {
-    "sha256": "2b924f4a571057d8011ddefae8b3a033371f8b7edcc4270220164fb7b9e2284d",
-    "lines": 9
-  },
-  "src/_includes/docs/figures/by-hand.njk": {
-    "sha256": "dd43e791e7ff9bb2cb97807f1fc43170eb3caaa68ab645c453db4b35defb422d",
-    "lines": 62
-  },
-  "src/_includes/docs/figures/concepts-map.njk": {
-    "sha256": "71d80c3c817d3a75d1def97fe1bfbe3a28fbca458b46d6a5f533a9ab518eb82b",
-    "lines": 57
-  },
-  "src/_includes/docs/figures/crates-map.njk": {
-    "sha256": "ada1a872bff92e82865e5085eb7877f7814716d6b5cc28952745a04f9cebbea6",
-    "lines": 52
-  },
-  "src/_includes/docs/figures/deploy-topologies.njk": {
-    "sha256": "3c6c2a2a62df64f48d505eac3569960fc9521569e1070bf84f177c6d3e227c66",
-    "lines": 62
-  },
-  "src/_includes/docs/figures/dht-replication.njk": {
-    "sha256": "ce494796ad70479e3dd743f98598c4a43e1a55f78b675d48565e125f2133b6a1",
-    "lines": 65
-  },
-  "src/_includes/docs/figures/docs-route.njk": {
-    "sha256": "6e19cb30a800e56f0fc932b148ac91f6376e4fb63499fc632bb2319c45632a2e",
-    "lines": 37
-  },
-  "src/_includes/docs/figures/link-device.njk": {
-    "sha256": "96f91955b9bcd2b79e741a7944329c82ea75a7fdb4879e8998f7b79ba29555ab",
+    "sha256": "f1e2ad8f0d1a4c0ab095401d3ea04d0e791263e0712f74ecbadbdb72023c315e",
     "lines": 48
   },
-  "src/_includes/docs/figures/relay-in-the-network.njk": {
-    "sha256": "fc1a98124063f71e6db01db15be968e36066b0a8ac7433975c3d314a0c62c6df",
+  "src/_includes/diagrams/bad-connections/deposit-lifecycle.njk": {
+    "sha256": "087e54e5f91169ce61af982a1ac127a457189440c1d9e611cd5ac6949fcd96d4",
+    "lines": 47
+  },
+  "src/_includes/diagrams/bad-connections/sync-timeline.njk": {
+    "sha256": "a7d5381dd42fe2309765ad5908b5e67059f42351d48d4fff1942a567da38ade2",
+    "lines": 55
+  },
+  "src/_includes/diagrams/delivered-once/receipt-erases.njk": {
+    "sha256": "571af578ce72139dc282f2a50d7de6cc5f8890a01a46ff87b295155537988cfc",
+    "lines": 43
+  },
+  "src/_includes/diagrams/delivered-once/receipt-lifetimes.njk": {
+    "sha256": "cc2aff5a3e9f2e44e5748989188ec2d45bfe7f3c23c7a680e27f23f1e4cc9a5e",
+    "lines": 66
+  },
+  "src/_includes/diagrams/first-message/file-trip.njk": {
+    "sha256": "a77c480171eb1e2034b14a465ae8df917a0b3ab776324c020046f6f853f312f9",
+    "lines": 41
+  },
+  "src/_includes/diagrams/funding/checks.njk": {
+    "sha256": "67792516b1eabbaaf0864e6c1a7ce0cf8ea58fda2a9b6c834d489e445ef26e53",
+    "lines": 55
+  },
+  "src/_includes/diagrams/funding/goal.njk": {
+    "sha256": "677790bfb003ab05dd2ea56b8ebae2c4ecd0469b4d009b1bc138425763425582",
+    "lines": 38
+  },
+  "src/_includes/diagrams/funding/spending.njk": {
+    "sha256": "de509292368113013c8a77b237a11d0228958dd556aa6a62c623813ba00c9ece",
+    "lines": 28
+  },
+  "src/_includes/diagrams/funding/zones.njk": {
+    "sha256": "9aab43b5647223a05d55e5d3d3d6682d4a40bc26eb2ba3ecc270008c1121e583",
+    "lines": 69
+  },
+  "src/_includes/diagrams/hiding-metadata/daily-mailbox.njk": {
+    "sha256": "1baf00e76330ab8be4cde98f06120d06ef528154f658feaba76d5bfa2dc7f8ba",
     "lines": 31
   },
-  "src/_includes/docs/figures/release-verify.njk": {
-    "sha256": "c04a2525765a24fec877c8eeacbfd6be8bb7ca07a0d5904c1a647d70406e0c36",
-    "lines": 90
+  "src/_includes/diagrams/hiding-metadata/packet-header.njk": {
+    "sha256": "d544d118e800046d990ef301f38b0129ccf75587f47751541dae3a65bee57cf1",
+    "lines": 54
   },
-  "src/_includes/docs/figures/sync-cycle.njk": {
-    "sha256": "277a311625d26c373b2ab33b2f5d72e2a1afd643a05adeda4463425d3c7271d1",
-    "lines": 61
+  "src/_includes/diagrams/hiding-metadata/what-a-relay-sees.njk": {
+    "sha256": "2d7fc89bdf056eb4ab2dae293938a2d2d49861ba590bcc97c6bb940cb0794edb",
+    "lines": 7
   },
-  "src/_includes/docs/figures/trust-boundaries.njk": {
-    "sha256": "f127039157383b9ee98358caf8424fca6fbb730deb81d23391e345bc57e7403f",
+  "src/_includes/diagrams/key-not-phone-number/device-linking.njk": {
+    "sha256": "8bf7d11c347a114a982296cbd1e7eca689fc83600de1733d48de8d81b2a4eb46",
+    "lines": 48
+  },
+  "src/_includes/diagrams/key-not-phone-number/key-tree.njk": {
+    "sha256": "280031c977c5d5b18992d29ec948815c4db2fb3128069c8106c335cc35022117",
+    "lines": 44
+  },
+  "src/_includes/diagrams/no-central-server/deposit-replication.njk": {
+    "sha256": "c12552433e6ef6884352f2dedcc885ae0780c27d0467af55920ac0c5157cd056",
+    "lines": 49
+  },
+  "src/_includes/diagrams/no-central-server/mailbox-placement.njk": {
+    "sha256": "677d7621c40310272a577801ac2c88e4ff65331d3eb16605a835f317aca120c2",
+    "lines": 55
+  },
+  "src/_includes/diagrams/post-quantum/pq-coverage.njk": {
+    "sha256": "064c99b2798eb43a112c933aa874165cea3bfa9d7d283c653264a3602f5b9728",
+    "lines": 7
+  },
+  "src/_includes/diagrams/post-quantum/pqxdh-key-material.njk": {
+    "sha256": "127a78b60008f94ee55140814b51f7da165f12209ff1742a6c27a00bfb6a67ab",
+    "lines": 74
+  },
+  "src/_includes/diagrams/push-without-apple/extension-budget.njk": {
+    "sha256": "07e3cb6ec14aa671188b6b554e4c4fe77f6c53bec27efcb1647b8e7788849032",
+    "lines": 40
+  },
+  "src/_includes/diagrams/push-without-apple/sealed-token.njk": {
+    "sha256": "2e470293646401c1a47b4f92d690b9a351b77269040e9554d28cce3480637f07",
+    "lines": 60
+  },
+  "src/_includes/diagrams/push-without-apple/wake-path.njk": {
+    "sha256": "b36b62ee03cb31f755dc6ead2ebd03c5b827068cf27362dd5afdf8e51196a801",
+    "lines": 69
+  },
+  "src/_includes/diagrams/run-a-relay/relay-in-the-network.njk": {
+    "sha256": "6d4ebd7900da1c16a1283462417f91353286f03b70585fee54b26e6e43f70401",
+    "lines": 55
+  },
+  "src/_includes/diagrams/see-where-it-went/two-views.njk": {
+    "sha256": "1c186185a8b15ff480d81b89fec4a9b1be4d477953f9ddf2038f1f9646d09794",
     "lines": 70
   },
-  "src/_includes/docs/figures/wake-path.njk": {
-    "sha256": "5a6c0fbebc98aa6f7e1d8fedfec9ba7d4a88151cc81f6d83d35b1f7fd4b42b8f",
-    "lines": 114
-  },
-  "src/_includes/home.njk#rc-title": {
-    "sha256": "ab0036137005285ecf931f33323e7f35fd7f8c509a9b07fb608ef15f4b6f99fd",
+  "src/_includes/diagrams/style-guide/flow.njk": {
+    "sha256": "19829d92a14f0a554ff89edceb77b9d5b59f4a30daee0a9ed3b2945135b24eb0",
     "lines": 26
   },
+  "src/_includes/diagrams/trust-no-node/relay-view.njk": {
+    "sha256": "383f0e1327eec009eb141a1a4f51dfff8f95bebd318d569f548f753bf8d835da",
+    "lines": 41
+  },
+  "src/_includes/diagrams/trust-no-node/sees-can-cannot.njk": {
+    "sha256": "ecf7e123661de30c0e3215ce51ebe8a0578190db0fc1d96dcfcca5c829b8c140",
+    "lines": 41
+  },
+  "src/_includes/diagrams/verifiable-releases/release-pipeline.njk": {
+    "sha256": "b2f3fe05c9a5042e49b0f3e845eeb07ef2dba6da4ef481d9e36533c60fd8eae1",
+    "lines": 55
+  },
+  "src/_includes/diagrams/verifiable-releases/two-copies.njk": {
+    "sha256": "ae274df171b4897bca2bf9b31756171aada5d15adc451408542b01c7cebd85bb",
+    "lines": 47
+  },
+  "src/_includes/diagrams/who-owns-a-mailbox/before-after.njk": {
+    "sha256": "6ff1df4cd7b6c1c6942b2ea5c2b3df8020583a3cecf1450a9cb2f4cb7d7bf9be",
+    "lines": 86
+  },
+  "src/_includes/diagrams/who-owns-a-mailbox/timeline.njk": {
+    "sha256": "ffe397b91f6347dcd35b2af95b4d36ed158271a470ee2cf4f4d45f545c7c4995",
+    "lines": 40
+  },
+  "src/_includes/diagrams/who-owns-a-mailbox/what-the-node-sees.njk": {
+    "sha256": "0d8dcea4fb38cc2dc9648f362399116aee1b49b227589f7d53f250dfdd51e3d1",
+    "lines": 68
+  },
+  "src/_includes/diagrams/why-barking/message-path.njk": {
+    "sha256": "b9a774c2c336c332cd0a0b1db813cddb5b38ef2801c3bd34070eb33cc9559221",
+    "lines": 43
+  },
+  "src/_includes/diagrams/why-barking/roadmap.njk": {
+    "sha256": "c1e3f5c7be4114117923854358d7622420ff37520cb87eefd48a216afbb2076c",
+    "lines": 23
+  },
+  "src/_includes/docs/figures/by-hand.njk": {
+    "sha256": "e502ff9029cf50003a2448ffe15263b9e37a93ad5a0c893fe0d6db3d722f5be5",
+    "lines": 98
+  },
+  "src/_includes/docs/figures/concepts-map.njk": {
+    "sha256": "b421a8a0844b88a3b6928100ba445c9dd0e5a1c5c7e17ab5f1a25a87d58a1163",
+    "lines": 109
+  },
+  "src/_includes/docs/figures/crates-map.njk": {
+    "sha256": "dce427269e01012c79a40aef12cf811c7812503e3c3588dc791002dc8725521e",
+    "lines": 86
+  },
+  "src/_includes/docs/figures/deploy-topologies.njk": {
+    "sha256": "c6c1a6ecf0af5162763aaf36d80cdd3b4c0bc4e327cf73239b5745593d2afdca",
+    "lines": 116
+  },
+  "src/_includes/docs/figures/dht-replication.njk": {
+    "sha256": "51521b6230179030da068c9b13f04f445b286455bac6cb1f747072181a9f837a",
+    "lines": 107
+  },
+  "src/_includes/docs/figures/docs-route.njk": {
+    "sha256": "f52abdad5189580c58584053d4a1f8bc4a55d74577e6ecf920f5811ef025d6a8",
+    "lines": 53
+  },
+  "src/_includes/docs/figures/link-device.njk": {
+    "sha256": "7579bf4562e177ad6e25bf812609214b30709a5ef3d7c2ec82aef131410cc3e4",
+    "lines": 104
+  },
+  "src/_includes/docs/figures/relay-in-the-network.njk": {
+    "sha256": "cd3da8bdfa7bac4a3e94c7558d6305491a0f352ae5b8cd931ebd008266615f81",
+    "lines": 56
+  },
+  "src/_includes/docs/figures/release-verify.njk": {
+    "sha256": "a062f0a951d1311e5accb2020594e257f6a1a9cd51a246619a11fddeb3558762",
+    "lines": 147
+  },
+  "src/_includes/docs/figures/sync-cycle.njk": {
+    "sha256": "371eae1a159f9150ef0aed1350943a1cfca21a581fef64fc9dd6016adb05aaee",
+    "lines": 114
+  },
+  "src/_includes/docs/figures/trust-boundaries.njk": {
+    "sha256": "7eca68866e831387cba8e4a5a2611a548966c9c937097f1b3c2c8b446a6f667e",
+    "lines": 131
+  },
+  "src/_includes/docs/figures/wake-path.njk": {
+    "sha256": "48eacc7d81fab86069e53f96bec70a526580b3fe0d30f4096dd35f4e874254b9",
+    "lines": 167
+  },
+  "src/_includes/home.njk#rc-title": {
+    "sha256": "8560dc628d7be32df8965ddd3ce8e966f3765abb9c70ede0383c4ad3018b7f30",
+    "lines": 38
+  },
   "src/_includes/home.njk#id-title": {
-    "sha256": "a92f1326d956761d5452c62d05d28a08f8b85153ce5df3a6d74fa98298a1e5a1",
-    "lines": 25
+    "sha256": "1496162d54507a39b94b4934ef86a6c041b452f2dba89094cc8fe4a4bbaba027",
+    "lines": 41
   }
 }
