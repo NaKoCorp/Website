@@ -387,6 +387,22 @@ test("the index's lead heading is held to its column, so a long word breaks inst
   assert.match(heading, /max-inline-size:\s*100%/, ".feature-body h2 is not held to its column");
 });
 
+// With large text on a 280px screen two parts of the blog were wider than
+// their column and pushed the page sideways: the prototype warning's text,
+// a flex item beside its icon, held its longest word ("communications.",
+// 213px in a 187px column), and the index's two order buttons ("Plus
+// récents", "Plus anciens", 127px each) stayed on one line. The warning's
+// text may now shrink and break a word too long for it, and the buttons wrap.
+test("the prototype warning's text and the index's order buttons stay inside a narrow column", async () => {
+  const rules = rulesOf(await readFile("src/assets/blog/blog.css", "utf8"));
+  const top = (selector) => rules.filter((r) => r.selector === selector && r.within.length === 0).map((r) => r.body).join(";");
+  assert.match(top(".warning"), /display:\s*flex/, "the warning is no longer a flex row: check this test still means something");
+  assert.match(top(".warning > p"), /min-width:\s*0/, "the warning's text cannot shrink under its longest word");
+  assert.match(top(".warning > p"), /overflow-wrap:\s*break-word/, "the warning's text cannot break a word too long for it");
+  assert.match(top(".index-order"), /display:\s*inline-flex/, "the order group is no longer a flex row: check this test still means something");
+  assert.match(top(".index-order"), /flex-wrap:\s*wrap/, "the order buttons cannot wrap");
+});
+
 test("a heading's word is hyphenated only on a screen under 18em, in every stylesheet of the site and the blog", async () => {
   for (const file of ["src/assets/css/site.css", "src/assets/blog/blog.css"]) {
     const rules = rulesOf(await readFile(file, "utf8"));
