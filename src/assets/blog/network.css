@@ -42,7 +42,6 @@
    so nothing can spill past its frame. */
 .net-map { margin: 0; container-type: inline-size; }
 .net-canvas {
-  position: relative;
   padding: 0;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-panel);
@@ -54,9 +53,10 @@
 .net-land { stroke: var(--dot-off); stroke-width: 3.6; }
 /* A country holding relays, in the colour of a travelled route. */
 .net-lit { stroke: var(--dot-route); stroke-width: 4.56; }
-/* A relay: the plus of five dots of a sky, in the relay's colour, on the
-   country holding it; no lit dot touches it (lib/network.js), so it reads
-   by its form. */
+/* A relay: the plus of five dots of a sky, in the relay's colour, at the
+   place of a country holding relays; close neighbours share one. Its clear
+   ring keeps lit dots from touching it (lib/network.js), so it reads by its
+   form. */
 .net-relay { stroke: var(--dot-node); stroke-width: 4.56; }
 
 /* Each country with its count, a link to its rows: the way from the map to

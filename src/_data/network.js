@@ -22,11 +22,15 @@ function load(path) {
 export default function () {
   const census = load(process.env.NETWORK_CENSUS || DEFAULT_PATH);
   const countries = census ? byCountry(census.nodes) : [];
+  const map = mapLayers(countries);
+  // A relay may sit anywhere; a country the map has no shape for is not
+  // drawn, never a failed build. The page names it in words.
+  if (map.missing.length) console.warn(`[network] not on the map, listed in words: ${map.missing.join(", ")}`);
   return {
     census,
     countries,
     versions: census ? byVersion(census.nodes) : [],
     operators: census ? operatorCount(census.nodes) : 0,
-    map: mapLayers(countries),
+    map,
   };
 }

@@ -6,8 +6,10 @@ scripts: ["/assets/blog/network.js"]
 {#- The network map: the last census of the Barking network (_data/network.js).
     A data map, not a scene: the land is a field of off dots, a country
     holding relays is lit in the route colour, and a relay marker is the
-    relay's plus of five dots on the same grid (lib/network.js). It tells no
-    story: no mascot, no plates, no labels, nothing that moves. The list
+    relay's plus of five dots on the same grid (lib/network.js); where
+    countries are close, one plus stands for them all. It tells no story: no
+    mascot, no plates, no labels, nothing that moves. A country the map has
+    no shape for is named in the caption. The list
     under it names each country with its count and links to its rows, and
     the table carries every figure, so the map stays a picture (role="img")
     with its summary in <desc>. No address is ever rendered: the census
@@ -26,7 +28,8 @@ scripts: ["/assets/blog/network.js"]
     operator: ["network operator", "network operators"],
     mapTitle: "Map of the Barking relays",
     mapEmpty: "World map. No relay to place yet.",
-    mapLegend: "A lit country holds at least one relay; a plus of five dots marks it. The list below counts them.",
+    mapLegend: "A lit country holds at least one relay. A plus of five dots marks relays: where countries are close, one plus stands for all of them, so a lit country may have none of its own. The list below names each country and its count.",
+    mapMissing: "Not drawn on the map, but in the list and the table: {names}.",
     markerLabel: "{name}: {n} {relay}",
     eyebrow: "network",
     unknown: "unknown",
@@ -63,7 +66,8 @@ scripts: ["/assets/blog/network.js"]
     operator: ["opérateur réseau", "opérateurs réseau"],
     mapTitle: "Carte des relais Barking",
     mapEmpty: "Carte du monde. Aucun relais à placer pour l’instant.",
-    mapLegend: "Un pays allumé héberge au moins un relais ; une croix de cinq points le marque. La liste ci-dessous les compte.",
+    mapLegend: "Un pays allumé héberge au moins un relais. Une croix de cinq points marque des relais : là où des pays sont proches, une seule croix les représente tous, et un pays allumé peut donc ne pas avoir la sienne. La liste ci-dessous nomme chaque pays et son nombre de relais.",
+    mapMissing: "Absents de la carte, mais dans la liste et le tableau : {names}.",
     markerLabel: "{name} : {n} {relay}",
     eyebrow: "réseau",
     unknown: "inconnu",
@@ -89,6 +93,7 @@ scripts: ["/assets/blog/network.js"]
   }
 }[lang] -%}
 {%- macro count(n, words) -%}<b class="net-num">{{ n }}</b> {{ words[0] if n == 1 else words[1] }}{%- endmacro -%}
+{%- macro missingNames(codes) -%}{% for code in codes %}{{ code | countryName(lang) }}{{ ", " if not loop.last }}{% endfor %}{%- endmacro -%}
 {%- macro place(k) -%}{{ t.markerLabel | replace("{name}", k.code | countryName(lang)) | replace("{n}", k.count) | replace("{relay}", t.relay[0] if k.count == 1 else t.relay[1]) }}{%- endmacro -%}
 {%- macro unknown() -%}<span class="net-muted">{{ t.unknown }}</span>{%- endmacro -%}
 {%- set c = network.census -%}
@@ -126,9 +131,10 @@ scripts: ["/assets/blog/network.js"]
           {%- for k in network.map.lit %}
           <path class="net-lit" data-country="{{ k.code }}" d="{{ k.path }}"/>
           {%- endfor %}
-          {%- for k in network.map.lit %}
+          {#- One plus per place: a country another plus stands for draws none. #}
+          {%- for k in network.map.lit %}{% if k.relay %}
           <path class="net-relay" data-country="{{ k.code }}" d="{{ k.relay }}"/>
-          {%- endfor %}
+          {%- endif %}{% endfor %}
         </svg>
       </div>
       {#- Each country, its count in words and a link to its rows: the one way
@@ -137,7 +143,7 @@ scripts: ["/assets/blog/network.js"]
       {%- if network.countries.length %}
       <ul class="net-places" role="list">
         {%- for k in network.countries %}
-        <li><a href="#country-{{ k.code }}" data-country="{{ k.code }}">{{ place(k) }}</a></li>
+        <li><a href="#country-{{ k.code }}">{{ place(k) }}</a></li>
         {%- endfor %}
       </ul>
       {%- endif %}
@@ -150,6 +156,9 @@ scripts: ["/assets/blog/network.js"]
         </span>
         {%- endif %}
         <span>{{ t.mapLegend }}</span>
+        {%- if network.map.missing.length %}
+        <span class="net-missing">{{ t.mapMissing | replace("{names}", missingNames(network.map.missing)) }}</span>
+        {%- endif %}
         {%- else %}
         <span>{{ t.mapEmpty }}</span>
         {%- endif %}
@@ -172,7 +181,7 @@ scripts: ["/assets/blog/network.js"]
       <tbody>
         {%- for n in c.nodes %}
         {%- set firstOfCountry = loop.first or c.nodes[loop.index0 - 1].country != n.country %}
-        <tr data-country="{{ n.country }}"{% if firstOfCountry and n.country %} id="country-{{ n.country }}"{% endif %}>
+        <tr{% if firstOfCountry and n.country %} id="country-{{ n.country }}"{% endif %}>
           <th scope="row"><code class="net-id">{{ n.id }}</code>{% if not n.in_table %} <span class="net-muted net-outside">{{ t.outside }}</span>{% endif %}</th>
           <td data-label="{{ t.cols[1] }}"><span class="net-v">{% if n.country %}{{ n.country | countryName(lang) }} <span class="net-code">{{ n.country }}</span>{% else %}{{ unknown() }}{% endif %}</span></td>
           <td data-label="{{ t.cols[2] }}"><span class="net-v">{% if n.as_name %}{{ n.as_name }}{% elif not n.asn %}{{ unknown() }}{% endif %}{% if n.asn %} <span class="net-code">AS{{ n.asn }}</span>{% endif %}</span></td>

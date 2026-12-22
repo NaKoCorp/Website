@@ -16,7 +16,8 @@ import {
   operatorCount,
   placeRelays,
   MAP,
-  RELAY_REACH,
+  PLACE_REACH,
+  SHARE_REACH,
 } from "../lib/network.js";
 
 const FIXTURE = "tests/fixtures/census.json";
@@ -26,19 +27,21 @@ const FIXTURE = "tests/fixtures/census.json";
 const BEFORE = "tests/fixtures/network-page.json";
 // The words the map meant to change, and nothing else: the count boxes left
 // the map (each count is in the list of countries under it and in the table),
-// and the caption names the plus and says where the counts are. Words are
-// compared with each run of white space, a no-break space included, read as
-// one space.
+// and the caption says what a plus is and that one may stand for close
+// countries. Words are compared with each run of white space, a no-break
+// space included, read as one space.
 const WORDS_CHANGED = {
   en: [
     [". 1 1 1 ", ". "],
-    ["A lit country holds at least one relay; the number counts them.", "A lit country holds at least one relay; a plus of five dots marks it. The list below counts them."],
+    ["A lit country holds at least one relay; the number counts them.", "A lit country holds at least one relay. A plus of five dots marks relays: where countries are close, one plus stands for all of them, so a lit country may have none of its own. The list below names each country and its count."],
   ],
   fr: [
     [". 1 1 1 ", ". "],
-    ["Un pays allumé héberge au moins un relais ; le nombre les compte.", "Un pays allumé héberge au moins un relais ; une croix de cinq points le marque. La liste ci-dessous les compte."],
+    ["Un pays allumé héberge au moins un relais ; le nombre les compte.", "Un pays allumé héberge au moins un relais. Une croix de cinq points marque des relais : là où des pays sont proches, une seule croix les représente tous, et un pays allumé peut donc ne pas avoir la sienne. La liste ci-dessous nomme chaque pays et son nombre de relais."],
   ],
 };
+// Nothing reads a table row's country any more: the attribute left the rows.
+const TABLE_CHANGED = [/ data-country="[A-Z]{2}"/g, ""];
 const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/;
 
 const fixture = async () => JSON.parse(await readFile(FIXTURE, "utf8"));
@@ -226,8 +229,8 @@ test("map: land dots take the off-dot token, lit countries the route token; a re
   const lit = new Set(m.lit.flatMap((k) => points(k.path).map(key)));
   for (const k of m.lit) {
     const relay = points(k.relay);
-    const [cx, cy] = k.anchor;
-    assert.ok(onGrid(k.anchor), `${k.code}: its centre ${k.anchor} is a cell of the grid`);
+    const [cx, cy] = k.centre;
+    assert.ok(onGrid(k.centre), `${k.code}: its centre ${k.centre} is a cell of the grid`);
     const plus = [[cx, cy], [cx - PITCH, cy], [cx + PITCH, cy], [cx, cy - PITCH], [cx, cy + PITCH]];
     assert.deepEqual(relay.map(key).sort(), plus.map(key).sort(), `${k.code}: a plus of five dots`);
     // Its cells hold nothing else, and no lit dot touches it (side or
@@ -243,82 +246,122 @@ test("map: land dots take the off-dot token, lit countries the route token; a re
   }
 });
 
-// The rules of placement, for any census (lib/network.js): each plus on a
-// cell of its own country, or within RELAY_REACH of the cell it preferred;
-// no two pluses sharing, overlapping or touching; every lit country keeping
-// something of its own; every country placed.
-function checkPlacement(codes) {
+// The rules of placement (lib/network.js), checked on what the build draws:
+// `nodes` go through byCountry, the build's own order, then mapLayers.
+const cellOfPt = ([px, py]) => [Math.floor(px / PITCH), Math.floor(py / PITCH)];
+const ck = ([i, j]) => `${i} ${j}`;
+const inRing = ([dx, dy]) => Math.abs(dx) <= 2 && Math.abs(dy) <= 2 && Math.abs(dx) + Math.abs(dy) < 4;
+const nodesOf = (spec) => Object.entries(spec).flatMap(([country, n]) => Array.from({ length: n }, () => ({ country })));
+// A country's place, computed here on its own: its cell nearest the anchor's
+// cell within 3 cells, else the anchor's cell.
+function placeOf(code) {
   const { dots, anchors } = dotMap();
-  const cellOf = ([px, py]) => `${Math.floor(px / PITCH)} ${Math.floor(py / PITCH)}`;
-  const owner = new Map();
-  for (const [code, pts] of dots) for (const p of pts) owner.set(cellOf(p), code);
-  const countries = codes.map((code) => ({ code, count: 1 }));
-  const { placed } = placeRelays(countries);
-  const m = mapLayers(countries);
-  assert.equal(placed.length, codes.length, "every country placed");
-  const reach = RELAY_REACH(codes.length);
-  let moved = 0;
-  for (const p of placed) {
-    const d = Math.hypot(p.cell[0] - p.preferred[0], p.cell[1] - p.preferred[1]);
-    assert.equal(p.own, owner.get(`${p.cell[0]} ${p.cell[1]}`) === p.code);
-    if (!p.own) assert.ok(d <= reach, `${p.code}: ${d.toFixed(1)} cells from its place, more than ${reach.toFixed(1)}`);
-    // The preferred cell is the country's own cell nearest its anchor.
-    const anchor = anchors.get(p.code).map((v) => Math.floor(v / PITCH));
-    const own = (dots.get(p.code) ?? []).map((q) => q.map((v) => Math.floor(v / PITCH)));
-    const best = own.length ? Math.min(...own.map(([i, j]) => (i - anchor[0]) ** 2 + (j - anchor[1]) ** 2)) : 0;
-    assert.equal((p.preferred[0] - anchor[0]) ** 2 + (p.preferred[1] - anchor[1]) ** 2, best, `${p.code}: preferred cell`);
-    if (p.cell[0] !== p.preferred[0] || p.cell[1] !== p.preferred[1]) moved++;
-  }
-  // No two pluses share a cell, overlap or touch.
-  const cells = new Map();
-  placed.forEach((p, n) => {
-    for (const [dx, dy] of PLUS) {
-      const [i, j] = [p.cell[0] + dx, p.cell[1] + dy];
-      for (let ox = -1; ox <= 1; ox++) {
-        for (let oy = -1; oy <= 1; oy++) {
-          const other = cells.get(`${i + ox} ${j + oy}`);
-          assert.ok(other === undefined || other === n, `${p.code} touches ${placed[other]?.code}`);
-        }
-      }
-    }
-    for (const [dx, dy] of PLUS) cells.set(`${p.cell[0] + dx} ${p.cell[1] + dy}`, n);
-  });
-  // Every lit country shows something of its own: a lit dot, or its plus on
-  // one of its cells (or it has no cell at all on the grid).
-  m.lit.forEach((k, n) => {
-    const has = points(k.path).length > 0 || placed[n].own || !(dots.get(k.code) ?? []).length;
-    assert.ok(has, `${k.code} shows nothing of its own`);
-  });
-  return { placed, moved, reach };
+  const a = cellOfPt(anchors.get(code));
+  const own = (dots.get(code) ?? []).map(cellOfPt);
+  const d = (c) => Math.hypot(c[0] - a[0], c[1] - a[1]);
+  const best = own.sort((x, y) => d(x) - d(y) || x[1] - y[1] || x[0] - y[0])[0];
+  return best && d(best) <= 3 ? best : a;
 }
-
-test("a dense European census: every plus near its own country, none touching, every country still lit", () => {
-  const codes = ["FR", "DE", "NL", "BE", "LU", "CH", "AT", "CZ", "IE", "GB", "ES", "PT", "IT", "PL", "DK", "SE", "NO", "FI"];
-  const { placed } = checkPlacement(codes);
-  // What the map shows for this census, as a record of the rule's effect.
-  const far = Math.max(...placed.map((p) => Math.hypot(p.cell[0] - p.preferred[0], p.cell[1] - p.preferred[1])));
-  assert.ok(far <= 6, `the farthest plus is ${far.toFixed(1)} cells from its place`);
-});
-
-test("every anchored country lit at once: the placement ends, places all, and keeps every rule", () => {
-  const { anchors } = dotMap();
-  const { placed } = checkPlacement([...anchors.keys()]);
-  assert.equal(placed.length, anchors.size);
-  // Deterministic: the same census draws the same map.
-  const again = placeRelays([...anchors.keys()].map((code) => ({ code })));
-  assert.deepEqual(again.placed.map((p) => p.cell), placed.map((p) => p.cell));
-});
-
-test("the fixture's relays sit on their own countries, at their anchors' nearest cell", () => {
-  const { placed } = placeRelays([{ code: "CA" }, { code: "DE" }, { code: "FR" }]);
-  for (const p of placed) {
-    assert.ok(p.own, `${p.code} on its own country`);
-    assert.ok(Math.hypot(p.cell[0] - p.preferred[0], p.cell[1] - p.preferred[1]) <= 2, `${p.code} near its place`);
+function checkMap(spec) {
+  const { dots } = dotMap();
+  const countries = byCountry(nodesOf(spec));
+  const m = mapLayers(countries);
+  assert.equal(m.lit.length, countries.length, "every country drawn");
+  const pluses = m.lit.filter((k) => k.relay);
+  assert.equal(pluses.length, m.pluses);
+  const plusAt = new Map(pluses.map((k) => [k.code, cellOfPt(k.centre)]));
+  for (const k of pluses) {
+    // A plus sits on its country's place and nowhere else.
+    assert.deepEqual(plusAt.get(k.code), placeOf(k.code), `${k.code}: its plus is not on its place`);
+    assert.equal(points(k.relay).length, 5, `${k.code}: a plus of five dots`);
   }
+  // No two pluses share, overlap or touch; none puts a dot in another's ring.
+  for (const a of pluses) {
+    for (const b of pluses) {
+      if (a === b) continue;
+      const [ai, aj] = plusAt.get(a.code);
+      for (const p of points(b.relay).map(cellOfPt)) assert.ok(!inRing([p[0] - ai, p[1] - aj]), `${b.code}'s plus touches ${a.code}'s`);
+    }
+  }
+  // Every country is stood for by a plus within SHARE_REACH of its place.
+  for (const k of m.lit) {
+    assert.ok(plusAt.has(k.by), `${k.code}: stood for by ${k.by}, which has no plus`);
+    const d = Math.hypot(...plusAt.get(k.by).map((v, n) => v - placeOf(k.code)[n]));
+    assert.ok(d <= SHARE_REACH + 1e-9, `${k.code}: ${d.toFixed(2)} cells from the plus that stands for it`);
+    assert.ok(Math.abs(d - k.distance) < 1e-9);
+  }
+  // A ring takes no lit dot but the last one of a country it does not
+  // stand for; a country loses all its dots only to its own plus.
+  for (const k of m.lit) {
+    const mine = points(k.path).map(cellOfPt);
+    for (const q of pluses) {
+      const [qi, qj] = plusAt.get(q.code);
+      const inside = mine.filter(([i, j]) => inRing([i - qi, j - qj]));
+      if (!inside.length) continue;
+      assert.notEqual(q.code, k.by, `${k.code}: a lit dot in the ring of the plus that stands for it`);
+      assert.equal(mine.length, 1, `${k.code}: ${q.code}'s ring left it more than its last dot`);
+    }
+    const cells = (dots.get(k.code) ?? []).map(cellOfPt);
+    if (cells.length && !mine.length) {
+      const [qi, qj] = plusAt.get(k.by);
+      const plusCells = new Set(pluses.flatMap((q) => points(q.relay).map(cellOfPt).map(ck)));
+      for (const c of cells) assert.ok(plusCells.has(ck(c)) || inRing([c[0] - qi, c[1] - qj]), `${k.code}: lost ${c} to a plus that does not stand for it`);
+    }
+  }
+  // The same census, its nodes in another order, draws the same map.
+  const reversed = mapLayers(byCountry(nodesOf(spec).reverse()));
+  assert.deepEqual(reversed, m, "another order of nodes, another map");
+  return m;
+}
+const one = (codes) => Object.fromEntries(codes.map((c) => [c, 1]));
+const EUROPE = ["FR", "DE", "NL", "BE", "LU", "CH", "AT", "CZ", "IE", "GB", "ES", "PT", "IT", "PL", "DK", "SE", "NO", "FI"];
+const WIDE = [...EUROPE, "US", "CA", "MX", "BR", "AR", "CL", "CO", "PE", "ZA", "NG", "KE", "EG", "MA", "TR", "IL", "SA", "AE", "IN", "PK", "CN", "JP", "KR", "TW", "SG", "ID", "AU", "NZ", "RU"];
+
+test("the fixture's census: each relay's plus on its own country, at its anchor's nearest cell", () => {
+  const m = checkMap({ FR: 1, CA: 1, DE: 1 });
+  assert.deepEqual(m.lit.filter((k) => k.relay).map((k) => k.code), ["CA", "DE", "FR"]);
 });
 
-test("a country unknown to the map is refused by name", () => {
-  assert.throws(() => placeRelays([{ code: "ZZ" }]), /ZZ/);
+test("the 18 European countries, one relay each: one plus where countries are close, each on its own place", () => {
+  const m = checkMap(one(EUROPE));
+  // France's plus is never drawn overseas: France is stood for in Europe.
+  const fr = m.lit.find((k) => k.code === "FR");
+  assert.ok(fr.distance <= SHARE_REACH);
+  assert.ok(m.pluses < EUROPE.length, "close neighbours share");
+});
+
+test("France with fewer relays than its neighbours: still stood for in Europe, never in French Guiana", () => {
+  const m = checkMap({ DE: 3, BE: 2, CH: 2, ES: 2, IT: 2, FR: 1, LU: 1, NL: 1 });
+  const fr = m.lit.find((k) => k.code === "FR");
+  const at = cellOfPt(m.lit.find((k) => k.code === fr.by).centre);
+  assert.ok(at[0] > 80 && at[1] < 30, `France stood for by a plus at ${at}`);
+});
+
+test(`${WIDE.length} countries across the world, and every anchored country at once`, () => {
+  assert.equal(WIDE.length, 46);
+  checkMap(one(WIDE));
+  const { anchors } = dotMap();
+  const m = checkMap(one([...anchors.keys()]));
+  assert.equal(m.missing.length, 0);
+});
+
+test("the bounds the rules imply: a place is at most 3 cells from its anchor, a plus at most sqrt(17) cells from what it stands for", () => {
+  assert.equal(PLACE_REACH, 3);
+  assert.equal(SHARE_REACH, Math.sqrt(17));
+});
+
+test("a country the map cannot draw is named, never a failed build", () => {
+  const m = mapLayers(byCountry(nodesOf({ FR: 1, GI: 1 })));
+  assert.deepEqual(m.missing, ["GI"]);
+  assert.deepEqual(m.lit.map((k) => k.code), ["FR"]);
+  const { missing } = placeRelays([{ code: "ZZ" }]);
+  assert.deepEqual(missing, ["ZZ"]);
+});
+
+test("nothing wraps across the map's west and east edges: Fiji's plus is cut by the edge, not drawn on the other side", () => {
+  const m = mapLayers([{ code: "FJ", count: 1 }]);
+  for (const [px] of points(m.lit[0].relay)) assert.ok(px < 60, `a dot of Fiji's plus at x ${px}`);
+  for (const [px] of points(m.lit[0].path)) assert.ok(px < 60 || px > 1020);
 });
 
 test("map: no mascot, no plate, no pulse, no status light; the table and its words are unchanged", async () => {
@@ -334,7 +377,7 @@ test("map: no mascot, no plate, no pulse, no status light; the table and its wor
     assert.doesNotMatch(main, /sky-figure/, `${lang}: a data map, not a scene`);
     assert.doesNotMatch(main, /net-ring|net-dot|net-scan|net-pulse/, `${lang}: no pulse, no status light`);
     const table = main.slice(main.indexOf('<div class="net-table-wrap"'), main.indexOf("</table>") + "</table>".length);
-    assert.equal(table, before[lang].table, `${lang}: the table`);
+    assert.equal(table, before[lang].table.replace(...TABLE_CHANGED), `${lang}: the table`);
     const words = main.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     let expected = before[lang].words;
     for (const [from, to] of WORDS_CHANGED[lang]) {
@@ -375,4 +418,34 @@ test("without a census the page says so and publishes no JSON", async () => {
   assert.ok(html.includes("The list appears here after the first census."));
   assert.ok(!html.includes('href="/network/nodes.json"'), "no link to a file that is not written");
   await assert.rejects(readFile(join(dir, "network/nodes.json"), "utf8"));
+});
+
+test("a relay in a country the map cannot draw: the build warns naming it, and the page says it in both languages", async () => {
+  const { mkdtemp, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const census = await fixture();
+  census.nodes = [...census.nodes, { ...census.nodes[0], id: "GGGGHHHH", country: "GI", ip_country: "GI" }];
+  const file = join(await mkdtemp(join(tmpdir(), "nakocorp-census-")), "nodes.json");
+  await writeFile(file, JSON.stringify(census));
+  const previous = process.env.NETWORK_CENSUS;
+  const warn = console.warn;
+  const warned = [];
+  process.env.NETWORK_CENSUS = file;
+  console.warn = (...args) => warned.push(args.join(" "));
+  let dir;
+  try {
+    dir = await buildSite();
+  } finally {
+    console.warn = warn;
+    if (previous === undefined) delete process.env.NETWORK_CENSUS;
+    else process.env.NETWORK_CENSUS = previous;
+  }
+  assert.ok(warned.some((w) => w.includes("[network]") && w.includes("GI")), `warned: ${warned.join(" | ")}`);
+  const en = await readFile(join(dir, "en/network/index.html"), "utf8");
+  const fr = await readFile(join(dir, "fr/reseau/index.html"), "utf8");
+  assert.ok(en.includes('<span class="net-missing">Not drawn on the map, but in the list and the table: Gibraltar.</span>'));
+  assert.ok(fr.includes('<span class="net-missing">Absents de la carte, mais dans la liste et le tableau : Gibraltar.</span>'));
+  assert.ok(en.includes('href="#country-GI"'), "listed under the map");
+  // Without such a country the sentence is not there.
+  assert.ok(!(await page("/en/network/")).includes("net-missing"));
 });
