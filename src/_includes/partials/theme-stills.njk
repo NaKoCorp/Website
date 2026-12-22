@@ -2,7 +2,10 @@
     and in Ink (<picture> with <source data-theme-dark>), as the screenshots
     and the covers' stills of the blog (blog.js, index.js). Without a script
     each picture follows the system setting; here it follows the site's
-    theme, the one stored by the switch included. -#}
+    theme, the one stored by the switch included. The observer is for a
+    theme that changes while the page is open: theme-script.njk sets
+    data-theme again when the system switches between light and dark, and
+    when the theme is switched in another tab (storage event). -#}
 <script>
 (function () {
   var root = document.documentElement;

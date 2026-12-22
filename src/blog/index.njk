@@ -22,16 +22,16 @@ nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 </head>
 <body>
 <main>
-  {#- Grade 2, still, like the pages that moved: Blanche, the sentence (in
-      both languages) and its action, a choice of two. #}
+  {#- Built like the pages that moved: Blanche, a title, a line in both
+      languages, and the two links to choose from. #}
   <picture class="mascot"><source srcset="/assets/design/mascot/attentive-ink.svg" media="(prefers-color-scheme: dark)" data-theme-dark><img src="/assets/design/mascot/attentive-paper.svg" alt="" width="64" height="58"></picture>
   {% include "partials/theme-stills.njk" %}
   <section>
     <h1>NakoCorp blog</h1>
     <p>Choose a language / <span lang="fr">Choisissez une langue</span></p>
     <nav>
-      <a class="action" href="/en/blog/" hreflang="en" lang="en">English</a>
-      <a class="action" href="/fr/blog/" hreflang="fr" lang="fr">Fran&ccedil;ais</a>
+      <a class="action" href="/en/blog/" hreflang="en" lang="en">English{% icon "arrow", 24, "control" %}</a>
+      <a class="action" href="/fr/blog/" hreflang="fr" lang="fr">Fran&ccedil;ais{% icon "arrow", 24, "control" %}</a>
     </nav>
   </section>
 </main>
