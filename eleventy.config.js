@@ -24,14 +24,16 @@ import {
 
 const DEFAULT_INPUT = "src";
 
-// Files of design/ a stylesheet points at (a mask, a background), served
-// under /assets/design/: the pixel icons by name, the mascot by pose (its
-// Paper and Ink files). Everything else of design/ is inlined by a shortcode.
-// The markers of blog.css's status lists (.is-done, .is-planned, .is-limit),
-// and of the home page (site.css): its checks, its threats and the join of
-// its post-quantum figure.
+// Files of design/ a page points at rather than inlines, served under
+// /assets/design/: the pixel icons by name, the mascot by pose (its Paper and
+// Ink files). Everything else of design/ is inlined by a shortcode.
+// The icons: the markers of blog.css's status lists (.is-done, .is-planned,
+// .is-limit), and of the home page (site.css): its checks, its threats and
+// the join of its post-quantum figure.
 export const SERVED_ICONS = ["arrow", "check", "clock", "cross", "warning"];
-export const SERVED_MASCOT = [];
+// The mascot: Blanche on the pages that stand alone (/card/, /node/, a page
+// that moved, /blog/), one still picture each.
+export const SERVED_MASCOT = ["attentive"];
 
 const STILL = /^[a-z0-9]+(-[a-z0-9]+)*\.still-(paper|ink)\.svg$/;
 const stillsOf = (dir) => (existsSync(dir) ? readdirSync(dir).filter((name) => STILL.test(name)) : []);

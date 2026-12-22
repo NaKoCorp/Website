@@ -44,3 +44,33 @@ test("the app-link pages stay out of the sitemap", async () => {
   const sitemap = await readFile(join(await site(), "sitemap.xml"), "utf8");
   assert.doesNotMatch(sitemap, /\/(card|node)\//);
 });
+
+// Grade 2, still: seen for a moment, so no scene and no script file. Blanche
+// is one picture (Paper, and Ink for a dark theme), decoration beside the
+// page's sentence and its action, in each language.
+const LEADS = {
+  card: { en: "Someone shared their Barking contact card with you.", fr: "Quelqu’un vous a partagé sa carte de contact Barking." },
+  node: { en: "Someone shared a Barking relay with you.", fr: "Quelqu’un vous a partagé un relais Barking." },
+};
+const ACTION = { en: "Open in Barking", fr: "Ouvrir dans Barking" };
+
+test("/card/ and /node/ still load no script file; each shows Blanche as one image, its sentence and its action", async () => {
+  for (const kind of ["card", "node"]) {
+    const html = await readFile(join(await site(), kind, "index.html"), "utf8");
+    assert.doesNotMatch(html, /<script[^>]+src=/, `${kind}: a script file`);
+    assert.doesNotMatch(html, /<link[^>]+rel="stylesheet"/, `${kind}: a stylesheet file`);
+    assert.doesNotMatch(html, /data-sky|class="sky/, `${kind}: a scene`);
+    assert.equal((html.match(/<img\b/g) ?? []).length, 1, `${kind}: one image`);
+    assert.match(
+      html,
+      /<picture class="mascot"><source srcset="\/assets\/design\/mascot\/attentive-ink\.svg" media="\(prefers-color-scheme: dark\)" data-theme-dark(="")?><img src="\/assets\/design\/mascot\/attentive-paper\.svg" alt="" width="64" height="58"><\/picture>/,
+      `${kind}: Blanche`,
+    );
+    for (const lang of ["en", "fr"]) {
+      const section = new RegExp(`<section lang="${lang}" data-lang="${lang}">([\\s\\S]*?)</section>`).exec(html)[1];
+      assert.ok(section.includes(LEADS[kind][lang]), `${kind} (${lang}): its sentence`);
+      assert.match(section, new RegExp(`data-app-link(="")?>${ACTION[lang]}</a>`), `${kind} (${lang}): its action`);
+      assert.doesNotMatch(section, /<img\b/, `${kind} (${lang}): Blanche is shared by both languages`);
+    }
+  }
+});

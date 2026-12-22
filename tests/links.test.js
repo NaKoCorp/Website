@@ -66,7 +66,12 @@ test("every internal link and resource of the built pages resolves", async () =>
         const sources = pages.map((f) => ({ file: f, path: join(out, f) }));
         for (const { file, path } of sources) {
           const html = await readFile(path, "utf8");
-          for (const [, raw] of html.matchAll(/\s(?:href|src)="([^"]*)"/g)) {
+          // A srcset lists candidates ("url 2x, url"): each URL is a resource
+          // (the dark stills of the not-found page and the blog index).
+          const urls = [...html.matchAll(/\s(href|src|srcset)="([^"]*)"/g)].flatMap(([, attr, value]) =>
+            attr === "srcset" ? value.split(",").map((c) => c.trim().split(/\s+/)[0]) : [value],
+          );
+          for (const raw of urls) {
             if (!isInternal(raw)) continue;
             // Relative links resolve against the page; the query and fragment go.
             const url = new URL(raw, `https://site${pagePath(file.split("\\").join("/"))}`).pathname;

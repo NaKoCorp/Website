@@ -1,0 +1,17 @@
+{#- Inline, right after the pictures it serves: a still or Blanche in Paper
+    and in Ink (<picture> with <source data-theme-dark>), as the screenshots
+    and the covers' stills of the blog (blog.js, index.js). Without a script
+    each picture follows the system setting; here it follows the site's
+    theme, the one stored by the switch included. -#}
+<script>
+(function () {
+  var root = document.documentElement;
+  var sources = document.querySelectorAll("source[data-theme-dark]");
+  function sync() {
+    var media = root.dataset.theme === "dark" ? "all" : "not all";
+    for (var i = 0; i < sources.length; i++) sources[i].media = media;
+  }
+  sync();
+  if (window.MutationObserver) new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

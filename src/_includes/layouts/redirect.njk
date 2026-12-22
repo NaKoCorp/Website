@@ -1,35 +1,34 @@
 {#- A page that moved to the documentation (support, once the docs exist):
     meta refresh, canonical on the target, a visible link. Not in the sitemap
-    (it is not a layouts/page.njk page) and noindex. -#}
+    (it is not a layouts/page.njk page) and noindex. Grade 2, still: Blanche,
+    the page's sentence and its action, and no stylesheet or script file of
+    the site, so it paints at once, in Ink for a dark visitor too. -#}
 {%- set l = site.labels[lang] -%}
 <!doctype html>
 {#- No data-theme in the markup (unlike base.njk): the theme script sets it,
-    and without scripts the inline style follows the system, so a dark
-    visitor gets no white frame before the stylesheets or the refresh. -#}
+    and without scripts the inline style follows the system. -#}
 <html lang="{{ lang }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 {% include "partials/theme-script.njk" %}
-{#- Paper and Ink (tokens.css), inline: they paint before tokens.css loads. -#}
-<style>
-html { background: #FBFAFC; color-scheme: light; }
-@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #120E19; color-scheme: dark; } }
-html[data-theme="dark"] { background: #120E19; color-scheme: dark; }
-</style>
+{% include "partials/standalone-style.njk" %}
 <title>{{ l.movedTitle }} · NakoCorp</title>
 <meta http-equiv="refresh" content="0; url={{ l.helpUrl }}">
 <link rel="canonical" href="{{ site.url }}{{ l.helpUrl }}">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/design/tokens.css">
-<link rel="stylesheet" href="/assets/blog/blog.css">
 </head>
 <body>
-<main id="main" class="blog-wrap">
-  <h1>{{ l.movedTitle }}</h1>
-  <p>{{ l.movedBody }} <a href="{{ l.helpUrl }}">{{ l.movedLink }}</a></p>
+<main id="main">
+  <picture class="mascot"><source srcset="/assets/design/mascot/attentive-ink.svg" media="(prefers-color-scheme: dark)" data-theme-dark><img src="/assets/design/mascot/attentive-paper.svg" alt="" width="64" height="58"></picture>
+  {% include "partials/theme-stills.njk" %}
+  <section>
+    <h1>{{ l.movedTitle }}</h1>
+    <p>{{ l.movedBody }}</p>
+    <a href="{{ l.helpUrl }}" class="action">{{ l.movedLink }}{% icon "arrow", 24, "control" %}</a>
+  </section>
 </main>
 </body>
 </html>

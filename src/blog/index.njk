@@ -11,43 +11,30 @@ eleventyExcludeFromCollections: true
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<script>
-(function () {
-  var root = document.documentElement;
-  var theme = null;
-  try {
-    var t = localStorage.getItem("theme");
-    if (t === "light" || t === "dark") theme = t;
-  } catch (e) {}
-  if (!theme) theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  root.dataset.theme = theme;
-})();
-</script>
+{% include "partials/theme-script.njk" %}
 <title>NakoCorp blog</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="/assets/nakocorp-logo.svg" type="image/svg+xml">
+{% include "partials/standalone-style.njk" %}
 <style>
-/* Brand values from tokens.css: Paper (paper, text, muted, purple) and Ink
-   (ink, on-dark, on-dark-muted, purple-l). Ink on a dark system without a
-   choice, or without JS. */
-:root, :root[data-theme="light"] { --surface: #FBFAFC; --fg: #1B1720; --fg-muted: #4A4356; --accent: #6640AF; }
-:root[data-theme="dark"] { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --surface: #120E19; --fg: #F2EFF7; --fg-muted: #ABA0C2; --accent: #B9A6E0; }
-}
-body { margin: 0; min-height: 100dvh; display: grid; place-content: center; gap: 1rem; padding: 1.5rem; background: var(--surface); color: var(--fg); font: 1.0625rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
-h1 { margin: 0; font-size: 1.5rem; }
-p { margin: 0; color: var(--fg-muted); }
-nav { display: flex; gap: 1.5rem; justify-content: center; }
-a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--accent); font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 </style>
 </head>
 <body>
-<h1>NakoCorp blog</h1>
-<p>Choose a language / Choisissez une langue</p>
-<nav>
-  <a href="/en/blog/" hreflang="en" lang="en">English</a>
-  <a href="/fr/blog/" hreflang="fr" lang="fr">Fran&ccedil;ais</a>
-</nav>
+<main>
+  {#- Grade 2, still, like the pages that moved: Blanche, the sentence (in
+      both languages) and its action, a choice of two. #}
+  <picture class="mascot"><source srcset="/assets/design/mascot/attentive-ink.svg" media="(prefers-color-scheme: dark)" data-theme-dark><img src="/assets/design/mascot/attentive-paper.svg" alt="" width="64" height="58"></picture>
+  {% include "partials/theme-stills.njk" %}
+  <section>
+    <h1>NakoCorp blog</h1>
+    <p>Choose a language / <span lang="fr">Choisissez une langue</span></p>
+    <nav>
+      <a class="action" href="/en/blog/" hreflang="en" lang="en">English</a>
+      <a class="action" href="/fr/blog/" hreflang="fr" lang="fr">Fran&ccedil;ais</a>
+    </nav>
+  </section>
+</main>
 <script>
 (function () {
   var lang = null;
