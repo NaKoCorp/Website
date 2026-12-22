@@ -23,10 +23,16 @@ function rulesFor(css, selector) {
 test("a link inside a sentence outside the prose is underlined, not told by its colour alone", async () => {
   const blog = await readFile("src/assets/blog/blog.css", "utf8");
   const network = await readFile("src/assets/blog/network.css", "utf8");
+  const docs = await readFile("src/assets/docs/docs.css", "utf8");
   // The release note's changes (inline Markdown, links included) and the
   // network page's notes ("the raw data: nodes.json").
-  for (const [css, selector] of [[blog, ".release-note li a"], [network, ".net-note a"]]) {
-    assert.match(rulesFor(css, selector), /text-decoration(-line)?: underline/, selector);
+  // A meta line is mono from end to end, so its links (an article's tags,
+  // RSS and Atom on the blog index, "Edit on GitHub" on a docs page) are not
+  // set apart by their face either: they take the underline at rest too.
+  for (const [css, selector] of [[blog, ".release-note li a"], [network, ".net-note a"], [blog, ".article-meta a.tag"], [blog, ".index-meta a"], [docs, ".docs-meta a"]]) {
+    const rules = rulesFor(css, selector);
+    assert.match(rules, /text-decoration(-line)?: underline/, selector);
+    assert.doesNotMatch(rules, /text-decoration-color:\s*transparent/, selector);
   }
 });
 

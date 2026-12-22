@@ -694,6 +694,10 @@ a.tag:hover { color: var(--accent-hover); text-decoration-color: currentColor; }
   color: var(--fg-soft);
 }
 .article-hero .tag { color: var(--accent); }
+/* A link in a meta line (an article's tags; RSS and Atom on the blog
+   index) sits among words of the same mono face and size: it is told by an
+   underline at rest, not by its colour alone. */
+.article-meta a.tag, .index-meta a { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 /* A standalone page whose head holds a scene (layouts/page.njk, `scene`):
    the scene goes beside the title block where the head is wide enough for
    both, so the page's first words and its first action stay on the first
