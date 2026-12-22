@@ -9,6 +9,10 @@
       "en": "you",
       "fr": "vous"
     },
+    "r1": {
+      "en": "relay",
+      "fr": "relais"
+    },
     "mon": {
       "en": "Monday",
       "fr": "lundi"
@@ -107,7 +111,7 @@
           "id": "mon",
           "name": "mailbox",
           "at": [
-            34,
+            30,
             2
           ]
         },
@@ -115,7 +119,7 @@
           "id": "tue",
           "name": "mailbox",
           "at": [
-            34,
+            30,
             27
           ],
           "dim": true
@@ -124,8 +128,8 @@
           "id": "clock",
           "name": "clock",
           "at": [
-            56,
-            14
+            57,
+            1
           ]
         }
       ],
@@ -133,7 +137,7 @@
         {
           "id": "r1",
           "at": [
-            40,
+            36,
             20
           ]
         }
@@ -163,6 +167,10 @@
           "side": "below"
         },
         {
+          "for": "r1",
+          "side": "right"
+        },
+        {
           "for": "mon",
           "side": "left"
         },
@@ -172,7 +180,7 @@
         },
         {
           "for": "clock",
-          "side": "above"
+          "side": "below"
         }
       ]
     },
@@ -185,7 +193,7 @@
           "id": "mon",
           "name": "mailbox",
           "at": [
-            56,
+            54,
             2
           ]
         },
@@ -193,7 +201,7 @@
           "id": "tue",
           "name": "mailbox",
           "at": [
-            56,
+            54,
             27
           ],
           "dim": true
@@ -203,7 +211,7 @@
           "name": "clock",
           "at": [
             84,
-            14
+            1
           ]
         }
       ],
@@ -211,7 +219,7 @@
         {
           "id": "r1",
           "at": [
-            62,
+            60,
             20
           ]
         }
@@ -241,6 +249,10 @@
           "side": "below"
         },
         {
+          "for": "r1",
+          "side": "right"
+        },
+        {
           "for": "mon",
           "side": "left"
         },
@@ -250,7 +262,7 @@
         },
         {
           "for": "clock",
-          "side": "above"
+          "side": "below"
         }
       ]
     }

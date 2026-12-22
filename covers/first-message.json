@@ -195,7 +195,7 @@
     "fr": "Deux identités échangent un premier message"
   },
   "desc": {
-    "en": "Alice sends a first message from her terminal through a relay to Bob’s phone, which receives it, and Bob’s receipt comes back to her terminal through another relay.",
-    "fr": "Alice envoie un premier message depuis son terminal, par un relais, jusqu’au téléphone de Bob, qui le reçoit, et l’accusé de réception de Bob revient à son terminal par un autre relais."
+    "en": "Alice sends a first message from her terminal to Bob, whose phone receives it, and Bob’s receipt comes back to her terminal.",
+    "fr": "Alice envoie un premier message depuis son terminal à Bob, dont le téléphone le reçoit, et l’accusé de réception de Bob revient à son terminal."
   }
 }

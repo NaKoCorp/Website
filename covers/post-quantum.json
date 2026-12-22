@@ -78,16 +78,16 @@
           "id": "k1",
           "name": "key",
           "at": [
-            12,
-            7
+            1,
+            1
           ]
         },
         {
           "id": "k2",
           "name": "key",
           "at": [
-            48,
-            7
+            60,
+            9
           ]
         },
         {
@@ -102,11 +102,11 @@
       "plates": [
         {
           "for": "k1",
-          "side": "above"
+          "side": "right"
         },
         {
           "for": "k2",
-          "side": "above"
+          "side": "left"
         },
         {
           "for": "lock",
@@ -123,23 +123,23 @@
           "id": "k1",
           "name": "key",
           "at": [
-            38,
-            7
+            22,
+            6
           ]
         },
         {
           "id": "k2",
           "name": "key",
           "at": [
-            74,
-            7
+            86,
+            6
           ]
         },
         {
           "id": "lock",
           "name": "padlock",
           "at": [
-            56,
+            54,
             29
           ]
         }
