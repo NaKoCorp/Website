@@ -109,9 +109,8 @@ main :is(h1, h2, h3), .compare :is(th, td) { hyphens: auto; }
    top edge, the headline with its three points on the left, the lead and the
    actions on the right, so the primary action is in the first screen. */
 .hero-text { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 0 64px; align-items: start; margin-top: 32px; }
-.hero-pill { grid-column: 1 / -1; justify-self: start; margin: 0 0 20px; }
 .hero-side > .lead { margin: 0 0 32px; }
-.hero-pill { display: block; font-family: var(--mono); font-size: var(--size-caption); line-height: 1.5; padding: 4px 12px; border-radius: var(--radius-tag); border: 1px solid var(--border); color: var(--fg-muted); }
+.hero-pill { grid-column: 1 / -1; justify-self: start; margin: 0 0 20px; display: block; font-family: var(--mono); font-size: var(--size-caption); line-height: 1.5; padding: 4px 12px; border-radius: var(--radius-tag); border: 1px solid var(--border); color: var(--fg-muted); }
 .hero h1 { font-size: var(--size-display-hero); line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 32px; text-wrap: balance; }
 .hero h1 em { font-style: normal; color: var(--accent); }
 .hero-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
@@ -443,7 +442,7 @@ main :is(h1, h2, h3), .compare :is(th, td) { hyphens: auto; }
   .pillars { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pillars .pillar:last-child { grid-column: span 2; }
   .transports, .roadmap { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hero-text, .split, .layers, .receipt, .journey-body { grid-template-columns: minmax(0, 1fr); }
+  .hero-text, .split, .split.has-diagram, .layers, .receipt, .journey-body { grid-template-columns: minmax(0, 1fr); }
   .hero-side { margin-top: 32px; }
   .receipt > * { min-width: 0; }
   .journey-phone { position: static; justify-self: center; }

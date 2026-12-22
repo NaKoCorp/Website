@@ -372,3 +372,18 @@ test("the phones keep the app's own characters", async () => {
     assert.deepEqual(dots, ["✎", "ᛒ", "≋", "◎", "✓"]);
   }
 });
+
+// Below 67.5em the two-column blocks stack. A selector that sets its own
+// columns must be stacked there too, or it outranks the stacking rule.
+test("every two-column block of the home page stacks below 67.5em", async () => {
+  const css = await readFile("src/assets/css/site.css", "utf8");
+  const start = css.indexOf("@media (width < 67.5em) {");
+  assert.ok(start > 0);
+  const narrow = css.slice(start, css.indexOf("\n}\n", start));
+  const stacked = new Set([...narrow.matchAll(/^\s*([^{}@]+?)\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/gm)]
+    .flatMap((m) => m[1].split(",").map((s) => s.trim())));
+  const outside = css.slice(0, start);
+  for (const [, sel] of outside.matchAll(/^([^{}@\n]+?)\s*\{[^}]*grid-template-columns: minmax\(0, [\d.]+fr\) minmax\(0, [\d.]+fr\)[;}\s]/gm))
+    for (const s of sel.split(",").map((x) => x.trim()))
+      if (/^\.(split|hero-text|layers|receipt|journey-body)\b/.test(s)) assert.ok(stacked.has(s), `${s} stacks below 67.5em`);
+});
