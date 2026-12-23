@@ -2,42 +2,50 @@
   "id": "route",
   "title": {
     "en": "How a message travels",
-    "fr": "Comment voyage un message"
+    "fr": "Comment voyage un message",
+    "fr-tu": "Comment voyage un message"
   },
   "desc": {
     "en": "Your phone (you) sends your message to three relays at once, and each keeps a copy. Léa’s phone then fetches it from one of them, whichever relay answers, and lights up. No central server.",
-    "fr": "Votre téléphone (vous) envoie votre message à trois relais à la fois, et chaque relais en garde une copie. Le téléphone de Léa le récupère ensuite auprès de l’un d’eux, n’importe lequel, et s’allume. Aucun serveur central."
+    "fr": "Votre téléphone (vous) envoie votre message à trois relais à la fois, et chaque relais en garde une copie. Le téléphone de Léa le récupère ensuite auprès de l’un d’eux, n’importe lequel, et s’allume. Aucun serveur central.",
+    "fr-tu": "Ton téléphone (toi) envoie ton message à trois relais à la fois, et chaque relais en garde une copie. Le téléphone de Léa le récupère ensuite auprès de l’un d’eux, n’importe lequel, et s’allume. Aucun serveur central."
   },
   "key": [
     {
       "kind": "relay",
       "en": "relay",
-      "fr": "relais"
+      "fr": "relais",
+      "fr-tu": "relais"
     },
     {
       "kind": "kept",
       "en": "relay keeping the message",
-      "fr": "relais qui garde le message"
+      "fr": "relais qui garde le message",
+      "fr-tu": "relais qui garde le message"
     },
     {
       "kind": "phone",
       "en": "phone",
-      "fr": "téléphone"
+      "fr": "téléphone",
+      "fr-tu": "téléphone"
     },
     {
       "kind": "route",
       "en": "path taken",
-      "fr": "chemin parcouru"
+      "fr": "chemin parcouru",
+      "fr-tu": "chemin parcouru"
     },
     {
       "kind": "message",
       "en": "message",
-      "fr": "message"
+      "fr": "message",
+      "fr-tu": "message"
     },
     {
       "kind": "received",
       "en": "message received",
-      "fr": "message reçu"
+      "fr": "message reçu",
+      "fr-tu": "message reçu"
     }
   ],
   "layouts": {
@@ -2217,7 +2225,8 @@
           "h": 5,
           "text": {
             "en": "you",
-            "fr": "vous"
+            "fr": "vous",
+            "fr-tu": "toi"
           }
         },
         {
@@ -2228,7 +2237,8 @@
           "h": 5,
           "text": {
             "en": "relay",
-            "fr": "relais"
+            "fr": "relais",
+            "fr-tu": "relais"
           }
         },
         {
@@ -2239,7 +2249,8 @@
           "h": 5,
           "text": {
             "en": "Léa",
-            "fr": "Léa"
+            "fr": "Léa",
+            "fr-tu": "Léa"
           }
         }
       ],
@@ -5304,7 +5315,8 @@
           "h": 5,
           "text": {
             "en": "you",
-            "fr": "vous"
+            "fr": "vous",
+            "fr-tu": "toi"
           }
         },
         {
@@ -5315,7 +5327,8 @@
           "h": 5,
           "text": {
             "en": "relay",
-            "fr": "relais"
+            "fr": "relais",
+            "fr-tu": "relais"
           }
         },
         {
@@ -5326,7 +5339,8 @@
           "h": 5,
           "text": {
             "en": "Léa",
-            "fr": "Léa"
+            "fr": "Léa",
+            "fr-tu": "Léa"
           }
         }
       ],

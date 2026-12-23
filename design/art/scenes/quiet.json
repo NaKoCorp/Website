@@ -2,11 +2,13 @@
   "id": "quiet",
   "title": {
     "en": "A quiet sky",
-    "fr": "Un ciel calme"
+    "fr": "Un ciel calme",
+    "fr-tu": "Un ciel calme"
   },
   "desc": {
     "en": "Nothing is on its way. Stars twinkle and Blanche sleeps.",
-    "fr": "Rien n’est en route. Les étoiles scintillent et Blanche dort."
+    "fr": "Rien n’est en route. Les étoiles scintillent et Blanche dort.",
+    "fr-tu": "Rien n’est en route. Les étoiles scintillent et Blanche dort."
   },
   "key": [],
   "layouts": {
