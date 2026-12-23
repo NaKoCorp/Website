@@ -1,0 +1,80 @@
+{#- Article 15: one batch, four operations, each in its own savepoint, from
+    run_job in crates/barking-node/src/writer.rs at v0.17.0. A stored
+    deposit and a refused deposit (Ok(Err(reason)), a business answer) keep
+    their savepoint and get their result after COMMIT; a storage error is
+    undone and its error handed back at once; a panic is undone and
+    dropped. Undone work is drawn with a dotted edge (not settled), in the
+    warning colour, never the threat red. Each column plays in turn (--i).
+    ids are prefixed with the diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "One batch, one savepoint per operation",
+    desc: "One transaction, opened with BEGIN IMMEDIATE, holds four operations, each in its own savepoint. A deposit that is stored keeps its savepoint. A deposit that hits a storage error is rolled back to its savepoint and its error is returned at once. A deposit refused by a rule, for example over quota, is a valid answer and keeps its savepoint. An operation that panics is rolled back and dropped. Then COMMIT, and only then the first and third operations get their results.",
+    begin: "BEGIN IMMEDIATE",
+    sp: "SAVEPOINT job",
+    a: "deposit", aOut: "RELEASE", aSub: "kept",
+    b: "deposit", bOut: "ROLLBACK TO", bSub: "error returned now",
+    c: "deposit refused", cOut: "RELEASE", cSub: "a refusal is a result",
+    d: "panic", dOut: "ROLLBACK TO", dSub: "dropped",
+    commit: "COMMIT",
+    results: "then the results of 1 and 3"
+  },
+  fr: {
+    title: "Un lot, un savepoint par opération",
+    desc: "Une transaction, ouverte par BEGIN IMMEDIATE, contient quatre opérations, chacune dans son savepoint. Un dépôt enregistré garde son savepoint. Un dépôt qui rencontre une erreur de stockage est annulé jusqu’à son savepoint et son erreur part tout de suite. Un dépôt refusé par une règle, par exemple au-delà du quota, est une réponse valable et garde son savepoint. Une opération qui panique est annulée et abandonnée. Puis COMMIT, et seulement alors la première et la troisième opération reçoivent leur résultat.",
+    begin: "BEGIN IMMEDIATE",
+    sp: "SAVEPOINT job",
+    a: "dépôt", aOut: "RELEASE", aSub: "gardé",
+    b: "dépôt", bOut: "ROLLBACK TO", bSub: "erreur rendue aussitôt",
+    c: "dépôt refusé", cOut: "RELEASE", cSub: "réponse valable",
+    d: "panique", dOut: "ROLLBACK TO", dSub: "abandonnée",
+    commit: "COMMIT",
+    results: "puis les résultats de 1 et 3"
+  }
+}[lang] -%}
+{%- set ops = [
+  { n: 1, name: t.a, out: t.aOut, sub: t.aSub, kept: true },
+  { n: 2, name: t.b, out: t.bOut, sub: t.bSub, kept: false },
+  { n: 3, name: t.c, out: t.cOut, sub: t.cSub, kept: true },
+  { n: 4, name: t.d, out: t.dOut, sub: t.dSub, kept: false }
+] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 272" role="img" aria-labelledby="savepoints-title savepoints-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="savepoints-title">{{ t.title }}</title>
+<desc id="savepoints-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="savepoints-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g class="step" style="--i:0">
+<text x="16" y="22" font-size="12" fill="currentColor">{{ t.begin }}</text>
+<rect x="16" y="34" width="688" height="168" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+</g>
+{%- for op in ops %}
+{%- set x = 28 + loop.index0 * 170 %}
+<g class="step" style="--i:{{ loop.index }}">
+{%- if op.kept %}
+<rect x="{{ x }}" y="48" width="156" height="60" rx="8" fill="color-mix(in srgb, var(--accent) 10%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+{%- else %}
+<rect x="{{ x }}" y="48" width="156" height="60" rx="8" fill="var(--surface-alt)" stroke="var(--border-control)" stroke-width="1" stroke-dasharray="2 3"/>
+{%- endif %}
+<text x="{{ x + 12 }}" y="68" fill="var(--fg-soft)">{{ t.sp }}</text>
+<text x="{{ x + 12 }}" y="92" font-size="12" fill="currentColor">{{ op.n }}. {{ op.name }}</text>
+<path d="M{{ x + 78 }} 112V128" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#savepoints-head)"/>
+{%- if op.kept %}
+<path d="M{{ x + 12 }} 146l4 4 8-9" fill="none" stroke="var(--status-ok)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="{{ x + 30 }}" y="150" fill="currentColor">{{ op.out }}</text>
+<text x="{{ x + 12 }}" y="176" fill="var(--status-ok)">{{ op.sub }}</text>
+{%- else %}
+<path d="M{{ x + 13 }} 142l7 7M{{ x + 20 }} 142l-7 7" fill="none" stroke="var(--warn-fg)" stroke-width="1.8" stroke-linecap="round"/>
+<text x="{{ x + 30 }}" y="150" fill="currentColor">{{ op.out }}</text>
+<text x="{{ x + 12 }}" y="176" fill="var(--warn-fg)">{{ op.sub }}</text>
+{%- endif %}
+</g>
+{%- endfor %}
+<g class="step" style="--i:5">
+<path d="M360 206V222" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#savepoints-head)"/>
+<rect x="296" y="226" width="128" height="30" rx="6" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<text x="360" y="245" text-anchor="middle" font-size="12" fill="currentColor">{{ t.commit }}</text>
+<path d="M428 241H448" stroke="var(--status-ok)" stroke-width="1.5" marker-end="url(#savepoints-head)"/>
+<text x="454" y="245" fill="var(--fg-muted)">{{ t.results }}</text>
+</g>
+</svg>

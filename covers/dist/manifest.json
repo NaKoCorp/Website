@@ -46,6 +46,10 @@
     "see-where-it-went.fr.html": "99b9e3fddcecad257c62021eda3e93af45c8d536413e95acc66378d4d38c80e9",
     "see-where-it-went.still-ink.svg": "c28809896d4b94490651544be053f73907ff748f96c68d8c370a8d6dda279556",
     "see-where-it-went.still-paper.svg": "433752f5ea2a5a16d0e32983d58cc67326a261e2b35bda46855654040e07987c",
+    "sqlite-keep-up.en.html": "d02274d43668c5632f85f5b49737e151272a8a19b68fc826e733c1ff52ca35c7",
+    "sqlite-keep-up.fr.html": "c5f4c4374ac0cb45e64722a226278f436d1a9b05ed6e1a25892cd57e412756f6",
+    "sqlite-keep-up.still-ink.svg": "530ea51997411babba25059a46b08f14c1ee485330f5a11896de11de56e72eda",
+    "sqlite-keep-up.still-paper.svg": "f9a29bb7323a7727f808f42962ac54721db53a6278df95a6c09243678b832000",
     "trust-no-node.en.html": "5db7d073f0cceb34f70ff5b6dcfab197d9e234f4f4b1b00c74fe426a22d10fe4",
     "trust-no-node.fr.html": "d27a2a6bc1ebe3416d565905a92abacd639efea8338232e136196dbc5a4ff0dd",
     "trust-no-node.still-ink.svg": "dd5eda09ed56b62374e2078d45f525600d60f9c0284f00cd44f69725f7ac0959",
@@ -161,6 +165,15 @@
         "see-where-it-went.fr.html",
         "see-where-it-went.still-ink.svg",
         "see-where-it-went.still-paper.svg"
+      ]
+    },
+    "sqlite-keep-up": {
+      "source": "86612ced6654e3232b503d839bf14a85993374d6e92624e9ce3ea956b1f81a39",
+      "files": [
+        "sqlite-keep-up.en.html",
+        "sqlite-keep-up.fr.html",
+        "sqlite-keep-up.still-ink.svg",
+        "sqlite-keep-up.still-paper.svg"
       ]
     },
     "trust-no-node": {

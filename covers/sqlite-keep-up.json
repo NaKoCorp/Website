@@ -1,0 +1,76 @@
+{
+  "id": "sqlite-keep-up",
+  "stars": {
+    "seed": 151,
+    "density": 0.017
+  },
+  "labels": {
+    "r1": {
+      "en": "one commit",
+      "fr": "un seul commit"
+    }
+  },
+  "key": [
+    {
+      "kind": "relay",
+      "en": "relay",
+      "fr": "relais"
+    },
+    {
+      "kind": "kept",
+      "en": "relay keeping every message",
+      "fr": "relais qui garde chaque message"
+    },
+    {
+      "kind": "phone",
+      "en": "phone",
+      "fr": "téléphone"
+    },
+    {
+      "kind": "route",
+      "en": "path taken",
+      "fr": "chemin parcouru"
+    },
+    {
+      "kind": "message",
+      "en": "message",
+      "fr": "message"
+    }
+  ],
+  "routes": [
+    { "id": "a", "from": "p1", "via": [], "to": "r1", "transport": null, "travelled": 1, "abandoned": false, "deposit": true, "start": 0 },
+    { "id": "b", "from": "p2", "via": [], "to": "r1", "transport": null, "travelled": 1, "abandoned": false, "deposit": true, "start": 0 },
+    { "id": "c", "from": "p3", "via": [], "to": "r1", "transport": null, "travelled": 1, "abandoned": false, "deposit": true, "start": 0 },
+    { "id": "d", "from": "p4", "via": [], "to": "r1", "transport": null, "travelled": 1, "abandoned": false, "deposit": true, "start": 0 },
+    { "id": "e", "from": "p5", "via": [], "to": "r1", "transport": null, "travelled": 1, "abandoned": false, "deposit": true, "start": 0 }
+  ],
+  "events": [],
+  "layouts": {
+    "compact": {
+      "cols": 72,
+      "rows": 41,
+      "anchor": "centre",
+      "relays": [
+        { "id": "r1", "at": [38, 20] }
+      ],
+      "people": [
+        { "id": "p1", "at": [8, 4] },
+        { "id": "p2", "at": [16, 12] },
+        { "id": "p3", "at": [8, 20] },
+        { "id": "p4", "at": [16, 28] },
+        { "id": "p5", "at": [8, 36] }
+      ],
+      "plates": [
+        { "for": "r1", "side": "right" }
+      ]
+    }
+  },
+  "title": {
+    "en": "Many deposits, one commit",
+    "fr": "Plusieurs dépôts, un seul commit"
+  },
+  "desc": {
+    "en": "Five phones send a message to the same relay at the same moment, and the relay keeps them all in one commit to its disk",
+    "fr": "Cinq téléphones envoient un message au même relais au même moment, et le relais les garde tous en un seul commit sur son disque"
+  }
+}

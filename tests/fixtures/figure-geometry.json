@@ -95,6 +95,18 @@
     "sha256": "1c186185a8b15ff480d81b89fec4a9b1be4d477953f9ddf2038f1f9646d09794",
     "lines": 70
   },
+  "src/_includes/diagrams/sqlite-keep-up/before-after-commits.njk": {
+    "sha256": "18f0929c440904beca1d99e58dc552a1ebac4bde1f5d0309ce27f9f4ee3cffdc",
+    "lines": 64
+  },
+  "src/_includes/diagrams/sqlite-keep-up/savepoints.njk": {
+    "sha256": "04c215fe6d07e3ce8417cbd10141d2ac1f6a782941b1ccb5a37220d861c7eaf9",
+    "lines": 59
+  },
+  "src/_includes/diagrams/sqlite-keep-up/writer-readers.njk": {
+    "sha256": "447babf302f54ae5f5b4772549d8e1b9b138d1b14f083528dccb53c3f1799fc4",
+    "lines": 64
+  },
   "src/_includes/diagrams/style-guide/flow.njk": {
     "sha256": "19829d92a14f0a554ff89edceb77b9d5b59f4a30daee0a9ed3b2945135b24eb0",
     "lines": 26
