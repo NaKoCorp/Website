@@ -1,0 +1,92 @@
+{#- Article 15: who touches the node database, from
+    crates/barking-node/src/server.rs (with_store, with_reader,
+    DEFAULT_MAX_DB_JOBS), writer.rs (the barking-db-writer thread) and
+    store.rs (READERS, query_only, journal_mode=WAL) at v0.17.0. Server
+    tasks on the left; writes go through the bounded queue to the one
+    writer thread; pure reads go to four read-only connections in
+    spawn_blocking; both reach the same SQLite file in WAL mode. Not a
+    message route: no transport colours. Plays in four steps (--i). ids are
+    prefixed with the diagram name. No blank line (Markdown). -#}
+{%- set t = {
+  en: {
+    title: "One writer thread and four read-only connections",
+    desc: "On the left, the server tasks. Writes such as a deposit, an ack or a purge batch take a slot in a bounded queue of max_db_jobs, 64 by default, and go to a single writer thread, barking-db-writer, which commits them to the SQLite file in WAL mode. Pure reads such as Fetch and FindValue go to one of four read-only connections, opened with query_only, which read the same file without waiting for the writer.",
+    tasks: "server tasks",
+    w1: "Deposit", w2: "Ack", w3: "purge batch",
+    r1: "Fetch", r2: "FindValue",
+    queue: "bounded queue",
+    queueSub: "max_db_jobs = 64",
+    writer: "writer thread",
+    file: "SQLite file",
+    wal: "WAL mode",
+    readers: "read-only connections",
+    reader: "reader",
+    readersSub: "query_only=ON, in spawn_blocking"
+  },
+  fr: {
+    title: "Un thread écrivain et quatre connexions en lecture seule",
+    desc: "À gauche, les tâches du serveur. Les écritures, comme un dépôt, un accusé ou un lot de purge, prennent une place dans une file bornée de max_db_jobs, 64 par défaut, et vont à un seul thread écrivain, barking-db-writer, qui les valide dans le fichier SQLite en mode WAL. Les lectures pures, comme Fetch et FindValue, vont à l’une des quatre connexions en lecture seule, ouvertes avec query_only, qui lisent le même fichier sans attendre l’écrivain.",
+    tasks: "tâches du serveur",
+    w1: "Deposit", w2: "Ack", w3: "lot de purge",
+    r1: "Fetch", r2: "FindValue",
+    queue: "file bornée",
+    queueSub: "max_db_jobs = 64",
+    writer: "thread écrivain",
+    file: "fichier SQLite",
+    wal: "mode WAL",
+    readers: "connexions en lecture seule",
+    reader: "lecteur",
+    readersSub: "query_only=ON, dans spawn_blocking"
+  }
+}[lang] -%}
+<svg class="diagram diagram-steps" viewBox="0 0 720 320" role="img" aria-labelledby="writer-readers-title writer-readers-desc" xmlns="http://www.w3.org/2000/svg" font-family="var(--font-mono)" font-size="11">
+<title id="writer-readers-title">{{ t.title }}</title>
+<desc id="writer-readers-desc">{{ t.desc }}</desc>
+<defs>
+<marker id="writer-readers-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="context-stroke" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+</defs>
+<g class="step" style="--i:0">
+<text x="16" y="22" font-size="12" fill="currentColor">{{ t.tasks }}</text>
+<rect x="16" y="34" width="152" height="270" rx="10" fill="none" stroke="var(--border-strong)" stroke-width="1.2"/>
+{%- for w in [t.w1, t.w2, t.w3] %}
+<rect x="28" y="{{ 48 + loop.index0 * 36 }}" width="128" height="26" rx="6" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="40" y="{{ 65 + loop.index0 * 36 }}" fill="currentColor">{{ w }}</text>
+{%- endfor %}
+{%- for r in [t.r1, t.r2] %}
+<rect x="28" y="{{ 224 + loop.index0 * 36 }}" width="128" height="26" rx="6" fill="var(--surface-card)" stroke="var(--fg-soft)" stroke-width="1.2"/>
+<text x="40" y="{{ 241 + loop.index0 * 36 }}" fill="currentColor">{{ r }}</text>
+{%- endfor %}
+</g>
+<g class="step" style="--i:1">
+<path d="M160 96H200" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#writer-readers-head)"/>
+<text x="204" y="56" fill="currentColor">{{ t.queue }}</text>
+<rect x="204" y="80" width="136" height="32" rx="6" fill="none" stroke="var(--border-control)" stroke-width="1" stroke-dasharray="2 3"/>
+{%- for k in range(0, 7) %}
+<rect x="{{ 212 + k * 18 }}" y="88" width="12" height="16" rx="2" fill="color-mix(in srgb, var(--accent) 14%, var(--surface-card))" stroke="var(--accent)" stroke-width="1"/>
+{%- endfor %}
+<text x="204" y="130" fill="var(--fg-soft)">{{ t.queueSub }}</text>
+<path d="M344 96H384" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#writer-readers-head)"/>
+<rect x="388" y="72" width="164" height="48" rx="8" fill="color-mix(in srgb, var(--accent) 10%, var(--surface-card))" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="400" y="92" font-size="12" fill="currentColor">{{ t.writer }}</text>
+<text x="400" y="110" fill="var(--fg-muted)">barking-db-writer</text>
+</g>
+<g class="step" style="--i:2">
+<path d="M556 96H596" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#writer-readers-head)"/>
+<path d="M600 60h88a16 16 0 0 1 16 16v168a16 16 0 0 1-16 16h-88z" fill="var(--surface-alt)" stroke="var(--border-strong)" stroke-width="1.2"/>
+<path d="M600 84h104M600 108h104" stroke="var(--border)" stroke-width="1"/>
+<text x="612" y="140" font-size="12" fill="currentColor">{{ t.file }}</text>
+<text x="612" y="158" fill="var(--fg-muted)">{{ t.wal }}</text>
+<text x="612" y="76" fill="var(--fg-soft)">node.db</text>
+<text x="612" y="100" fill="var(--fg-soft)">-wal</text>
+</g>
+<g class="step" style="--i:3">
+<path d="M160 250H200" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#writer-readers-head)"/>
+<text x="204" y="190" fill="currentColor">{{ t.readers }}</text>
+{%- for k in range(0, 4) %}
+<rect x="{{ 204 + k * 96 }}" y="232" width="88" height="36" rx="6" fill="var(--surface-card)" stroke="var(--fg-soft)" stroke-width="1.2"/>
+<text x="{{ 248 + k * 96 }}" y="254" text-anchor="middle" fill="currentColor">{{ t.reader }} {{ k + 1 }}</text>
+{%- endfor %}
+<text x="204" y="292" fill="var(--fg-soft)">{{ t.readersSub }}</text>
+<path d="M600 250H586" stroke="var(--fg-soft)" stroke-width="1.5" marker-end="url(#writer-readers-head)"/>
+</g>
+</svg>
