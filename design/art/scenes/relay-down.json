@@ -2,52 +2,62 @@
   "id": "relay-down",
   "title": {
     "en": "When a relay goes offline",
-    "fr": "Quand un relais passe hors ligne"
+    "fr": "Quand un relais passe hors ligne",
+    "fr-tu": "Quand un relais passe hors ligne"
   },
   "desc": {
     "en": "Your phone (you) sends your message to three relays at once. One goes offline on the way, and the path to it dims. The other two keep the message: Léa’s phone fetches it from one of them and lights up.",
-    "fr": "Votre téléphone (vous) envoie votre message à trois relais à la fois. L’un d’eux passe hors ligne en route, et le chemin qui y mène s’éteint. Les deux autres gardent le message : le téléphone de Léa le récupère auprès de l’un d’eux et s’allume."
+    "fr": "Votre téléphone (vous) envoie votre message à trois relais à la fois. L’un d’eux passe hors ligne en route, et le chemin qui y mène s’éteint. Les deux autres gardent le message : le téléphone de Léa le récupère auprès de l’un d’eux et s’allume.",
+    "fr-tu": "Ton téléphone (toi) envoie ton message à trois relais à la fois. L’un d’eux passe hors ligne en route, et le chemin qui y mène s’éteint. Les deux autres gardent le message : le téléphone de Léa le récupère auprès de l’un d’eux et s’allume."
   },
   "key": [
     {
       "kind": "relay",
       "en": "relay",
-      "fr": "relais"
+      "fr": "relais",
+      "fr-tu": "relais"
     },
     {
       "kind": "kept",
       "en": "relay keeping the message",
-      "fr": "relais qui garde le message"
+      "fr": "relais qui garde le message",
+      "fr-tu": "relais qui garde le message"
     },
     {
       "kind": "relay-down",
       "en": "relay offline",
-      "fr": "relais hors ligne"
+      "fr": "relais hors ligne",
+      "fr-tu": "relais hors ligne"
     },
     {
       "kind": "phone",
       "en": "phone",
-      "fr": "téléphone"
+      "fr": "téléphone",
+      "fr-tu": "téléphone"
     },
     {
       "kind": "route",
       "en": "path taken",
-      "fr": "chemin parcouru"
+      "fr": "chemin parcouru",
+      "fr-tu": "chemin parcouru"
     },
     {
       "kind": "ahead",
       "en": "not yet travelled",
-      "fr": "pas encore parcouru"
+      "fr": "pas encore parcouru",
+      "fr-tu": "pas encore parcouru"
     },
     {
       "kind": "message",
       "en": "message",
-      "fr": "message"
+      "fr": "message",
+      "fr-tu": "message"
     },
     {
       "kind": "received",
       "en": "message received",
-      "fr": "message reçu"
+      "fr": "message reçu",
+      "fr-tu": "message reçu"
     }
   ],
   "layouts": {
@@ -1643,7 +1653,8 @@
           "h": 5,
           "text": {
             "en": "you",
-            "fr": "vous"
+            "fr": "vous",
+            "fr-tu": "toi"
           }
         },
         {
@@ -1654,7 +1665,8 @@
           "h": 5,
           "text": {
             "en": "Léa",
-            "fr": "Léa"
+            "fr": "Léa",
+            "fr-tu": "Léa"
           }
         }
       ],
