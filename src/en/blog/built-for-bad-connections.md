@@ -2,6 +2,7 @@
 title: Built for bad connections
 description: "Resumable fetches, pages that shrink with the link, an encrypted send queue and a local score: how the Barking client survives a dropped connection."
 date: 2026-12-10T10:00:00+01:00
+updated: 2026-12-24
 translationKey: bad-connections
 tags: [barking, networking, reliability]
 barking: true
@@ -18,11 +19,11 @@ Today the only network transport Barking ships is the internet, through relays t
 
 Each number in this article is a named constant in the code. Everything was checked against Barking [v0.12.0](https://github.com/NaKoCorp/Barking/releases/tag/v0.12.0) (commit `bfa927a`), and each link points to that tag.
 
-## Nothing is lost on the way out: the persistent queue
+## Messages wait on the device: the persistent queue
 
 When you send a message, the core seals the packet and [writes it to the `outbox` table](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/core/send.rs#L469-L476) of the device's database, in the same transaction that records the message. That database is encrypted with SQLCipher. Nothing goes on the network yet: the network client reads the queue at the next sync.
 
-The packet stays in the queue until its receipt comes back, or until it expires: [7 days](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L28) by default, with a day of grace for a packet already on the network. A crash, a reboot or a phone that dies on the platform loses nothing that was sent.
+The packet stays in the queue until its receipt comes back, or until it expires: [7 days](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L28) by default, with a day of grace for a packet already on the network. A crash, a reboot or a phone that dies on the platform does not empty the queue. Time does: a message that no relay could take within those 7 days expires, and you have to send it again.
 
 A sync deposits in a [fixed order](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/plan.rs#L145-L150): receipts first, because they are small and need no proof of work; then the first copy of each message no node has accepted yet; then resends; then extra copies. On a short window, what matters most leaves first.
 
@@ -36,10 +37,10 @@ A node is not asked again too soon. The [delays](https://github.com/NaKoCorp/Bar
 
 <figure>
 {% diagram "deposit-lifecycle" %}
-<figcaption>One message, from the queue to its receipt. The first copy is what makes it safe; the others make it harder to lose.</figcaption>
+<figcaption>One message, from the queue to its receipt. With the first copy, it no longer depends on your device alone; the others make it harder to lose.</figcaption>
 </figure>
 
-A message goes first to **one** node: the best-ranked of the nodes responsible for its mailbox. Once that node accepts it, the message is safe, because responsible nodes copy each mailbox between themselves, as [A messenger without a central server](/en/blog/no-central-server/) explains.
+A message goes first to **one** node: the best-ranked of the nodes responsible for its mailbox. Once that node accepts it, the message no longer depends on your device alone, because responsible nodes copy each mailbox between themselves, as [A messenger without a central server](/en/blog/no-central-server/) explains.
 
 The client then adds copies on other responsible nodes, up to [3 in all](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/plan.rs#L19), placed last in the deposit order. If the sync runs short of time or of proof-of-work budget, they wait for the next one: messages wait, receipts still go.
 
@@ -110,7 +111,7 @@ Sometimes the problem is not one node: there is no network at all. The client te
 network unreachable, nothing is lost
 ```
 
-No score goes down, the fetch day does not move, and the queue is untouched. The nodes that failed are ranked last for [24 hours](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/state.rs#L23-L25), so the next sync tries other nodes first.
+“Nothing is lost” is true of that sync only: no score goes down, the fetch day does not move, and the queue is untouched. The messages in it still expire after their 7 days. The nodes that failed are ranked last for [24 hours](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/state.rs#L23-L25), so the next sync tries other nodes first.
 
 ## Spending three minutes well
 
