@@ -2,6 +2,7 @@
 title: Conçu pour les mauvaises connexions
 description: "Relève qui reprend, pages qui rapetissent avec le lien, file d’envoi chiffrée et score local : comment le client Barking survit à une coupure."
 date: 2026-12-10T10:00:00+01:00
+updated: 2026-12-24
 translationKey: bad-connections
 tags: [barking, networking, reliability]
 barking: true
@@ -18,11 +19,11 @@ Aujourd’hui, le seul transport réseau livré par Barking est internet, par de
 
 Chaque chiffre de cet article est une constante nommée du code. Tout a été vérifié sur Barking [v0.12.0](https://github.com/NaKoCorp/Barking/releases/tag/v0.12.0) (commit `bfa927a`), et chaque lien pointe vers ce tag.
 
-## Rien ne se perd à l’envoi : la file persistante
+## Les messages attendent sur l’appareil : la file persistante
 
 Quand vous envoyez un message, le cœur scelle le paquet et [l’écrit dans la table `outbox`](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-core/src/core/send.rs#L469-L476) de la base de l’appareil, dans la même transaction que le message. Cette base est chiffrée par SQLCipher. Rien ne part encore sur le réseau : le client réseau lit la file à la synchro suivante.
 
-Le paquet reste dans la file jusqu’au retour de son accusé, ou jusqu’à son expiration : [7 jours](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L28) par défaut, avec un jour de grâce pour un paquet déjà sur le réseau. Un crash, un redémarrage ou un téléphone qui s’éteint sur le quai ne fait rien perdre de ce qui a été envoyé.
+Le paquet reste dans la file jusqu’au retour de son accusé, ou jusqu’à son expiration : [7 jours](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-packet/src/lib.rs#L28) par défaut, avec un jour de grâce pour un paquet déjà sur le réseau. Un crash, un redémarrage ou un téléphone qui s’éteint sur le quai ne vide pas la file. Le temps, si : un message qu’aucun relais n’a pu prendre pendant ces 7 jours expire, et il faut le renvoyer.
 
 Une synchro dépose dans un [ordre fixe](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/plan.rs#L145-L150) : les accusés d’abord, parce qu’ils sont petits et ne demandent pas de preuve de travail ; puis la première copie de chaque message qu’aucun nœud n’a encore accepté ; puis les renvois ; puis les copies supplémentaires. Sur une fenêtre courte, ce qui compte le plus part en premier.
 
@@ -36,10 +37,10 @@ Un nœud n’est pas sollicité de nouveau trop tôt. Les [délais](https://gith
 
 <figure>
 {% diagram "deposit-lifecycle" %}
-<figcaption>Un message, de la file à son accusé. La première copie le met en sécurité ; les autres le rendent plus difficile à perdre.</figcaption>
+<figcaption>Un message, de la file à son accusé. Avec la première copie, il ne dépend plus de votre seul appareil ; les autres le rendent plus difficile à perdre.</figcaption>
 </figure>
 
-Un message part d’abord chez **un** seul nœud : le mieux classé des nœuds responsables de sa boîte. Une fois que ce nœud l’a accepté, le message est en sécurité, car les nœuds responsables recopient chaque boîte entre eux, comme l’explique [Une messagerie sans serveur central](/fr/blog/sans-serveur-central/).
+Un message part d’abord chez **un** seul nœud : le mieux classé des nœuds responsables de sa boîte. Une fois que ce nœud l’a accepté, le message ne dépend plus de votre seul appareil, car les nœuds responsables recopient chaque boîte entre eux, comme l’explique [Une messagerie sans serveur central](/fr/blog/sans-serveur-central/).
 
 Le client ajoute ensuite des copies chez d’autres nœuds responsables, [3 en tout](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/plan.rs#L19) au plus, placées en dernier dans l’ordre des dépôts. Si la synchro manque de temps ou de budget de preuve de travail, elles attendent la suivante : les messages attendent, les accusés partent quand même.
 
@@ -110,7 +111,7 @@ Parfois, le problème n’est pas un nœud : il n’y a plus de réseau du tout
 network unreachable, nothing is lost
 ```
 
-Aucun score ne baisse, le jour de relève n’avance pas, et la file n’est pas touchée. Les nœuds qui ont échoué passent en dernier pendant [24 heures](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/state.rs#L23-L25) : la synchro suivante essaie d’abord d’autres nœuds.
+« Nothing is lost » (rien n’est perdu) ne vaut que pour cette synchro : aucun score ne baisse, le jour de relève n’avance pas, et la file n’est pas touchée. Les messages qu’elle contient expirent toujours au bout de leurs 7 jours. Les nœuds qui ont échoué passent en dernier pendant [24 heures](https://github.com/NaKoCorp/Barking/blob/v0.12.0/crates/barking-net/src/state.rs#L23-L25) : la synchro suivante essaie d’abord d’autres nœuds.
 
 ## Bien dépenser trois minutes
 
