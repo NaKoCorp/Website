@@ -27,6 +27,14 @@ _site/
 *.sops.*
 mise.local.toml
 fnox.toml
+.fnox.toml
 fnox.*.toml
+.fnox.*.toml
+.mise.local.toml
+mise.*.local.toml
+.mise.*.local.toml
+mise/config*.local.toml
+.envrc
+*.env
 .env
 .env.*
