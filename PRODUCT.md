@@ -1,7 +1,5 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
-
 <!-- First written 2026-12-04 from the blog's design notes, the Barking README
      and the maintainer's requests; facts marked (inferred) were not confirmed
      one by one. Revised 2026-12-22 for the dot sky identity the site now
