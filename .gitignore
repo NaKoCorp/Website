@@ -10,3 +10,11 @@ _site/
 
 # Moderation bulletin, signed by the Pages workflow (scripts/sign-bulletin.js).
 /moderation/bulletin.json
+
+# Local working files: never in the repository (also refused by
+# tests/local-files.test.js). No trailing slash: some are links.
+/docs/superpowers
+/graphify-out
+CLAUDE.md
+.claude
+.superpowers
