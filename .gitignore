@@ -10,3 +10,31 @@ _site/
 
 # Moderation bulletin, signed by the Pages workflow (scripts/sign-bulletin.js).
 /moderation/bulletin.json
+
+# Credentials: never in the repository.
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.keystore
+*.jks
+*.key
+*.pem
+*.sec
+*.age
+*.gpg
+*.kdbx
+*.sops.*
+mise.local.toml
+fnox.toml
+.fnox.toml
+fnox.*.toml
+.fnox.*.toml
+.mise.local.toml
+mise.*.local.toml
+.mise.*.local.toml
+mise/config*.local.toml
+.envrc
+*.env
+.env
+.env.*
