@@ -2,3 +2,5 @@
 # manifests (tests/design.test.js): never convert their line endings.
 design/** -text
 covers/dist/** -text
+# Signed offline: clients check these exact bytes (tests/relay-list.test.js).
+relays/list.json -text
