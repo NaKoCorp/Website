@@ -80,6 +80,9 @@ export default function (eleventyConfig) {
   // the real site only: fixture builds in tests have no use for them, and a
   // copy still running when such a build fails races its cleanup.
   if (from === DEFAULT_INPUT) eleventyConfig.addPassthroughCopy({ "finances/receipts": "finances/receipts" });
+  // The signed list of Barking relays (README, Relay list), for the real site
+  // only, like the receipts.
+  if (from === DEFAULT_INPUT) eleventyConfig.addPassthroughCopy({ "relays/list.json": "relays/list.json" });
   // Self-hosted Fira Code for every page. The package lives at the repo root,
   // whatever the input directory.
   eleventyConfig.addPassthroughCopy({

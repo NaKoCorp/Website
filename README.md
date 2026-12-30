@@ -139,6 +139,12 @@ Without access to Barking-Cloud you can still publish an article: put `cover: de
 
   Commit `moderation/bulletin.reserve.json` and delete the secret. A committed reserve bulletin takes precedence over signing, and it expires 72 hours after it was signed, so sign one again before then until Barking ships a new bulletin key.
 
+## Relay list
+
+`/relays/list.json` is the signed list of Barking relays. The Barking app reads it only when no relay answers, and relays pass it on. It is signed by hand with a key kept offline: this repository and its workflows never hold that key.
+
+A list is valid 90 days. To renew it, sign a new one as [Barking's release guide](https://github.com/NaKoCorp/Barking/blob/main/docs/RELEASING.md) says, with a `seq` one above the current one, replace [relays/list.json](relays/list.json) without editing it, and open a pull request. `npm test` checks its signature. It does not check its end date, so an expired list never blocks a deployment.
+
 ## Contributing
 
 `main` is production: every merge deploys www.nakocorp.com. Nobody pushes to it directly.
