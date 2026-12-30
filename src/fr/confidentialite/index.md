@@ -6,7 +6,7 @@ altUrl: /en/privacy/
 eyebrow: confidentialité
 layout: layouts/page.njk
 permalink: /fr/confidentialite/
-updated: 2026-12-13
+updated: 2026-12-30
 ---
 
 Cette politique couvre l’app Barking pour iPhone et les services réseau que NakoCorp exploite pour elle (nœuds relais et relais de notifications). Barking est un logiciel libre sous AGPL-3.0 : chaque affirmation ci-dessous peut être vérifiée dans [le code source](https://github.com/nakocorp/barking).
@@ -20,6 +20,7 @@ Barking est un prototype. Il n’a pas fait l’objet d’un audit externe. Ne v
 - Chaque message est signé par l’appareil qui l’envoie : son destinataire peut prouver qui l’a écrit, par exemple à NakoCorp dans un signalement.
 - Pas de publicité, pas de pistage, pas de statistiques d’usage, pas de rapports de plantage, aucun SDK tiers.
 - Un seul service tiers, facultatif : les GIF, stickers, clips et memes viennent de Klipy, une entreprise américaine. Il reste désactivé tant que vous ne l’activez pas. Voir [Klipy](#klipy-gif-stickers-clips-et-memes).
+- Quand aucun relais ne répond, l’app peut télécharger une liste de secours de relais sur nakocorp.com. GitHub, qui héberge le site, voit alors votre adresse IP. Vous pouvez désactiver ce téléchargement. Voir [La liste de secours](#la-liste-de-secours).
 - NakoCorp ne garde aucune trace de vos contacts, de vos messages ni de votre appareil. Un signalement que vous envoyez fait exception : voir [Ce que NakoCorp collecte](#ce-que-nakocorp-collecte).
 
 ## Ce qui reste sur votre iPhone
@@ -45,6 +46,8 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 
 **Les jetons de notification.** Si les notifications instantanées sont activées, votre iPhone scelle son jeton de notification Apple pour que seul le relais de notifications puisse l’ouvrir, et confie ce jeton scellé à un nœud. Vous pouvez désactiver les notifications instantanées dans Réglages › Notifications. Les messages arrivent alors à l’ouverture de l’app ou lors d’une actualisation d’iOS.
 
+**La liste de secours.** Seulement quand aucun relais ne répond, l’app peut contacter nakocorp.com. Voir [plus bas](#la-liste-de-secours).
+
 ## Qui voit quoi
 
 **Les nœuds** (relais) stockent les paquets scellés 7 jours au plus, ainsi que l’accusé indiquant qu’un paquet est arrivé. Comme tout serveur sur internet, un nœud voit l’adresse IP depuis laquelle votre iPhone se connecte. Les nœuds n’utilisent les adresses qu’en mémoire, pour limiter les abus, le temps de la connexion : ils ne les écrivent ni sur disque ni dans leurs journaux. Leurs journaux ne contiennent ni adresse, ni boîte aux lettres, ni message.
@@ -57,9 +60,26 @@ Vos contacts, vos messages, vos clés et le journal de l’app sont stockés dan
 
 **Le guichet d’admission**, exploité par NakoCorp, voit chaque jour quelles identités et quels appareils demandent des jetons, et combien de lots de 128 ils prennent. Il ne voit ni adresse IP, ni contact, ni boîte aux lettres, ni l’usage des jetons. Il n’en écrit rien : il garde ses compteurs en mémoire pour la journée seulement et ne journalise que des totaux.
 
-**GitHub Pages**, qui héberge nakocorp.com, voit l’adresse de chaque nœud qui relève la liste de modération.
+**GitHub Pages**, qui héberge nakocorp.com, voit l’adresse de chaque nœud qui relève la liste de modération ou la liste de secours des relais. Il voit l’adresse IP de votre iPhone quand l’app télécharge elle-même cette liste de relais.
 
 **Aucun d’eux ne voit l’expéditeur ni le contenu.** Une limite demeure : un nœud qui coopère avec le relais de notifications ou avec Apple pourrait relier une boîte aux lettres à un iPhone. Désactiver les notifications instantanées l’empêche.
+
+## La liste de secours
+
+Cette section concerne les versions de l’app postérieures à la 0.17.
+
+Barking a besoin d’un relais pour envoyer et recevoir des messages. Pour que l’app puisse en trouver d’autres quand aucun de ceux qu’elle connaît ne répond, NakoCorp publie une liste signée de relais. En général, l’app la reçoit des relais eux-mêmes, environ une fois par jour. Le relais voit alors que vous demandez la liste et laquelle vous détenez déjà, en plus de votre adresse IP, qu’il voit de toute façon.
+
+Si aucun relais ne répond, pas même ceux de la liste que l’app détient déjà, l’app télécharge la liste sur www.nakocorp.com, en HTTPS. Elle ne le fait que lorsqu’elle est ouverte, au plus toutes les 6 heures après une liste valide et toutes les 15 minutes après un échec. L’app se connecte ensuite aux relais de la liste, qui voient votre adresse IP, comme tout relais.
+
+- **GitHub**, qui héberge le site, voit votre adresse IP, qui révèle votre localisation approximative, et le moment de la demande. Il peut en déduire que vous utilisez Barking. GitHub [journalise les adresses IP des visiteurs des sites qu’il héberge, à des fins de sécurité](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection) (en anglais).
+- **Votre réseau** et votre résolveur DNS peuvent voir que votre iPhone cherche www.nakocorp.com.
+- **La demande** dit seulement « Barking ». Elle ne contient ni nom, ni identifiant Barking, ni version de l’app, ni cookie, ni contact, ni message.
+- **NakoCorp** ne reçoit pas votre adresse IP : GitHub ne nous la transmet pas.
+
+**Hors de l’Union européenne.** GitHub est une entreprise établie aux États-Unis. [La déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (en anglais) s’applique à ce qu’il reçoit.
+
+Ce téléchargement est **activé par défaut**, car il ne sert que lorsque rien d’autre ne répond. Pour le désactiver, ouvrez l’onglet Réseau et désactivez **Liste de secours** : l’app ne contacte alors jamais le site et ne reçoit la liste que des relais. Le réglage ne vaut que pour cet iPhone. L’écran Transparence compte, jour par jour, combien de fois cet iPhone a contacté le site, et garde ce compte 90 jours sur l’iPhone.
 
 ## Klipy : GIF, stickers, clips et memes
 
@@ -99,7 +119,7 @@ www.nakocorp.com n’utilise ni cookies, ni statistiques, ni publicité. Il reti
 
 ## Vos droits
 
-Le RGPD vous permet de demander l’accès à vos données personnelles, leur rectification ou leur effacement, ou de vous opposer à leur traitement. Comme NakoCorp ne détient aucune donnée sur votre usage de l’app, hormis un signalement que vous avez envoyé, il n’y a en général rien à vous transmettre : vos données sont sur votre iPhone, et **Effacer Barking** les supprime. Pour les données que Klipy reçoit si vous avez activé les médias, adressez-vous à Klipy. Pour toute question, écrivez à [support@nakocorp.com](mailto:support@nakocorp.com). Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr) ou à votre autorité de protection des données.
+Le RGPD vous permet de demander l’accès à vos données personnelles, leur rectification ou leur effacement, ou de vous opposer à leur traitement. Comme NakoCorp ne détient aucune donnée sur votre usage de l’app, hormis un signalement que vous avez envoyé, il n’y a en général rien à vous transmettre : vos données sont sur votre iPhone, et **Effacer Barking** les supprime. Pour les données que Klipy reçoit si vous avez activé les médias, adressez-vous à Klipy. Pour votre adresse IP quand l’app contacte notre site, adressez-vous à GitHub. Pour toute question, écrivez à [support@nakocorp.com](mailto:support@nakocorp.com). Vous pouvez aussi adresser une réclamation à la CNIL (cnil.fr) ou à votre autorité de protection des données.
 
 ## Enfants
 

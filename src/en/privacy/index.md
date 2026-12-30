@@ -6,7 +6,7 @@ altUrl: /fr/confidentialite/
 eyebrow: privacy
 layout: layouts/page.njk
 permalink: /en/privacy/
-updated: 2026-12-13
+updated: 2026-12-30
 ---
 
 This policy covers the Barking app for iPhone and the network services NakoCorp runs for it (relay nodes and the notification relay). Barking is free software under AGPL-3.0: every statement below can be checked in [the source code](https://github.com/nakocorp/barking).
@@ -20,6 +20,7 @@ Barking is a prototype. It has not been externally audited. Do not rely on it fo
 - Each message is signed by the device that sent it: its recipient can prove who wrote it, for example to NakoCorp in a report.
 - No advertising, no tracking, no analytics, no crash reporting, no third-party SDK.
 - One optional third-party service: GIFs, stickers, clips and memes come from Klipy, a US company. It is off until you turn it on. See [Klipy](#klipy-gifs-stickers-clips-and-memes).
+- When no relay answers, the app may download a backup list of relays from nakocorp.com. GitHub, which hosts the site, then sees your IP address. You can turn this off. See [The backup relay list](#the-backup-relay-list).
 - NakoCorp keeps no record of your contacts, your messages or your device. A report you send is the exception: see [What NakoCorp collects](#what-nakocorp-collects).
 
 ## What stays on your iPhone
@@ -45,6 +46,8 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 
 **Notification tokens.** If instant notifications are on, your iPhone seals its Apple notification token so that only the notification relay can open it, and leaves that sealed token with a node. You can turn instant notifications off in Settings › Notifications. Messages then arrive when you open the app or during an iOS refresh.
 
+**The backup relay list.** Only when no relay answers, the app may contact nakocorp.com. See [below](#the-backup-relay-list).
+
 ## Who can see what
 
 **Nodes** (relays) store sealed packets for at most 7 days, plus the receipt that a packet arrived. Like any internet server, a node sees the IP address your iPhone connects from. Nodes use addresses only in memory, to limit abuse, for the duration of the connection: they do not write them to disk or to their logs. Their logs contain no address, no mailbox and no message.
@@ -57,9 +60,26 @@ Your contacts, your messages, your keys and the app's journal are stored in one 
 
 **The admission gate**, run by NakoCorp, sees each day which identities and devices ask for tokens, and how many batches of 128 they take. It sees no IP address, no contact, no mailbox and not what the tokens are used for. It writes none of this down: it keeps its counters in memory for the day only and logs totals.
 
-**GitHub Pages**, which hosts nakocorp.com, sees the address of each node that fetches the moderation list.
+**GitHub Pages**, which hosts nakocorp.com, sees the address of each node that fetches the moderation list or the backup relay list. It sees the IP address of your iPhone when the app downloads that relay list itself.
 
 **None of them sees the sender or the content.** One limit remains: a node that cooperates with the notification relay or with Apple could link a mailbox to an iPhone. Turning instant notifications off prevents it.
+
+## The backup relay list
+
+This applies to the versions of the app after 0.17.
+
+Barking needs a relay to send and receive messages. So that it can find others when none of those it knows answers, NakoCorp publishes a signed list of relays. The app usually gets it from the relays themselves, about once a day. The relay then sees that you ask for the list and which one you already hold, besides your IP address, which it sees anyway.
+
+If no relay answers, not even those of the list the app already holds, the app downloads the list from www.nakocorp.com over HTTPS. It does so only while it is open, at most every 6 hours after a valid list and every 15 minutes after a failure. The app then connects to the relays of the list, and they see your IP address, like any relay.
+
+- **GitHub**, which hosts the site, sees your IP address, which reveals your approximate location, and when the request is made. It can tell that you use Barking. GitHub [logs the IP addresses of visitors to the sites it hosts, for security purposes](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
+- **Your network** and your DNS resolver can see that your iPhone looks for www.nakocorp.com.
+- **The request** says only "Barking". It carries no name, no Barking identifier, no app version, no cookie, no contact and no message.
+- **NakoCorp** does not receive your IP address: GitHub does not give it to us.
+
+**Outside the European Union.** GitHub is a company in the United States. [GitHub's privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) applies to what it receives.
+
+This download is **on by default**, because it is of use only when nothing else answers. To turn it off, open the Network tab and turn off **Backup relay list**: the app then never contacts the site, and gets the list from relays only. The setting applies to this iPhone alone. The Transparency screen counts, day by day, how many times this iPhone contacted the site, and keeps that count 90 days on the iPhone.
 
 ## Klipy: GIFs, stickers, clips and memes
 
@@ -99,7 +119,7 @@ www.nakocorp.com uses no cookies, no analytics and no advertising. It remembers 
 
 ## Your rights
 
-Under the GDPR you may ask to access, correct or delete personal data about you, or object to its processing. Because NakoCorp holds no data about your use of the app, apart from a report you sent, there is usually nothing to hand over: your data is on your iPhone, and **Erase Barking** deletes it. For the data Klipy receives if you turned media on, write to Klipy. For any question, write to [support@nakocorp.com](mailto:support@nakocorp.com). You can also complain to the CNIL (cnil.fr) or to your own data protection authority.
+Under the GDPR you may ask to access, correct or delete personal data about you, or object to its processing. Because NakoCorp holds no data about your use of the app, apart from a report you sent, there is usually nothing to hand over: your data is on your iPhone, and **Erase Barking** deletes it. For the data Klipy receives if you turned media on, write to Klipy. For your IP address when the app contacts our site, write to GitHub. For any question, write to [support@nakocorp.com](mailto:support@nakocorp.com). You can also complain to the CNIL (cnil.fr) or to your own data protection authority.
 
 ## Children
 
