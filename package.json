@@ -12,7 +12,7 @@
     "test": "node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
-    "@fontsource/fira-code": "5.3.1"
+    "@fontsource/fira-code": "6.0.0"
   },
   "devDependencies": {
     "@11ty/eleventy": "3.2.0",
