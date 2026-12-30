@@ -42,6 +42,10 @@
     "run-a-relay.fr.html": "e221c1d69d14d9cbea42e2d06d3aa723b14cfa197715ffd1b9a52df85a527b90",
     "run-a-relay.still-ink.svg": "4e5e4ad032762e5a5efb1adcf2aafaa8e760797cf19a0a111a2cc9387bccbd14",
     "run-a-relay.still-paper.svg": "9977a69408be995e7ba590d740572198b683556bbc59903839b6becdbd2f153f",
+    "rust-core-ios.en.html": "4c6c5b3c73598c605893e8daf502c5aa70d6ae93de7e814236370f5e400a11a1",
+    "rust-core-ios.fr.html": "fcad628f7af9b4808a1c50c3be556266d8585f29216188ec51e5ba1c6c25918f",
+    "rust-core-ios.still-ink.svg": "9f36cbdbd5e391d6370ef1ad2d4fc77ae59690f282e2f88db2070d932b182023",
+    "rust-core-ios.still-paper.svg": "86488bec0e3e0048859aea161f78d021f2747a0032e94f3dd6a95d8baf3ce0cf",
     "see-where-it-went.en.html": "6c432eb1e08fd9f8bde8b7fd61d995767deb617a8655bdeb400e1d2fc74a13d8",
     "see-where-it-went.fr.html": "99b9e3fddcecad257c62021eda3e93af45c8d536413e95acc66378d4d38c80e9",
     "see-where-it-went.still-ink.svg": "c28809896d4b94490651544be053f73907ff748f96c68d8c370a8d6dda279556",
@@ -156,6 +160,15 @@
         "run-a-relay.fr.html",
         "run-a-relay.still-ink.svg",
         "run-a-relay.still-paper.svg"
+      ]
+    },
+    "rust-core-ios": {
+      "source": "66e0c8890f1dbb8387c462c8d4fce144cd896b5feba26185c35368bc17035a10",
+      "files": [
+        "rust-core-ios.en.html",
+        "rust-core-ios.fr.html",
+        "rust-core-ios.still-ink.svg",
+        "rust-core-ios.still-paper.svg"
       ]
     },
     "see-where-it-went": {

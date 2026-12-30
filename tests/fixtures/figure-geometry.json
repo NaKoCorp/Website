@@ -91,6 +91,18 @@
     "sha256": "6d4ebd7900da1c16a1283462417f91353286f03b70585fee54b26e6e43f70401",
     "lines": 55
   },
+  "src/_includes/diagrams/rust-core-ios/call-lifecycle.njk": {
+    "sha256": "6816ce59150a4b8ec2d1f6e2a2843ef5599b2074e9f64287dc1c16d741f1dce8",
+    "lines": 37
+  },
+  "src/_includes/diagrams/rust-core-ios/extension-budget.njk": {
+    "sha256": "1bbba8e87e29ed55facf843fb739b630ad5639cfa5ad03f220b1a639450d1291",
+    "lines": 40
+  },
+  "src/_includes/diagrams/rust-core-ios/layers.njk": {
+    "sha256": "145e8893323e8af2e984745e82fecb55706c237f6a7565b04f9ac80ff2b6167d",
+    "lines": 77
+  },
   "src/_includes/diagrams/see-where-it-went/two-views.njk": {
     "sha256": "1c186185a8b15ff480d81b89fec4a9b1be4d477953f9ddf2038f1f9646d09794",
     "lines": 70
